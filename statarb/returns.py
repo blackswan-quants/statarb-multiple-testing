@@ -12,6 +12,7 @@ from statarb.io import load, save
 log = logging.getLogger(__name__)
 
 SERIES = ["ticker", "source", "symbol"]  # a return is only computed inside one source's series
+MAX_GAP = pd.Timedelta(days=31)  # a longer gap since the previous row starts a new series
 
 
 def total_return(df: pd.DataFrame) -> pd.Series:
@@ -33,11 +34,13 @@ def total_return(df: pd.DataFrame) -> pd.Series:
     The previous close is the ticker's previous row, used only if it belongs to the same source and symbol.
     So the day after a switch has no return instead of a spurious jump between two price scales (e.g.
     split-adjusted Yahoo vs as-traded CRSP), and a one-day patch from another source never produces a
-    two-day return.
+    two-day return. The previous row must also be at most `MAX_GAP` old: a name that leaves the index and
+    comes back years later restarts its history, instead of booking years of price change on one day.
+    Gaps inside a series are 22 calendar days at most, gaps between index stints 125 days or more.
     """
     d = df.sort_values(["ticker", "date"])
     key = d[SERIES]
-    same = (key == key.shift()).all(axis=1)
+    same = (key == key.shift()).all(axis=1) & (d["date"] - d["date"].shift() <= MAX_GAP)
     r = (d["close"] + d["div_cash"]) * d["split_factor"] / d["close"].shift().where(same) - 1
     return r.reindex(df.index)
 
