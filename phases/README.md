@@ -10,7 +10,10 @@ phases/
 │   ├── data-protocol/         # person A · data and protocol
 │   ├── infrastructure/        # person B · repo, C++ build, CI, trial logger
 │   └── model/                 # person C · OU prototype, s-score
-├── week-2/
+├── week-2/                    # F1 · engine and ETF baseline, T · statistical toolkit (30 Nov-6 Dec 2026)
+│   ├── stat-toolkit/          # person A · export for the engine, PSR, SR0, DSR
+│   ├── engine/                # person B · C++ engine
+│   └── portfolio-baseline/    # person C · portfolio, costs, ETF baseline
 └── ...
 ```
 

@@ -10,9 +10,15 @@ uv sync                       # Python 3.12, exact pins in uv.lock
 cp .env.example .env          # TIINGO_API_KEY, KAGGLE_API_TOKEN
 uv run python -m statarb --download
 uv run python -m statarb.tiingo prices
-uv run python -m statarb      # rebuild processed tables, prints the QA summary
+uv run python -m statarb      # rebuild processed tables and engine files, prints the QA summary
 ```
 
 Outputs go to `data/` (not versioned): `membership`, `prices`, `returns`, `sector`, `spread`, `macro`, `factors`,
 plus `data/qa.sqlite`. Hand-checked fixes live in `reference/`, method choices and limits in
-`docs/data_choices.md`, end-to-end checks in `notebooks/01_data_qa.ipynb`.
+`docs/data_choices.md`, end-to-end checks in `notebooks/01_data_qa.ipynb`. The C++ engine reads `data/engine/`,
+the development sample only (`docs/engine_data.md`); the 2023-2025 holdout is sealed (`docs/protocol.md`).
+
+## Statistics
+
+`statarb/dsr.py`: Probabilistic and Deflated Sharpe Ratio, checked on the paper's example (`tests/test_dsr.py`),
+on the Gumbel approximation (`notebooks/02_gumbel_check.ipynb`) and on noise trials (`notebooks/03_dsr_noise.ipynb`).
