@@ -35,7 +35,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(Catch2)
 
 # --- Engine library ---------------------------------------------------------
-add_library(engine engine/src/ols.cpp)
+add_library(engine engine/src/ols.cpp engine/src/csv.cpp)
 target_include_directories(engine PUBLIC engine/include)
 target_link_libraries(engine PUBLIC Eigen3::Eigen)
 
@@ -49,7 +49,7 @@ endif()
 # --- Tests ------------------------------------------------------------------
 enable_testing()
 
-add_executable(engine_tests engine/tests/test_ols.cpp)
+add_executable(engine_tests engine/tests/test_ols.cpp engine/tests/test_csv.cpp)
 target_link_libraries(engine_tests PRIVATE engine Catch2::Catch2WithMain)
 
 # Register every TEST_CASE with CTest
