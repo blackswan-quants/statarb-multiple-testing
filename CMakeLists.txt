@@ -6,6 +6,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Files downloaded from a URL get the extraction time as timestamp, so a new
+# version of a dependency triggers a rebuild (policy added in CMake 3.24)
+if(POLICY CMP0135)
+  cmake_policy(SET CMP0135 NEW)
+endif()
+
 # --- Dependencies: downloaded at configure time, pinned versions -----------
 include(FetchContent)
 
@@ -34,8 +40,17 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(Catch2)
 
+
+# nlohmann/json (JSON parser, used by the tests to read reference values)
+FetchContent_Declare(
+  json
+  URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+  URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+)
+FetchContent_MakeAvailable(json)
+
 # --- Engine library ---------------------------------------------------------
-add_library(engine engine/src/ols.cpp engine/src/csv.cpp)
+add_library(engine engine/src/ols.cpp engine/src/csv.cpp engine/src/regression.cpp)
 target_include_directories(engine PUBLIC engine/include)
 target_link_libraries(engine PUBLIC Eigen3::Eigen)
 
@@ -49,8 +64,9 @@ endif()
 # --- Tests ------------------------------------------------------------------
 enable_testing()
 
-add_executable(engine_tests engine/tests/test_ols.cpp engine/tests/test_csv.cpp)
-target_link_libraries(engine_tests PRIVATE engine Catch2::Catch2WithMain)
+add_executable(engine_tests engine/tests/test_ols.cpp engine/tests/test_csv.cpp engine/tests/test_regression.cpp)
+target_link_libraries(engine_tests PRIVATE engine Catch2::Catch2WithMain nlohmann_json::nlohmann_json)
+target_compile_definitions(engine_tests PRIVATE ENGINE_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/engine/tests/fixtures")
 
 # Register every TEST_CASE with CTest
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
