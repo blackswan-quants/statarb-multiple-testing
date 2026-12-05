@@ -7,7 +7,7 @@
 
 namespace engine {
 
-OuFit fit_ou(const Eigen::VectorXd& x) {
+OuFit fit_ou(const Eigen::VectorXd& x, double b_max) {
     const Eigen::Index n = x.size();
     if (n < 5) {
         throw WindowError("fit_ou: need at least 5 points");
@@ -30,21 +30,21 @@ OuFit fit_ou(const Eigen::VectorXd& x) {
         ou.m = ou.a / (1.0 - ou.b);
         ou.sigma_eq = std::sqrt(fit.sigma2) / std::sqrt(1.0 - ou.b * ou.b);
     }
-    ou.valid = ou.b > 0.0 && ou.b < kBMax;
+    ou.valid = ou.b > 0.0 && ou.b < b_max;
     if (ou.valid) {
         ou.s_score = (x(n - 1) - ou.m) / ou.sigma_eq;
     }
     return ou;
 }
 
-OuFit fit_ou_from_residuals(const Eigen::VectorXd& residuals) {
+OuFit fit_ou_from_residuals(const Eigen::VectorXd& residuals, double b_max) {
     Eigen::VectorXd x(residuals.size());
     double sum = 0.0;
     for (Eigen::Index k = 0; k < residuals.size(); ++k) {
         sum += residuals(k);
         x(k) = sum;
     }
-    return fit_ou(x);
+    return fit_ou(x, b_max);
 }
 
 }  // namespace engine

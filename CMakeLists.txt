@@ -50,7 +50,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(json)
 
 # --- Engine library ---------------------------------------------------------
-add_library(engine engine/src/ols.cpp engine/src/csv.cpp engine/src/regression.cpp engine/src/ou.cpp)
+add_library(engine engine/src/ols.cpp engine/src/csv.cpp engine/src/regression.cpp engine/src/ou.cpp engine/src/signals.cpp)
 target_include_directories(engine PUBLIC engine/include)
 target_link_libraries(engine PUBLIC Eigen3::Eigen)
 
@@ -64,7 +64,7 @@ endif()
 # --- Tests ------------------------------------------------------------------
 enable_testing()
 
-add_executable(engine_tests engine/tests/test_ols.cpp engine/tests/test_csv.cpp engine/tests/test_regression.cpp engine/tests/test_ou.cpp)
+add_executable(engine_tests engine/tests/test_ols.cpp engine/tests/test_csv.cpp engine/tests/test_regression.cpp engine/tests/test_ou.cpp engine/tests/test_signals.cpp)
 target_link_libraries(engine_tests PRIVATE engine Catch2::Catch2WithMain nlohmann_json::nlohmann_json)
 target_compile_definitions(engine_tests PRIVATE ENGINE_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/engine/tests/fixtures")
 
