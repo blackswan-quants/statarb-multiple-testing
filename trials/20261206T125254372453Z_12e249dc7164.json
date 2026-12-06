@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "trial_id": "20261206T125254372453Z_12e249dc7164",
+  "config": {
+    "b_max": 0.9672,
+    "center_m": true,
+    "cost": "half_spread_abdi_ranaldo",
+    "delay": 0,
+    "end": "2022-12-30",
+    "factors": "etf",
+    "lam": 0.02,
+    "s_bc": 0.75,
+    "s_bo": 1.25,
+    "s_sc": 0.5,
+    "s_so": 1.25,
+    "start": "2006-01-03",
+    "window": 60
+  },
+  "config_hash": "12e249dc716459f7d4a8c27a18ed5674ce14bb80ba585197733efdf31641a2ba",
+  "commit": "2bce4029ec9e6490a83bfc85b1089d3730abc2a5",
+  "dirty": true,
+  "timestamp_utc": "2026-12-06T12:52:54.372453Z",
+  "summary": {
+    "n_days": 4279,
+    "sharpe_gross": 0.7334804659634198,
+    "sharpe_net": -1.8108454770258213,
+    "max_drawdown_gross": -0.4623460112989045,
+    "max_drawdown_net": -0.9944656980697699
+  }
+}
