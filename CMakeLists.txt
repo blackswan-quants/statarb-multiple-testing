@@ -54,6 +54,10 @@ add_library(engine engine/src/ols.cpp engine/src/csv.cpp engine/src/regression.c
 target_include_directories(engine PUBLIC engine/include)
 target_link_libraries(engine PUBLIC Eigen3::Eigen)
 
+# Command-line run on the real data (data/engine/)
+add_executable(engine_run engine/src/engine_run.cpp)
+target_link_libraries(engine_run PRIVATE engine)
+
 # Strict warnings on our own code
 if(MSVC)
   target_compile_options(engine PRIVATE /W4)
