@@ -4,7 +4,18 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from statarb.dsr import dsr, expected_max, psr, sharpe_moments, sr0
+from statarb.dsr import (
+    dsr,
+    dsr_clustered,
+    expected_max,
+    n_eff_corr,
+    n_eff_eigen,
+    onc,
+    psr,
+    sharpe_moments,
+    sr0,
+    sr0_bootstrap,
+)
 from statarb.trials import load_matrix, log_trial
 
 # Bailey and López de Prado (2014), numerical example: annual Sharpe ratio 2.5 over T = 1250 daily returns
@@ -51,3 +62,29 @@ def test_dsr_rejects_noise_trials(tmp_path: Path) -> None:
     best = sharpe_moments(m[srs.idxmax()])
     assert psr(*best) > 0.95
     assert dsr(*best, sr_var=srs.var(), n_trials=len(srs)) < 0.95
+
+
+def test_sr0_bootstrap() -> None:
+    # normal noise: bootstrap matches the formula with the true V = 1/T; tail-selling noise: formula ~20% low
+    rng = np.random.default_rng(2)
+    r = pd.DataFrame(rng.normal(0, 0.01, (1250, 100)))
+    assert sr0_bootstrap(r, n_boot=200) == pytest.approx(sr0(1 / 1250, 100), rel=0.05)
+    crash = rng.random((1250, 100)) < 0.01
+    tails = pd.DataFrame(np.where(crash, -0.099, 0.001) + rng.normal(0, 0.005, (1250, 100)))
+    srs = tails.mean() / tails.std()
+    assert sr0_bootstrap(tails, n_boot=200) > 1.15 * sr0(srs.var(), 100)
+
+
+def test_effective_trials() -> None:
+    equi = pd.DataFrame(np.full((10, 10), 0.5) + 0.5 * np.eye(10))
+    assert n_eff_corr(equi) == pytest.approx(5.5)  # 0.5 + 0.5 * 10
+    assert n_eff_corr(pd.DataFrame(np.eye(10))) == pytest.approx(10)
+    # 3 strategies x 10 near-duplicate variants (correlation ~0.9 inside, 0 across)
+    rng = np.random.default_rng(3)
+    base = np.repeat(rng.normal(0, 0.01, (1250, 3)), 10, axis=1)
+    m = pd.DataFrame(base + rng.normal(0, 0.0033, (1250, 30)))
+    labels = onc(m.corr())
+    assert labels.nunique() == 3 and (labels.groupby(np.arange(30) // 10).nunique() == 1).all()
+    assert n_eff_eigen(m.corr()) == pytest.approx(3, abs=1)
+    assert n_eff_corr(m.corr()) > 15  # the average correlation misses the block structure
+    assert dsr_clustered(m, labels) < 0.95

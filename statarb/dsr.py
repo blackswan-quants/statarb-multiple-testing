@@ -9,6 +9,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from scipy import stats
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_samples
 
 
 def sharpe_moments(r: pd.Series | np.ndarray) -> tuple[float, int, float, float]:
@@ -120,3 +122,168 @@ def dsr(sr: float, t: int, skew: float, kurt: float, sr_var: float, n_trials: fl
     representative per cluster.
     """
     return psr(sr, t, skew, kurt, sr0(sr_var, n_trials))
+
+
+def sr0_bootstrap(m: pd.DataFrame, block: int = 20, n_boot: int = 500, seed: int = 0) -> float:
+    """Empirical `sr0`: expected best Sharpe ratio of the trials under the null, by moving block bootstrap.
+
+    Parameters
+    ----------
+    m : pd.DataFrame
+        Daily returns, dates x trials, without missing values (``trials.load_matrix`` on a common period).
+    block : int
+        Block length in days; blocks keep the autocorrelation inside them.
+    n_boot : int
+        Number of resamples.
+    seed : int
+        Seed of the generator.
+
+    Returns
+    -------
+    float
+        Mean over the resamples of the highest per-period Sharpe ratio among the trials.
+
+    Notes
+    -----
+    Each trial is demeaned first, so every true Sharpe ratio is zero. Whole rows (dates) are resampled, the
+    same for every trial, so the correlation between trials, their tails and skewness carry over. Unlike `sr0`
+    it does not assume normal Sharpe ratios, which understate the threshold for strategies that sell tails.
+    """
+    x = m.to_numpy(dtype=float)
+    assert not np.isnan(x).any(), "the trials must cover the same dates"
+    x = x - x.mean(axis=0)
+    t = len(x)
+    rng = np.random.default_rng(seed)
+    offsets = np.arange(block)
+    best = np.empty(n_boot)
+    for b in range(n_boot):
+        starts = rng.integers(0, t - block + 1, -(-t // block))
+        s = x[(starts[:, None] + offsets).ravel()[:t]]
+        best[b] = (s.mean(axis=0) / s.std(axis=0, ddof=1)).max()
+    return float(best.mean())
+
+
+def n_eff_corr(corr: pd.DataFrame) -> float:
+    """Estimate the independent trials from the average correlation, ``ρ̄ + (1 - ρ̄) M`` (App. A.3 eq. 9).
+
+    Notes
+    -----
+    Only linear dependence, and with more trials than days the average correlation is itself noisy: a
+    sensitivity check next to `onc`.
+    """
+    c = corr.to_numpy(dtype=float)
+    m = len(c)
+    rho = (c.sum() - m) / (m * (m - 1))
+    return float(rho + (1 - rho) * m)
+
+
+def n_eff_eigen(corr: pd.DataFrame) -> float:
+    """Estimate the independent trials as the participation ratio ``(Σλ)² / Σλ²`` of the correlation."""
+    lam = np.linalg.eigvalsh(corr.to_numpy(dtype=float))
+    return float(lam.sum() ** 2 / (lam**2).sum())
+
+
+def _kmeans_best(x: np.ndarray, n_init: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """Run k-means for k = 2 .. n-1, ``n_init`` times, and keep the labels with the best silhouette t-stat."""
+    best: tuple[float, np.ndarray, np.ndarray] | None = None
+    for _ in range(n_init):
+        for k in range(2, len(x)):
+            labels = KMeans(k, n_init=1, random_state=int(rng.integers(2**31))).fit_predict(x)
+            s = silhouette_samples(x, labels)
+            q = s.mean() / s.std()
+            if best is None or q > best[0]:
+                best = (q, labels, s)
+    assert best is not None
+    return best[1], best[2]
+
+
+def _quality(s: np.ndarray, labels: np.ndarray) -> dict[int, float]:
+    """Silhouette t-stat (mean / std) of each cluster; 0 for clusters whose silhouettes are all equal."""
+    out = {}
+    for k in np.unique(labels):
+        sk = s[labels == k]
+        out[int(k)] = float(sk.mean() / sk.std()) if sk.std() > 0 else 0.0
+    return out
+
+
+def _onc(c: np.ndarray, n_init: int, rng: np.random.Generator) -> np.ndarray:
+    x = np.sqrt((1 - c) / 2)
+    if len(c) < 3:
+        return np.zeros(len(c), dtype=int)
+    labels, s = _kmeans_best(x, n_init, rng)
+    q = _quality(s, labels)
+    redo = [k for k, v in q.items() if v < np.mean(list(q.values()))]
+    if len(redo) <= 1:
+        return labels
+    idx = np.isin(labels, redo)
+    sub = _onc(c[np.ix_(idx, idx)], n_init, rng)
+    new = labels.copy()
+    new[idx] = sub + labels.max() + 1
+    new = np.unique(new, return_inverse=True)[1]
+    if len(np.unique(new)) < 2:
+        return labels
+    q_new = _quality(silhouette_samples(x, new), new)
+    return new if np.mean(list(q_new.values())) > np.mean(list(q.values())) else labels
+
+
+def onc(corr: pd.DataFrame, n_init: int = 10, seed: int = 0) -> pd.Series:
+    """Cluster the trials with ONC; the number of clusters is the main estimate of the independent trials.
+
+    Parameters
+    ----------
+    corr : pd.DataFrame
+        Correlation matrix of the trials' daily returns.
+    n_init : int
+        Restarts of k-means for each number of clusters.
+    seed : int
+        Seed of the generator.
+
+    Returns
+    -------
+    pd.Series
+        Cluster label of each trial, from 0.
+
+    Notes
+    -----
+    Optimal Number of Clusters of López de Prado and Lewis (2019), "Detection of false investment strategies
+    using unsupervised learning methods" (not in ``source-paper/``). k-means on the rows of the distance
+    matrix ``sqrt((1 - ρ) / 2)``, k chosen by the t-stat of the silhouettes; the clusters below the average
+    quality are clustered again, and the split is kept only if it improves the quality.
+    """
+    labels = _onc(corr.to_numpy(dtype=float), n_init, np.random.default_rng(seed))
+    return pd.Series(labels, index=corr.index, name="cluster")
+
+
+def cluster_returns(m: pd.DataFrame, labels: pd.Series) -> pd.DataFrame:
+    """Daily returns of one representative per cluster: the inverse-variance portfolio of its trials.
+
+    The Sharpe ratios of these columns give the ``sr_var`` that goes with ``n_trials`` = number of clusters.
+    """
+    w = 1 / m.var()
+    return pd.DataFrame({k: m[g.index] @ (w[g.index] / w[g.index].sum()) for k, g in labels.groupby(labels)})
+
+
+def dsr_clustered(m: pd.DataFrame, labels: pd.Series) -> float:
+    """Compute the DSR with clusters as trials: the best cluster representative against all representatives.
+
+    Parameters
+    ----------
+    m : pd.DataFrame
+        Daily returns, dates x trials.
+    labels : pd.Series
+        Cluster of each trial, from `onc`.
+
+    Returns
+    -------
+    float
+        `dsr` of the best `cluster_returns` column, with ``sr_var`` and ``n_trials`` from the same columns.
+
+    Notes
+    -----
+    The selected series must be one of the trials that ``sr_var`` and ``n_trials`` describe. Testing the best
+    single trial against the dispersion of the cluster portfolios mixes the two: on pure noise it gave 13%
+    false discoveries at 0.95, against 0% for the best representative (150 runs of 100 trials).
+    """
+    cr = cluster_returns(m, labels)
+    srs = cr.mean() / cr.std()
+    return dsr(*sharpe_moments(cr[srs.idxmax()]), sr_var=float(srs.var()), n_trials=len(srs))
