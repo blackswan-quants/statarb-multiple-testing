@@ -14,6 +14,8 @@ phases/
 │   ├── stat-toolkit/          # person A · export for the engine, PSR, SR0, DSR
 │   ├── engine/                # person B · C++ engine
 │   └── portfolio-baseline/    # person C · portfolio, costs, ETF baseline
+├── week-3/                    # F2 · factors and costs, T · statistical toolkit (7-13 Dec 2026)
+│   └── stat-toolkit/          # person A · bootstrap SR0, effective N, PBO, volumes in the export
 └── ...
 ```
 

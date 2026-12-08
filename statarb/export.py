@@ -28,7 +28,8 @@ def engine_tables(end: date) -> dict[str, pd.DataFrame]:
     Returns
     -------
     dict[str, pd.DataFrame]
-        ``returns``, ``in_index``, ``no_trade``, ``sector``, ``spread`` (date x ticker, same tickers),
+        ``returns``, ``in_index``, ``no_trade``, ``sector``, ``spread``, ``dollar_volume`` (date x ticker,
+        same tickers),
         ``etf_returns`` (date x ETF, in the order of `ETFS`) and ``rf`` (one column).
 
     Notes
@@ -36,6 +37,8 @@ def engine_tables(end: date) -> dict[str, pd.DataFrame]:
     Tickers are the names in the index on at least one day up to ``end``: a name that joins later is left out,
     so its pre-entry history cannot hint at future membership. ``sector`` is the 0-based position of the
     stock's ETF among the ``etf_returns`` columns, so the engine can index the ETF matrix directly.
+    ``dollar_volume`` is close x volume of day t, unaffected by splits: an ADV for trading on day t must use
+    rows up to t-1.
     """
     end_ts = pd.Timestamp(end)
     r = load("returns")
@@ -50,12 +53,15 @@ def engine_tables(end: date) -> dict[str, pd.DataFrame]:
     sec = load("sector")
     sec["sector"] = sec["sector"].map({e: i for i, e in enumerate(ETFS)})
     spread = load("spread")
+    px = load("prices")
+    px = px[px["date"] <= end_ts].assign(dollar_volume=lambda d: d["close"] * d["volume"])
     return {
         "returns": wide(r, "ret"),
         "in_index": wide(r, "in_index").eq(True).astype(int),
         "no_trade": wide(r, "no_trade").eq(True).astype(int),
         "sector": wide(sec[sec["date"] <= end_ts], "sector"),
         "spread": wide(spread[spread["date"] <= end_ts], "spread"),
+        "dollar_volume": wide(px, "dollar_volume"),
         "etf_returns": etf_returns().reindex(index=dates, columns=ETFS),
         "rf": load("factors")[["RF"]].rename(columns={"RF": "rf"}).reindex(dates),
     }
