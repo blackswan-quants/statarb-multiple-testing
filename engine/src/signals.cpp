@@ -8,30 +8,12 @@
 
 namespace engine {
 
-namespace {
-
-void check_same_shape(const Table& ref, const Table& other, const char* name) {
-    if (other.dates != ref.dates) {
-        throw InputError(std::string("compute_signals: ") + name + " has different dates from returns");
-    }
-    if (other.columns != ref.columns) {
-        throw InputError(std::string("compute_signals: ") + name + " has different tickers from returns");
-    }
-}
-
-}  // namespace
-
 Signals compute_signals(const Inputs& in, const Params& params) {
     const int window = params.window;
     if (window < 5) {
         throw InputError("compute_signals: window must be at least 5 days");
     }
-    check_same_shape(in.returns, in.in_index, "in_index");
-    check_same_shape(in.returns, in.no_trade, "no_trade");
-    check_same_shape(in.returns, in.sector, "sector");
-    if (in.etf_returns.dates != in.returns.dates) {
-        throw InputError("compute_signals: etf_returns has different dates from returns");
-    }
+    check_inputs(in);
 
     const Eigen::Index n_days = in.returns.values.rows();
     const Eigen::Index n_stocks = in.returns.values.cols();

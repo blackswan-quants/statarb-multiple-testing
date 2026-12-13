@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-#include "engine/csv.hpp"
+#include "engine/inputs.hpp"
 #include "engine/signals.hpp"
 
 namespace {
@@ -82,9 +82,7 @@ int main(int argc, char** argv) {
 
     try {
         const auto t_read = Clock::now();
-        const engine::Inputs in{engine::read_csv(dir + "/returns.csv"), engine::read_csv(dir + "/in_index.csv"),
-                                engine::read_csv(dir + "/no_trade.csv"), engine::read_csv(dir + "/sector.csv"),
-                                engine::read_csv(dir + "/etf_returns.csv")};
+        const engine::Inputs in = engine::read_inputs(dir);
         const double read_s = seconds_since(t_read);
 
         const auto t_signals = Clock::now();
@@ -95,6 +93,8 @@ int main(int argc, char** argv) {
         std::printf("data      %td days x %td tickers, %td ETFs, %s .. %s\n", in.returns.values.rows(),
                     in.returns.values.cols(), in.etf_returns.values.cols(), in.returns.dates.front().c_str(),
                     in.returns.dates.back().c_str());
+        std::printf("files     returns, in_index, no_trade, sector, etf_returns, spread, rf%s\n",
+                    in.dollar_volume.dates.empty() ? " (no dollar_volume.csv)" : ", dollar_volume");
         std::printf("params    window %d, b_max %.4f, center_m %s\n", params.window, params.b_max,
                     params.center_m ? "yes" : "no");
         std::printf("time      read %.2f s, signals %.2f s\n\n", read_s, signals_s);

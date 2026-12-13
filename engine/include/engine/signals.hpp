@@ -1,28 +1,11 @@
 #pragma once
 
-#include <stdexcept>
-
 #include <Eigen/Dense>
 
-#include "engine/csv.hpp"
+#include "engine/inputs.hpp"
 #include "engine/ou.hpp"
 
 namespace engine {
-
-// Raised when the inputs or the parameters cannot be used.
-class InputError : public std::invalid_argument {
-public:
-    using std::invalid_argument::invalid_argument;
-};
-
-// Engine inputs, as read from data/engine/ (format in docs/engine_data.md).
-struct Inputs {
-    Table returns;      // date x ticker, daily total returns
-    Table in_index;     // date x ticker, 1 if in the S&P 500 that day
-    Table no_trade;     // date x ticker, 1 on halted or stale days
-    Table sector;       // date x ticker, column of the sector ETF in etf_returns (known before the day)
-    Table etf_returns;  // date x ETF, daily total returns
-};
 
 // Strategy parameters. The defaults are the ETF version of Avellaneda and Lee (2010).
 struct Params {
