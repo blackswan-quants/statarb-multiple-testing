@@ -2,6 +2,7 @@
 
 #include <Eigen/Dense>
 
+#include "engine/factors.hpp"
 #include "engine/inputs.hpp"
 #include "engine/ou.hpp"
 
@@ -14,13 +15,21 @@ struct Params {
     bool center_m = true;    // subtract the cross-sectional mean of m before the s-score (paper, eq. 18)
 };
 
+// PCA factors (paper, section 2.1). The defaults are the project's: one-year correlation, Marchenko-Pastur.
+struct PcaParams {
+    int corr_window = 252;  // days in the correlation window
+    FactorChoice factors;   // how many principal components to keep
+};
+
 // Rolling estimates, one row per day and one column per ticker; NaN where the stock is not estimated.
 struct Signals {
-    Eigen::MatrixXd beta;      // loading on the sector ETF
-    Eigen::MatrixXd kappa;     // mean-reversion speed (NaN unless 0 < b < 1)
-    Eigen::MatrixXd m;         // equilibrium level, not centred (NaN unless 0 < b < 1)
-    Eigen::MatrixXd sigma_eq;  // equilibrium std (NaN unless 0 < b < 1)
-    Eigen::MatrixXd s_score;   // s-score, centred if params.center_m (NaN unless the window passes the filter)
+    Eigen::MatrixXd beta;           // loading on the sector ETF (ETF only; NaN for PCA, which has k loadings)
+    Eigen::MatrixXd kappa;          // mean-reversion speed (NaN unless 0 < b < 1)
+    Eigen::MatrixXd m;              // equilibrium level, not centred (NaN unless 0 < b < 1)
+    Eigen::MatrixXd sigma_eq;       // equilibrium std (NaN unless 0 < b < 1)
+    Eigen::MatrixXd s_score;        // s-score, centred if params.center_m (NaN unless the window passes the filter)
+    Eigen::MatrixXd hedged_return;  // return on day t of 1 $ of stock hedged with the factors and loadings of row t
+    Eigen::VectorXi n_factors;      // PCA only: factors kept on each day (0 before the first full window)
 };
 
 // Rolling regression on the sector ETF and OU fit for every day and stock.
@@ -41,6 +50,22 @@ struct Signals {
 // Throws
 //   InputError if the tables do not have the same dates, the stock tables the same
 //   tickers, or the window is shorter than 5 days.
+//
+// hedged_return(t, i) = r_i(t) - beta_i r_ETF(t), with the beta of row t: what a position decided on
+// row t earns on day t (NaN if a return of day t is missing).
 Signals compute_signals(const Inputs& in, const Params& params = Params{});
+
+// Same as compute_signals, with PCA factors instead of the sector ETF (paper, section 2).
+//
+// On day t: PCA of the correlation of days t-corr_window .. t-1 (pca_on_day), k factors (n_factors),
+// eigenportfolios Q_j = v_j / sigma, factor returns F_j(s) = sum_i Q_ij R_i(s). Every stock that passes
+// the rules of compute_signals (sector not needed) is regressed on the k factors over days
+// t-window .. t-1; the residuals go through the same OU fit, filter and centring as the ETF version.
+//
+// hedged_return(t, i) = r_i(t) - sum_j beta_ij F_j(t), with Q and beta of row t; a member with no
+// return on day t counts as 0 in F_j(t).
+//
+// Rows before max(window, corr_window) are NaN.
+Signals compute_pca_signals(const Inputs& in, const Params& params = Params{}, const PcaParams& pca = PcaParams{});
 
 }  // namespace engine

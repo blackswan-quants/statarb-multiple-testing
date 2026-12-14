@@ -68,7 +68,7 @@ endif()
 # --- Tests ------------------------------------------------------------------
 enable_testing()
 
-add_executable(engine_tests engine/tests/test_ols.cpp engine/tests/test_csv.cpp engine/tests/test_factors.cpp engine/tests/test_inputs.cpp engine/tests/test_regression.cpp engine/tests/test_ou.cpp engine/tests/test_pca.cpp engine/tests/test_signals.cpp)
+add_executable(engine_tests engine/tests/test_ols.cpp engine/tests/test_csv.cpp engine/tests/test_factors.cpp engine/tests/test_inputs.cpp engine/tests/test_regression.cpp engine/tests/test_ou.cpp engine/tests/test_pca.cpp engine/tests/test_pca_signals.cpp engine/tests/test_signals.cpp)
 target_link_libraries(engine_tests PRIVATE engine Catch2::Catch2WithMain nlohmann_json::nlohmann_json)
 target_compile_definitions(engine_tests PRIVATE ENGINE_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/engine/tests/fixtures")
 

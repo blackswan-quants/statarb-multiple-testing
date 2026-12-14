@@ -1,7 +1,9 @@
 // engine_run: read the engine inputs, compute the rolling signals and print timings and checks.
 //
-// Usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center]
+// Usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] [--pca [mp | fixed K | variance X]]
 //   data_dir defaults to data/engine (run it from the repository root).
+//   --pca uses PCA factors instead of the sector ETFs; the number of factors is the Marchenko-Pastur
+//   edge by default, or K fixed factors, or the fewest explaining a share X of the variance.
 
 #include <algorithm>
 #include <chrono>
@@ -64,6 +66,8 @@ void print_quantiles(const char* name, const std::vector<double>& v) {
 int main(int argc, char** argv) {
     std::string dir = "data/engine";
     engine::Params params;
+    engine::PcaParams pca;
+    bool use_pca = false;
     for (int k = 1; k < argc; ++k) {
         const std::string arg = argv[k];
         if (arg == "--window" && k + 1 < argc) {
@@ -72,10 +76,23 @@ int main(int argc, char** argv) {
             params.b_max = std::stod(argv[++k]);
         } else if (arg == "--no-center") {
             params.center_m = false;
+        } else if (arg == "--pca") {
+            use_pca = true;
+            if (k + 2 < argc && std::string(argv[k + 1]) == "fixed") {
+                pca.factors = {engine::FactorRule::Fixed, std::stoi(argv[k + 2]), 0.0};
+                k += 2;
+            } else if (k + 2 < argc && std::string(argv[k + 1]) == "variance") {
+                pca.factors = {engine::FactorRule::Variance, 0, std::stod(argv[k + 2])};
+                k += 2;
+            } else if (k + 1 < argc && std::string(argv[k + 1]) == "mp") {
+                ++k;
+            }
         } else if (!arg.empty() && arg[0] != '-') {
             dir = arg;
         } else {
-            std::fprintf(stderr, "usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center]\n");
+            std::fprintf(stderr,
+                         "usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] "
+                         "[--pca [mp | fixed K | variance X]]\n");
             return 2;
         }
     }
@@ -86,10 +103,12 @@ int main(int argc, char** argv) {
         const double read_s = seconds_since(t_read);
 
         const auto t_signals = Clock::now();
-        const engine::Signals s = engine::compute_signals(in, params);
+        const engine::Signals s =
+            use_pca ? engine::compute_pca_signals(in, params, pca) : engine::compute_signals(in, params);
         const double signals_s = seconds_since(t_signals);
 
-        const Eigen::Index first = params.window;  // earlier rows have no estimate by construction
+        // earlier rows have no estimate by construction
+        const Eigen::Index first = use_pca ? std::max(params.window, pca.corr_window) : params.window;
         std::printf("data      %td days x %td tickers, %td ETFs, %s .. %s\n", in.returns.values.rows(),
                     in.returns.values.cols(), in.etf_returns.values.cols(), in.returns.dates.front().c_str(),
                     in.returns.dates.back().c_str());
@@ -97,24 +116,42 @@ int main(int argc, char** argv) {
                     in.dollar_volume.dates.empty() ? " (no dollar_volume.csv)" : ", dollar_volume");
         std::printf("params    window %d, b_max %.4f, center_m %s\n", params.window, params.b_max,
                     params.center_m ? "yes" : "no");
+        if (use_pca) {
+            const char* rule = pca.factors.rule == engine::FactorRule::MarchenkoPastur ? "Marchenko-Pastur"
+                               : pca.factors.rule == engine::FactorRule::Fixed         ? "fixed"
+                                                                                       : "variance share";
+            std::printf("factors   PCA on %d days, %s (fixed %d, variance %.2f)\n", pca.corr_window, rule,
+                        pca.factors.fixed, pca.factors.variance);
+        } else {
+            std::printf("factors   sector ETF\n");
+        }
         std::printf("time      read %.2f s, signals %.2f s\n\n", read_s, signals_s);
+        if (use_pca) {
+            std::vector<double> k;
+            for (Eigen::Index t = first; t < s.n_factors.size(); ++t) {
+                k.push_back(s.n_factors(t));
+            }
+            print_quantiles("factors per day", k);
+        }
 
         std::vector<double> in_index_per_day;
         for (Eigen::Index t = first; t < in.in_index.values.rows(); ++t) {
             in_index_per_day.push_back(in.in_index.values.row(t).sum());
         }
-        const std::vector<double> estimated_per_day = count_per_row(s.beta, first);
+        const std::vector<double> estimated_per_day = count_per_row(s.hedged_return, first);
         const std::vector<double> traded_per_day = count_per_row(s.s_score, first);
         print_quantiles("in index per day", in_index_per_day);
         print_quantiles("estimated per day", estimated_per_day);
         print_quantiles("pass filter per day", traded_per_day);
 
-        const std::vector<double> beta = defined(s.beta, first);
+        const std::vector<double> estimated = defined(s.hedged_return, first);
         const std::vector<double> kappa = defined(s.kappa, first);
         const std::vector<double> score = defined(s.s_score, first);
         std::printf("\npass filter: %.1f%% of estimated stock-days\n",
-                    100.0 * static_cast<double>(score.size()) / static_cast<double>(beta.size()));
-        print_quantiles("beta", beta);
+                    100.0 * static_cast<double>(score.size()) / static_cast<double>(estimated.size()));
+        if (!use_pca) {
+            print_quantiles("beta", defined(s.beta, first));
+        }
         print_quantiles("kappa (defined)", kappa);
         print_quantiles("s-score", score);
         const auto beyond = std::count_if(score.begin(), score.end(), [](double v) { return std::abs(v) > 1.25; });
