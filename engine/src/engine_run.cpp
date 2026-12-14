@@ -1,18 +1,23 @@
 // engine_run: read the engine inputs, compute the rolling signals and print timings and checks.
 //
-// Usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] [--pca [mp | fixed K | variance X]]
+// Usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] [--delay D]
+//                   [--pca [mp | fixed K | variance X]] [--out pnl.csv]
 //   data_dir defaults to data/engine (run it from the repository root).
 //   --pca uses PCA factors instead of the sector ETFs; the number of factors is the Marchenko-Pastur
 //   edge by default, or K fixed factors, or the fewest explaining a share X of the variance.
+//   --out runs the backtest (paper thresholds, lam 0.02, half-spread cost) and writes the daily PnL:
+//   date,pnl_gross,pnl_net.
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <exception>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
+#include "engine/backtest.hpp"
 #include "engine/inputs.hpp"
 #include "engine/signals.hpp"
 
@@ -68,12 +73,17 @@ int main(int argc, char** argv) {
     engine::Params params;
     engine::PcaParams pca;
     bool use_pca = false;
+    std::string out_path;
     for (int k = 1; k < argc; ++k) {
         const std::string arg = argv[k];
         if (arg == "--window" && k + 1 < argc) {
             params.window = std::stoi(argv[++k]);
         } else if (arg == "--b-max" && k + 1 < argc) {
             params.b_max = std::stod(argv[++k]);
+        } else if (arg == "--delay" && k + 1 < argc) {
+            params.delay = std::stoi(argv[++k]);
+        } else if (arg == "--out" && k + 1 < argc) {
+            out_path = argv[++k];
         } else if (arg == "--no-center") {
             params.center_m = false;
         } else if (arg == "--pca") {
@@ -92,7 +102,7 @@ int main(int argc, char** argv) {
         } else {
             std::fprintf(stderr,
                          "usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] "
-                         "[--pca [mp | fixed K | variance X]]\n");
+                         "[--delay D] [--pca [mp | fixed K | variance X]] [--out pnl.csv]\n");
             return 2;
         }
     }
@@ -114,8 +124,8 @@ int main(int argc, char** argv) {
                     in.returns.dates.back().c_str());
         std::printf("files     returns, in_index, no_trade, sector, etf_returns, spread, rf%s\n",
                     in.dollar_volume.dates.empty() ? " (no dollar_volume.csv)" : ", dollar_volume");
-        std::printf("params    window %d, b_max %.4f, center_m %s\n", params.window, params.b_max,
-                    params.center_m ? "yes" : "no");
+        std::printf("params    window %d, b_max %.4f, center_m %s, delay %d\n", params.window, params.b_max,
+                    params.center_m ? "yes" : "no", params.delay);
         if (use_pca) {
             const char* rule = pca.factors.rule == engine::FactorRule::MarchenkoPastur ? "Marchenko-Pastur"
                                : pca.factors.rule == engine::FactorRule::Fixed         ? "fixed"
@@ -157,6 +167,29 @@ int main(int argc, char** argv) {
         const auto beyond = std::count_if(score.begin(), score.end(), [](double v) { return std::abs(v) > 1.25; });
         std::printf("|s| > 1.25: %.1f%% of s-scores\n",
                     100.0 * static_cast<double>(beyond) / static_cast<double>(score.size()));
+
+        if (!out_path.empty()) {
+            const engine::Backtest bt = engine::backtest(s, in, params.delay);
+            std::FILE* f = std::fopen(out_path.c_str(), "w");
+            if (f == nullptr) {
+                throw std::runtime_error("cannot write " + out_path);
+            }
+            std::fprintf(f, "date,pnl_gross,pnl_net\n");
+            for (Eigen::Index t = 0; t < bt.pnl_gross.size(); ++t) {
+                std::fprintf(f, "%s,%.17g,%.17g\n", in.returns.dates[static_cast<std::size_t>(t)].c_str(),
+                             bt.pnl_gross(t), bt.pnl_net(t));
+            }
+            std::fclose(f);
+            const auto sharpe = [](const Eigen::VectorXd& r) {
+                const double mean = r.mean();
+                const double sd = std::sqrt((r.array() - mean).square().sum() / static_cast<double>(r.size() - 1));
+                return std::sqrt(252.0) * mean / sd;
+            };
+            std::printf("\nbacktest  Sharpe gross %.2f, net %.2f; %.0f long / %.0f short a day; cost %.0f bps a year\n",
+                        sharpe(bt.pnl_gross), sharpe(bt.pnl_net), bt.n_long.cast<double>().mean(),
+                        bt.n_short.cast<double>().mean(), 1e4 * 252 * bt.cost.mean());
+            std::printf("wrote     %s\n", out_path.c_str());
+        }
     } catch (const std::exception& e) {
         std::fprintf(stderr, "engine_run: %s\n", e.what());
         return 1;

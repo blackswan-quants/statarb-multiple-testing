@@ -124,3 +124,19 @@ TEST_CASE("other factor choices and the ETF hedged return", "[pca_signals]") {
     REQUIRE_THAT(etf.hedged_return(t, 2),
                  WithinAbs(in.returns.values(t, 2) - etf.beta(t, 2) * in.etf_returns.values(t, 0), 1e-15));
 }
+
+TEST_CASE("delay moves the hedged return to the day the position is held", "[pca_signals]") {
+    const engine::Inputs in = make_inputs();
+    const engine::Params later{kWindow, engine::kBMax, false, 1};
+    const engine::Signals now = engine::compute_signals(in, kParams);
+    const engine::Signals etf = engine::compute_signals(in, later);
+    const int t = 100;
+    REQUIRE(etf.s_score(t, 2) == now.s_score(t, 2));  // the decision does not change
+    REQUIRE_THAT(etf.hedged_return(t, 2),
+                 WithinAbs(in.returns.values(t + 1, 2) - etf.beta(t, 2) * in.etf_returns.values(t + 1, 0), 1e-15));
+    REQUIRE(std::isnan(etf.hedged_return(kDays - 1, 2)));  // no day after the last row
+
+    const engine::Signals pca = engine::compute_pca_signals(in, later, kPca);
+    REQUIRE(std::isnan(pca.hedged_return(kDays - 1, 2)));
+    REQUIRE_FALSE(std::isnan(pca.hedged_return(kDays - 2, 2)));
+}

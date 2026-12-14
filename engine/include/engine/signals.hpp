@@ -13,6 +13,7 @@ struct Params {
     int window = 60;         // days in each estimation window
     double b_max = kBMax;    // kappa filter: trade only if 0 < b < b_max (kappa > 252 / 30)
     bool center_m = true;    // subtract the cross-sectional mean of m before the s-score (paper, eq. 18)
+    int delay = 0;           // days between the decision row and the first day held (0 = paper, 1 = t+1 check)
 };
 
 // PCA factors (paper, section 2.1). The defaults are the project's: one-year correlation, Marchenko-Pastur.
@@ -28,7 +29,7 @@ struct Signals {
     Eigen::MatrixXd m;              // equilibrium level, not centred (NaN unless 0 < b < 1)
     Eigen::MatrixXd sigma_eq;       // equilibrium std (NaN unless 0 < b < 1)
     Eigen::MatrixXd s_score;        // s-score, centred if params.center_m (NaN unless the window passes the filter)
-    Eigen::MatrixXd hedged_return;  // return on day t of 1 $ of stock hedged with the factors and loadings of row t
+    Eigen::MatrixXd hedged_return;  // return on day t + delay of 1 $ of stock hedged with the loadings of row t
     Eigen::VectorXi n_factors;      // PCA only: factors kept on each day (0 before the first full window)
 };
 
@@ -51,8 +52,9 @@ struct Signals {
 //   InputError if the tables do not have the same dates, the stock tables the same
 //   tickers, or the window is shorter than 5 days.
 //
-// hedged_return(t, i) = r_i(t) - beta_i r_ETF(t), with the beta of row t: what a position decided on
-// row t earns on day t (NaN if a return of day t is missing).
+// hedged_return(t, i) = r_i(d) - beta_i r_ETF(d) on day d = t + delay, with the beta and sector of row t:
+// what a position decided on row t earns on its first day (NaN if a return of day d is missing or d is
+// past the last row).
 Signals compute_signals(const Inputs& in, const Params& params = Params{});
 
 // Same as compute_signals, with PCA factors instead of the sector ETF (paper, section 2).
@@ -62,8 +64,8 @@ Signals compute_signals(const Inputs& in, const Params& params = Params{});
 // the rules of compute_signals (sector not needed) is regressed on the k factors over days
 // t-window .. t-1; the residuals go through the same OU fit, filter and centring as the ETF version.
 //
-// hedged_return(t, i) = r_i(t) - sum_j beta_ij F_j(t), with Q and beta of row t; a member with no
-// return on day t counts as 0 in F_j(t).
+// hedged_return(t, i) = r_i(d) - sum_j beta_ij F_j(d) on day d = t + delay, with Q and beta of row t; a
+// member with no return on day d counts as 0 in F_j(d).
 //
 // Rows before max(window, corr_window) are NaN.
 Signals compute_pca_signals(const Inputs& in, const Params& params = Params{}, const PcaParams& pca = PcaParams{});

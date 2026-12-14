@@ -48,6 +48,12 @@ void center_row(Signals& out, Eigen::Index t) {
     }
 }
 
+void check_delay(int delay) {
+    if (delay < 0) {
+        throw InputError("signals: delay must be 0 or more days");
+    }
+}
+
 void check_window(int window, int min) {
     if (window < min) {
         throw InputError("signals: window must be at least " + std::to_string(min) + " days");
@@ -59,6 +65,7 @@ void check_window(int window, int min) {
 Signals compute_signals(const Inputs& in, const Params& params) {
     const int window = params.window;
     check_window(window, 5);
+    check_delay(params.delay);
     check_inputs(in);
 
     const Eigen::Index n_days = in.returns.values.rows();
@@ -85,7 +92,10 @@ Signals compute_signals(const Inputs& in, const Params& params) {
             const FactorRegression fit = regress_on_factor(in.returns.values.col(i).segment(first, window), factor);
             out.beta(t, i) = fit.beta;
             store_ou(out, t, i, fit_ou_from_residuals(fit.residuals, params.b_max));
-            out.hedged_return(t, i) = in.returns.values(t, i) - fit.beta * in.etf_returns.values(t, etf);
+            const Eigen::Index d = t + params.delay;  // first day the position is held
+            if (d < n_days) {
+                out.hedged_return(t, i) = in.returns.values(d, i) - fit.beta * in.etf_returns.values(d, etf);
+            }
         }
         if (params.center_m) {
             center_row(out, t);
@@ -98,6 +108,7 @@ Signals compute_pca_signals(const Inputs& in, const Params& params, const PcaPar
     const int window = params.window;
     check_window(window, 5);
     check_window(pca.corr_window, 2);
+    check_delay(params.delay);
     check_inputs(in);
 
     const Eigen::Index n_days = in.returns.values.rows();
@@ -117,19 +128,20 @@ Signals compute_pca_signals(const Inputs& in, const Params& params, const PcaPar
         // Eigenportfolio weights Q_ij = v_ij / sigma_i (members x k)
         const Eigen::MatrixXd Q = p.eigenvectors.leftCols(k).array().colwise() / p.sigma.array();
 
-        // Member returns over the regression window (rows t-window .. t-1) and on day t
+        // Member returns over the regression window (rows t-window .. t-1) and on day d = t + delay
         const Eigen::Index first = t - window;
+        const Eigen::Index d = t + params.delay;
         const auto n_members = static_cast<Eigen::Index>(p.members.size());
         Eigen::MatrixXd R(window, n_members);
-        Eigen::VectorXd r_today(n_members);
+        Eigen::VectorXd r_held(n_members);
         for (Eigen::Index j = 0; j < n_members; ++j) {
             const Eigen::Index col = p.members[static_cast<std::size_t>(j)];
             R.col(j) = in.returns.values.col(col).segment(first, window);
-            const double r = in.returns.values(t, col);
-            r_today(j) = std::isnan(r) ? 0.0 : r;  // a member gone on day t counts as 0
+            const double r = d < n_days ? in.returns.values(d, col) : 0.0;
+            r_held(j) = std::isnan(r) ? 0.0 : r;  // a member gone on day d counts as 0
         }
-        const Eigen::MatrixXd F = R * Q;                                  // window x k factor returns
-        const Eigen::VectorXd F_today = Q.transpose() * r_today;          // factor returns on day t
+        const Eigen::MatrixXd F = R * Q;                         // window x k factor returns
+        const Eigen::VectorXd F_held = Q.transpose() * r_held;  // factor returns on day d
 
         for (Eigen::Index i = 0; i < n_stocks; ++i) {
             if (!stock_window_ok(in, t, i, first, window)) {
@@ -138,7 +150,9 @@ Signals compute_pca_signals(const Inputs& in, const Params& params, const PcaPar
             const MultiFactorRegression fit =
                 regress_on_factors(in.returns.values.col(i).segment(first, window), F);
             store_ou(out, t, i, fit_ou_from_residuals(fit.residuals, params.b_max));
-            out.hedged_return(t, i) = in.returns.values(t, i) - fit.beta.dot(F_today);
+            if (d < n_days) {
+                out.hedged_return(t, i) = in.returns.values(d, i) - fit.beta.dot(F_held);
+            }
         }
         if (params.center_m) {
             center_row(out, t);
