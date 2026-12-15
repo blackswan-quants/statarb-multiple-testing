@@ -1,4 +1,4 @@
-"""``python -m statarb``: rebuild every processed table from the raw files, in order.
+"""``python -m statarb``: rebuild every processed table and the engine files from the raw files, in order.
 
 ``--download`` also refetches the index file, the Tiingo ticker list, WIKI, sp500-data, FRED and French.
 Tiingo prices have their own resumable command: ``python -m statarb.tiingo prices``.
@@ -10,7 +10,7 @@ import importlib
 import sys
 
 DOWNLOAD = ["universe", "tiingo", "wiki", "sp500data", "macro"]
-PROCESS = ["symbols", "reconcile", "returns", "sector", "spread", "qa"]
+PROCESS = ["symbols", "reconcile", "returns", "sector", "spread", "qa", "export"]
 
 if __name__ == "__main__":
     steps = DOWNLOAD + PROCESS if "--download" in sys.argv else PROCESS

@@ -90,10 +90,12 @@ def run() -> dict[str, pd.DataFrame]:
     """
     x = panel()
     cov, missing = coverage(x, load("universe_symbols", stage="interim"))
+    hist = load("returns").query("~in_index")  # history outside the index, read by the rolling windows
     t = {
         "missing": missing,
         "names_per_day": names_per_day(x),
         "jumps": jumps(x),
+        "history_jumps": hist.loc[hist["ret"].abs() > JUMP, ["date", "ticker", "ret", "source"]],
         "split_days": split_days(x),
         "stale": stale(x),
         "suspects": suspects(),
@@ -109,6 +111,7 @@ def run() -> dict[str, pd.DataFrame]:
                 f"~500, min >= {MIN_NAMES}",
             ),
             (f"unexplained |r| > {JUMP:.0%}", str(len(t["jumps"])), "short list"),
+            (f"out-of-index |r| > {JUMP:.0%}", str(len(t["history_jumps"])), "short list, real moves"),
             (f"split days with |r| > {JUMP:.0%}", str((t["split_days"]["ret"].abs() > JUMP).sum()), "0"),
             ("stale / no-trade index days", str(len(t["stale"])), "rare"),
             (

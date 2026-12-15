@@ -17,8 +17,9 @@ which is fine: they only use the past.
 
 1. No statistic, chart or backtest on dates from 2023-01-01 on, quick looks included (a plot of a residual, a
    correlation, a Sharpe ratio).
-2. Files exported for the engine and for the analysis stop on 2022-12-30. The processed tables in
-   `data/processed/` still cover 2006-2025: they feed the export, not the analysis.
+2. Files exported for the engine and for the analysis stop on 2022-12-30 (`statarb.export` asserts it, format in
+   `docs/engine_data.md`). The processed tables in `data/processed/` still cover 2006-2025: they feed the
+   export, not the analysis.
 3. Every trial in `trials/` covers development dates only.
 4. Data integrity checks may still run on the full period (the pipeline and `notebooks/01_data_qa.ipynb`:
    coverage, names per day, jumps, stale days, agreement between sources). They fix data errors and say nothing
