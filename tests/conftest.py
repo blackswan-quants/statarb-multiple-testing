@@ -30,6 +30,7 @@ def _make_data(n_days: int = 130, n_stocks: int = 4, kappa: float = 40.0, seed: 
         no_trade=frame(np.zeros((n_days, n_stocks))),
         sector=frame(sector),
         spread=frame(np.full((n_days, n_stocks), 0.001)),
+        dollar_volume=frame(np.full((n_days, n_stocks), 1e8)),
         etf_returns=frame(etf, ["XLA", "XLB"]),
     )
 

@@ -25,8 +25,8 @@ B_MAX = 0.9672  # b < B_MAX <=> kappa > 8.4: mean reversion faster than ~30 trad
 class EngineData:
     """Engine inputs, development sample only.
 
-    ``returns``, ``in_index``, ``no_trade``, ``sector`` and ``spread`` are date x ticker, ``etf_returns`` is
-    date x ETF, all on the same dates.
+    ``returns``, ``in_index``, ``no_trade``, ``sector``, ``spread`` and ``dollar_volume`` are date x ticker,
+    ``etf_returns`` is date x ETF, all on the same dates.
     """
 
     returns: pd.DataFrame
@@ -34,6 +34,7 @@ class EngineData:
     no_trade: pd.DataFrame
     sector: pd.DataFrame
     spread: pd.DataFrame
+    dollar_volume: pd.DataFrame
     etf_returns: pd.DataFrame
 
 
@@ -68,10 +69,10 @@ def load_engine_inputs(folder: Path) -> EngineData:
     """Read the CSV files written by ``statarb.export`` (format in ``docs/engine_data.md``)."""
     tables = {
         name: pd.read_csv(folder / f"{name}.csv", index_col="date", parse_dates=True)
-        for name in ("returns", "in_index", "no_trade", "sector", "spread", "etf_returns")
+        for name in ("returns", "in_index", "no_trade", "sector", "spread", "dollar_volume", "etf_returns")
     }
     data = EngineData(**tables)
-    for name in ("in_index", "no_trade", "sector", "spread"):
+    for name in ("in_index", "no_trade", "sector", "spread", "dollar_volume"):
         assert getattr(data, name).columns.equals(data.returns.columns), (
             f"{name}: tickers differ from returns"
         )

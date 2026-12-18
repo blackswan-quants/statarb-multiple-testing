@@ -1,9 +1,8 @@
-"""ETF baseline portfolio: entry and exit rules, sector-ETF hedge, daily PnL and half-spread cost."""
+"""ETF baseline portfolio: entry and exit rules, sector-ETF hedge, daily PnL net of the cost model."""
 
 from __future__ import annotations
 
 import logging
-import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -11,6 +10,7 @@ import numpy.typing as npt
 import pandas as pd
 
 from statarb.config import DATA, setup_logging
+from statarb.costs import BASE, CostModel, daily_costs
 from statarb.signals import B_MAX, EngineData, load_engine_inputs, rolling_signals
 from statarb.trials import sharpe
 
@@ -25,10 +25,17 @@ class Backtest:
 
     pnl_gross: pd.Series
     pnl_net: pd.Series
-    cost: pd.Series
+    costs: pd.DataFrame  # cost by component: spread, impact, etf, borrow (``costs.daily_costs``)
     n_long: pd.Series
     n_short: pd.Series
     trades: pd.Series  # stock trades per day (open or close = 1)
+    held: pd.DataFrame  # position held on each day, after the delay: +1, -1, 0
+    etf: pd.DataFrame  # net position in each ETF, dollars per lam of capital (negative = short)
+
+    @property
+    def cost(self) -> pd.Series:
+        """Total daily cost, ``pnl_gross - pnl_net``."""
+        return self.costs.sum(axis=1).rename("cost")
 
 
 def positions(
@@ -79,81 +86,72 @@ def _lag(a: Array, k: int) -> Array:
 def backtest(
     pos: pd.DataFrame,
     beta: pd.DataFrame,
-    sector: pd.DataFrame,
-    returns: pd.DataFrame,
-    etf_returns: pd.DataFrame,
-    spread: pd.DataFrame,
+    data: EngineData,
     lam: float = 0.02,
     delay: int = 0,
+    cost: CostModel = BASE,
 ) -> Backtest:
-    """Daily PnL of the hedged positions, gross and net of half the bid-ask spread.
+    """Daily PnL of the hedged positions, gross and net of the cost model.
 
     Parameters
     ----------
-    pos, beta, sector : pd.DataFrame
-        Position, ETF loading and sector ETF (column of ``etf_returns``) decided on each row; row t only
-        uses returns up to day t-1 (``rolling_signals``).
-    returns, etf_returns, spread : pd.DataFrame
-        Daily returns of stocks and ETFs, and the estimated spread (fraction of price, known before day t).
+    pos, beta : pd.DataFrame
+        Position and ETF loading decided on each row; row t only uses returns up to day t-1
+        (``rolling_signals``).
+    data : EngineData
+        Engine inputs: returns, sector ETF of each stock, and what the costs need (spread, dollar volume).
     lam : float
         Dollars of stock per open position, as a fraction of the reference capital. The paper takes
         ``leverage / n_positions``: 0.02 is 2+2 leverage with 100 names per side.
     delay : int
         Extra days between the decision row and the day the position is held. 0 is the paper: decided on
         row t, traded at the close of day t-1, earns the return of day t. 1 is the "execution at t+1" check.
+    cost : CostModel
+        Cost parameters (``costs.BASE`` by default).
 
     Returns
     -------
     Backtest
         ``pnl_gross[t] = lam * sum_i pos_i (r_i - beta_i * r_etf(i))``, long 1 $ of stock and short
-        ``beta`` $ of its ETF. ``cost[t] = lam * sum_i |change in pos_i| * spread_i / 2``, on the stock leg
-        only: every trade crosses half the spread, a round trip pays one full spread.
+        ``beta`` $ of its ETF; ``pnl_net = pnl_gross - cost`` with the cost of ``costs.daily_costs``.
 
     Notes
     -----
     Position, beta and sector held on day t are the ones decided ``delay`` rows earlier. A position keeps
     earning ``lam`` dollars a day (no compounding). A missing return on a held position counts as 0
-    (stock gone from the data: closed at the last price). A trade with no spread estimate pays the median
-    spread of that day. Not modelled: ETF leg costs, borrow fee, impact.
+    (stock gone from the data: closed at the last price). The ETF hedges of all positions are netted per
+    ETF, so the book trades only the change of the net ETF position.
     """
     held = _lag(pos.to_numpy(dtype=np.float64), delay)
     held = np.nan_to_num(held)
     active = held != 0
-    sec = _lag(sector.to_numpy(dtype=np.float64), delay)
+    sec = _lag(data.sector.to_numpy(dtype=np.float64), delay)
     assert np.isfinite(sec[active]).all(), "open position without a sector ETF"
-    r = returns.to_numpy(dtype=np.float64)
-    etf_ret = np.take_along_axis(
-        etf_returns.to_numpy(dtype=np.float64), np.nan_to_num(sec).astype(int), axis=1
-    )
+    r = data.returns.to_numpy(dtype=np.float64)
+    etf_returns = data.etf_returns.to_numpy(dtype=np.float64)
+    etf_ret = np.take_along_axis(etf_returns, np.nan_to_num(sec).astype(int), axis=1)
     b = _lag(beta.to_numpy(dtype=np.float64), delay)
     missing = active & (np.isnan(r) | np.isnan(etf_ret))
     if missing.any():
         log.warning("%d held stock-days with a missing return, counted as 0", int(missing.sum()))
     excess = np.where(active & ~missing, r - b * etf_ret, 0.0)
     gross = lam * (held * excess).sum(axis=1)
+    etf = np.column_stack(
+        [-np.where(active & (sec == k), held * b, 0.0).sum(axis=1) for k in range(etf_returns.shape[1])]
+    )
 
+    costs = daily_costs(held, etf, data, lam, cost)
+    index = data.returns.index
     trades = np.abs(np.diff(held, axis=0, prepend=0.0))
-    sp = spread.to_numpy(dtype=np.float64)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)  # a day with no estimate at all stays NaN
-        day_median = np.nanmedian(sp, axis=1, keepdims=True)
-    unpriced = (trades > 0) & np.isnan(sp)
-    if unpriced.any():
-        log.warning(
-            "%d trades without a spread estimate: the median of that day is used", int(unpriced.sum())
-        )
-    sp = np.where(np.isnan(sp), day_median, sp)
-    assert np.isfinite(sp[trades > 0]).all(), "trade on a day without any spread estimate"
-    cost = lam * (trades * np.where(trades > 0, sp, 0.0) / 2).sum(axis=1)
-
-    index = returns.index
     return Backtest(
         pnl_gross=pd.Series(gross, index, name="pnl_gross"),
-        pnl_net=pd.Series(gross - cost, index, name="pnl_net"),
-        cost=pd.Series(cost, index, name="cost"),
+        pnl_net=pd.Series(gross - costs.sum(axis=1).to_numpy(), index, name="pnl_net"),
+        costs=costs,
         n_long=pd.Series((held == 1).sum(axis=1), index, name="n_long"),
         n_short=pd.Series((held == -1).sum(axis=1), index, name="n_short"),
         trades=pd.Series(trades.sum(axis=1), index, name="trades"),
+        held=pd.DataFrame(held, index, data.returns.columns),
+        etf=pd.DataFrame(etf, index, data.etf_returns.columns),
     )
 
 
@@ -165,22 +163,14 @@ def run(
     thresholds: tuple[float, float, float, float] = (1.25, 1.25, 0.75, 0.50),
     lam: float = 0.02,
     delay: int = 0,
+    cost: CostModel = BASE,
 ) -> Backtest:
     """Signals, positions and PnL of the ETF baseline on the engine inputs.
 
     ``thresholds`` is ``(s_bo, s_so, s_bc, s_sc)`` as in `positions`, by default the paper's.
     """
     sig = rolling_signals(data, window, b_max, center_m)
-    return backtest(
-        positions(sig.s, *thresholds),
-        sig.beta,
-        data.sector,
-        data.returns,
-        data.etf_returns,
-        data.spread,
-        lam,
-        delay,
-    )
+    return backtest(positions(sig.s, *thresholds), sig.beta, data, lam, delay, cost)
 
 
 def main() -> None:
@@ -194,7 +184,7 @@ def main() -> None:
         bt.n_short.mean(),
     )
     log.info("Sharpe gross %.2f, net %.2f", sharpe(bt.pnl_gross) or 0.0, sharpe(bt.pnl_net) or 0.0)
-    log.info("cost %.1f bps a year", 1e4 * 252 * bt.cost.mean())
+    log.info("cost, %% of capital a year: %s", (100 * 252 * bt.costs.mean()).round(1).to_dict())
 
 
 if __name__ == "__main__":

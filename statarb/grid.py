@@ -1,6 +1,6 @@
 """Grid of configurations: every combination of the axes is a trial, counted in N (``docs/grid.md``).
 
-DRAFT: the axes and levels below are a proposal to discuss, not yet pre-registered.
+PROPOSAL for milestone M2: to be agreed with persons A and B, then committed and tagged (pre-registration).
 """
 
 from __future__ import annotations
@@ -15,8 +15,9 @@ import numpy as np
 import pandas as pd
 
 from statarb.config import HOLDOUT_START, ROOT, setup_logging
+from statarb.costs import BASE, SCENARIOS
 from statarb.portfolio import Backtest, run
-from statarb.signals import EngineData
+from statarb.signals import EngineData, ou_fit
 from statarb.trials import TRIALS, config_hash, log_trial
 
 log = logging.getLogger(__name__)
@@ -25,7 +26,9 @@ Config = dict[str, Any]
 
 # Everything that can change the PnL (docs/trials.md): a missing parameter makes two runs look identical.
 DEFAULTS: Config = {
-    "factors": "etf",  # one sector ETF per stock; PCA and two-stage come in week 3
+    "factors": "etf",  # etf, pca_mp, two_stage, pca_15, pca_var55 (docs/grid.md)
+    "pca_window": 252,  # days of the PCA correlation, as the paper and the engine (unused by etf)
+    "signal": "ou",  # s-score of the OU fit; zscore and naked are the ablation
     "window": 60,
     "b_max": 0.9672,
     "center_m": True,
@@ -35,7 +38,7 @@ DEFAULTS: Config = {
     "s_sc": 0.50,
     "lam": 0.02,  # dollars per position over reference capital: scale, not an axis
     "delay": 0,  # 1 = execution at t+1, a robustness check
-    "cost": "half_spread_abdi_ranaldo",  # base scenario; other scenarios are reporting only
+    "cost": BASE,  # fixed for every trial; the other cost scenarios are reporting only
     "start": "2006-01-03",
     "end": "2022-12-30",
 }
@@ -52,16 +55,47 @@ def b_max_for(window: int) -> float:
     return round(float(np.exp(-2 / window)), 4)
 
 
+def b_noise(window: int, q: float = 0.05, n: int = 100_000, seed: int = 0) -> float:
+    """Filter on b that lets through a share ``q`` of pure-noise windows (rounded to 3 decimals).
+
+    Notes
+    -----
+    Stock and ETF returns are independent normals; the stock is regressed on the ETF with an intercept and
+    the cumulated residuals go through `ou_fit`, as in ``rolling_signals``. The paper's filter lets through
+    98.5% of these windows; this one 5%, so it is a real filter, but on 60 days it also rejects most slow
+    true OU processes (week 2 report, section 7).
+    """
+    rng = np.random.default_rng(seed)
+    y, x = rng.normal(size=(window, n)), rng.normal(size=(window, n))
+    xc = x - x.mean(axis=0)
+    beta = (xc * (y - y.mean(axis=0))).sum(axis=0) / (xc * xc).sum(axis=0)
+    fit = ou_fit(np.cumsum(y - y.mean(axis=0) - beta * xc, axis=0))
+    return round(float(np.quantile(fit.b, q)), 3)
+
+
+B_NOISE = {60: 0.718, 100: 0.826}  # b_noise(60), b_noise(100): kappa > 84 and > 48
+
 # Each level is a set of parameter changes, so that parameters that go together (window and its filter)
-# move together. DRAFT levels, to be agreed with the team.
+# move together. PROPOSAL, to be agreed with the team before M2.
 AXES: dict[str, list[Config]] = {
-    "window": [{"window": w, "b_max": b_max_for(w)} for w in (60, 100)],
+    "factors": [{"factors": f} for f in ("etf", "pca_mp", "two_stage")],
+    "window_filter": [{"window": w, "b_max": b} for w in (60, 100) for b in (b_max_for(w), B_NOISE[w])],
     "thresholds": [
         {"s_bo": o, "s_so": o, "s_bc": bc, "s_sc": sc}
         for o, bc, sc in ((1.25, 0.75, 0.50), (1.00, 0.50, 0.25), (1.50, 1.00, 0.75))
     ],
     "center_m": [{"center_m": True}, {"center_m": False}],
 }
+
+# Trials outside the product of the axes, at the paper's parameters, each with its reason.
+EXTRA: list[tuple[Config, str]] = [
+    ({"factors": "pca_15"}, "replication: the paper's PCA with 15 factors"),
+    ({"factors": "pca_var55"}, "replication: the paper's PCA, factors explaining 55% of the variance"),
+    ({"signal": "zscore"}, "ablation: z-score of the cumulated residual instead of the OU s-score"),
+    ({"signal": "zscore", "factors": "pca_mp"}, "ablation: same, PCA factors"),
+    ({"signal": "naked"}, "ablation: 5-day residual return in standard units, no reversion model"),
+    ({"signal": "naked", "factors": "pca_mp"}, "ablation: same, PCA factors"),
+]
 
 
 def expand(axes: dict[str, list[Config]] = AXES) -> list[Config]:
@@ -72,14 +106,23 @@ def expand(axes: dict[str, list[Config]] = AXES) -> list[Config]:
     ]
 
 
+def planned() -> list[Config]:
+    """Every trial of the grid: the product of the axes, then the extra trials."""
+    return expand() + [make_config(**changes) for changes, _ in EXTRA]
+
+
 def grid_hash(configs: list[Config]) -> str:
     """SHA-256 of the sorted config hashes: identifies the grid whatever the order of its trials."""
     return hashlib.sha256("\n".join(sorted(config_hash(c) for c in configs)).encode()).hexdigest()
 
 
 def run_config(data: EngineData, config: Config) -> Backtest:
-    """Run one config of the grid on the engine inputs (development dates only)."""
-    assert config["factors"] == "etf" and config["cost"] == DEFAULTS["cost"], "only the ETF baseline exists"
+    """Run one ETF config of the grid on the engine inputs (development dates only).
+
+    PCA, two-stage and the ablation signals run in the C++ engine; the Python reference covers the ETF
+    version with the OU s-score.
+    """
+    assert config["factors"] == "etf" and config["signal"] == "ou", "only the ETF baseline runs in Python"
     assert config["end"] < HOLDOUT_START, "the holdout is sealed (docs/protocol.md)"
     assert data.returns.index.min() >= pd.Timestamp(config["start"]), "data before the config period"
     assert data.returns.index.max() <= pd.Timestamp(config["end"]), "data after the config period"
@@ -91,6 +134,7 @@ def run_config(data: EngineData, config: Config) -> Backtest:
         thresholds=(config["s_bo"], config["s_so"], config["s_bc"], config["s_sc"]),
         lam=config["lam"],
         delay=config["delay"],
+        cost=config["cost"],
     )
 
 
@@ -105,55 +149,83 @@ def run_grid(data: EngineData, configs: list[Config], root: Path = TRIALS) -> li
 
 
 def grid_markdown(configs: list[Config]) -> str:
-    """Render the grid as ``docs/grid.md``: axes, number of trials, grid hash and one row per trial."""
+    """Render the grid as ``docs/grid.md``: axes, extra trials, fixed choices, hash, one row per trial."""
     axes = "\n".join(
-        f"| {name} | " + "; ".join(", ".join(f"{k} {v}" for k, v in level.items()) for level in levels) + " |"
+        f"| {name} | {len(levels)} | "
+        + "; ".join(", ".join(f"{k} {v}" for k, v in level.items()) for level in levels)
+        + " |"
         for name, levels in AXES.items()
     )
+    extra = "\n".join(
+        f"| {', '.join(f'{k} {v}' for k, v in changes.items())} | {reason} |" for changes, reason in EXTRA
+    )
+    cost = ", ".join(f"`{k}` {v}" for k, v in BASE.items())
+    scenarios = "; ".join(name for name in SCENARIOS if name != "base")
     rows = "\n".join(
-        f"| {config_hash(c)[:12]} | {c['window']} | {c['s_bo']} / {c['s_so']} / {c['s_bc']} / {c['s_sc']} "
-        f"| {c['center_m']} |"
+        f"| {config_hash(c)[:12]} | {c['factors']} | {c['signal']} | {c['window']} | {c['b_max']} "
+        f"| {c['s_bo']} / {c['s_so']} / {c['s_bc']} / {c['s_sc']} | {c['center_m']} |"
         for c in configs
     )
-    return f"""# Grid of configurations (DRAFT)
+    n_axes = len(expand())
+    return f"""# Grid of configurations (proposal for M2)
 
-**Status: draft for discussion, not pre-registered.** When agreed, commit it and tag the commit: the grid hash
-below identifies it. Every trial added later is logged with date and reason and counts in N.
+**Status: proposal, not pre-registered.** When persons A and B agree, commit it and tag the commit: the grid
+hash below identifies it. Every trial added later is logged with date and reason and counts in N.
 
-Every combination of the axes is one trial of the ETF baseline, so **N = {len(configs)}**.
+The grid is the product of the axes ({n_axes} trials) plus {len(EXTRA)} extra trials at the paper's
+parameters, so **N = {len(configs)}**.
 Grid hash: `{grid_hash(configs)}`
 
 ## Axes
 
-| Axis | Levels (parameters changed) |
-|---|---|
+| Axis | Levels | Parameters changed |
+|---|---|---|
 {axes}
 
-Thresholds are `s_bo, s_so, s_bc, s_sc`: open long if s < -s_bo, open short if s > s_so, close a short if
-s < s_bc, close a long if s > -s_sc (paper: 1.25, 1.25, 0.75, 0.50). The filter on b follows the window
-(`b_max_for`): reversion within half of it.
+- **factors**: `etf` one sector ETF per stock (the paper's baseline); `pca_mp` PCA of the correlation of the
+  previous {DEFAULTS["pca_window"]} days, factors above the Marchenko-Pastur edge (theory, not tuned);
+  `two_stage` sector ETF first, then PCA of the residuals with the factors above the Marchenko-Pastur edge.
+- **window_filter**: estimation window and filter on b. For each window two filters: the paper's rule,
+  reversion within half the window (`b_max_for`: kappa > 8.4 at 60 days, lets through 98.5% of pure-noise
+  windows, so it does almost nothing), and the filter calibrated on noise (`b_noise`: lets through 5% of
+  pure-noise windows, kappa > 84 at 60 days and > 48 at 100).
+- **thresholds** are `s_bo, s_so, s_bc, s_sc`: open long if s < -s_bo, open short if s > s_so, close a short
+  if s < s_bc, close a long if s > -s_sc (paper: 1.25, 1.25, 0.75, 0.50).
+- **center_m**: subtract the cross-sectional mean of m before the s-score (paper, eq. 18).
+
+## Extra trials
+
+| Changes from the paper's ETF baseline | Reason |
+|---|---|
+{extra}
+
+Ablation signals, on the same residuals as the OU: `zscore` is s = (X_last - mean X) / std X over the window,
+with no AR(1); `naked` is the sum of the last 5 residuals over (std of the residuals x sqrt 5), a weekly
+reversal with no reversion model. If they earn as much as the OU s-score, the edge comes from the factors.
+Same thresholds as the OU.
 
 ## Not in the grid
 
-- **Fixed in every trial:** ETF factors, leverage `lam` = 0.02 (scale, does not change the Sharpe ratio),
-  period {DEFAULTS["start"]} to {DEFAULTS["end"]}, half the estimated spread as cost.
-- **Reporting only, outside N:** other cost scenarios (5, 10, 20 bps, impact), execution at t+1 (`delay` = 1).
-- **Left out on purpose:** the filter on kappa as its own axis. It rejects almost no window (99.0% of the 2.0
-  million estimated stock-days of the development sample pass, 98.5% of windows of pure noise), so its levels
-  would be near-duplicate trials.
+- **Fixed in every trial:** leverage `lam` = {DEFAULTS["lam"]} (scale, does not change the gross Sharpe
+  ratio), period {DEFAULTS["start"]} to {DEFAULTS["end"]}, execution at the close (`delay` = 0), and the
+  cost model ({cost}). Formulas and sources in `docs/costs.md`. The selection uses the net of this cost model.
+- **Reporting only, outside N:** the other cost scenarios ({scenarios}), the capacity curve (reference capital
+  from 10 M$ to 1 B$) and execution at t+1 (`delay` = 1).
+- **Left out on purpose:** windows between 60 and 100 and other thresholds (near-duplicate trials that inflate
+  N); the paper's 45, 65 and 75% variance levels (we replicate its final choice, 55%, not its search).
 
 ## Trials
 
-| config_hash | window | s_bo / s_so / s_bc / s_sc | center_m |
-|---|---|---|---|
+| config_hash | factors | signal | window | b_max | s_bo / s_so / s_bc / s_sc | center_m |
+|---|---|---|---|---|---|---|
 {rows}
 """
 
 
 def main() -> None:
-    """Write the draft grid to ``docs/grid.md`` and log the number of trials."""
+    """Write the proposed grid to ``docs/grid.md`` and log the number of trials."""
     setup_logging()
-    configs = expand()
+    configs = planned()
     (ROOT / "docs" / "grid.md").write_text(grid_markdown(configs), encoding="utf-8")
     log.info("docs/grid.md written: N = %d, grid hash %s", len(configs), grid_hash(configs)[:12])
 
