@@ -2,22 +2,21 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <string>
 #include <vector>
 
 namespace engine {
 
 namespace {
 
-// Median of the non-NaN values of a row (mean of the two middle values for an even count), NaN if none.
-double nan_median(const Eigen::RowVectorXd& row) {
-    std::vector<double> v;
-    for (Eigen::Index j = 0; j < row.size(); ++j) {
-        if (!std::isnan(row(j))) {
-            v.push_back(row(j));
-        }
-    }
+constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
+
+// Median of the non-NaN values (mean of the two middle ones for an even count), NaN if none.
+double nan_median(std::vector<double> v) {
+    v.erase(std::remove_if(v.begin(), v.end(), [](double x) { return std::isnan(x); }), v.end());
     if (v.empty()) {
-        return std::nan("");
+        return kNaN;
     }
     const std::size_t mid = v.size() / 2;
     std::nth_element(v.begin(), v.begin() + static_cast<std::ptrdiff_t>(mid), v.end());
@@ -28,6 +27,34 @@ double nan_median(const Eigen::RowVectorXd& row) {
     const double lower = *std::max_element(v.begin(), v.begin() + static_cast<std::ptrdiff_t>(mid));
     return (lower + upper) / 2.0;
 }
+
+// Value of cell (t, i), or the median of row t if it is NaN (costs._fill_traded); NaN if the row has none.
+class DayMedianFill {
+public:
+    explicit DayMedianFill(const Eigen::MatrixXd& m) : m_(m), median_(m.rows(), kNaN), done_(m.rows(), false) {}
+
+    double operator()(Eigen::Index t, Eigen::Index i) {
+        const double v = m_(t, i);
+        if (!std::isnan(v)) {
+            return v;
+        }
+        const auto row = static_cast<std::size_t>(t);
+        if (!done_[row]) {
+            std::vector<double> values(static_cast<std::size_t>(m_.cols()));
+            for (Eigen::Index j = 0; j < m_.cols(); ++j) {
+                values[static_cast<std::size_t>(j)] = m_(t, j);
+            }
+            median_[row] = nan_median(values);
+            done_[row] = true;
+        }
+        return median_[row];
+    }
+
+private:
+    const Eigen::MatrixXd& m_;
+    std::vector<double> median_;
+    std::vector<bool> done_;
+};
 
 }  // namespace
 
@@ -55,20 +82,104 @@ Eigen::MatrixXd positions(const Eigen::MatrixXd& s, const TradeParams& trade) {
     return out;
 }
 
+Eigen::MatrixXd daily_volume(const Eigen::MatrixXd& dollar_volume, int days, bool median) {
+    Eigen::MatrixXd out = Eigen::MatrixXd::Constant(dollar_volume.rows(), dollar_volume.cols(), kNaN);
+    std::vector<double> window;
+    for (Eigen::Index i = 0; i < dollar_volume.cols(); ++i) {
+        for (Eigen::Index t = 1; t < dollar_volume.rows(); ++t) {
+            window.clear();
+            for (Eigen::Index s = std::max<Eigen::Index>(0, t - days); s < t; ++s) {
+                if (!std::isnan(dollar_volume(s, i))) {
+                    window.push_back(dollar_volume(s, i));
+                }
+            }
+            if (static_cast<int>(window.size()) < days / 2 || window.empty()) {
+                continue;
+            }
+            double v = 0.0;
+            if (median) {
+                v = nan_median(window);
+            } else {
+                for (double x : window) {
+                    v += x;
+                }
+                v /= static_cast<double>(window.size());
+            }
+            out(t, i) = v > 0.0 ? v : kNaN;
+        }
+    }
+    return out;
+}
+
+Eigen::MatrixXd rolling_volatility(const Eigen::MatrixXd& returns, int days) {
+    Eigen::MatrixXd out = Eigen::MatrixXd::Constant(returns.rows(), returns.cols(), kNaN);
+    std::vector<double> window;
+    for (Eigen::Index i = 0; i < returns.cols(); ++i) {
+        for (Eigen::Index t = 1; t < returns.rows(); ++t) {
+            window.clear();
+            for (Eigen::Index s = std::max<Eigen::Index>(0, t - days); s < t; ++s) {
+                if (!std::isnan(returns(s, i))) {
+                    window.push_back(returns(s, i));
+                }
+            }
+            if (static_cast<int>(window.size()) < std::max(days / 2, 2)) {
+                continue;
+            }
+            double mean = 0.0;
+            for (double x : window) {
+                mean += x;
+            }
+            mean /= static_cast<double>(window.size());
+            double ss = 0.0;
+            for (double x : window) {
+                ss += (x - mean) * (x - mean);
+            }
+            out(t, i) = std::sqrt(ss / static_cast<double>(window.size() - 1));
+        }
+    }
+    return out;
+}
+
 Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const TradeParams& trade) {
+    const CostModel& cost = trade.cost;
     if (inputs.spread.values.size() == 0) {
         throw InputError("backtest: the inputs have no spread");
     }
     if (delay < 0) {
         throw InputError("backtest: delay must be 0 or more days");
     }
+    if (cost.etf_bps != 0.0 || cost.borrow_bps != 0.0) {
+        throw InputError("backtest: ETF-leg and borrow costs are not in the engine yet");
+    }
+    const bool impact = cost.impact_eta != 0.0;
+    if (impact && inputs.dollar_volume.values.size() == 0) {
+        throw InputError("backtest: the impact needs dollar_volume.csv");
+    }
+
     const Eigen::Index n_days = signals.s_score.rows();
     const Eigen::Index n_stocks = signals.s_score.cols();
     const Eigen::MatrixXd pos = positions(signals.s_score, trade);
 
-    Backtest out{Eigen::VectorXd::Zero(n_days), Eigen::VectorXd::Zero(n_days), Eigen::VectorXd::Zero(n_days),
-                 Eigen::VectorXi::Zero(n_days), Eigen::VectorXi::Zero(n_days), Eigen::VectorXi::Zero(n_days)};
+    Eigen::MatrixXd volume, vol;
+    if (impact) {
+        volume = daily_volume(inputs.dollar_volume.values, cost.volume_days, cost.volume_median);
+        if (cost.impact_on_vol) {
+            vol = rolling_volatility(inputs.returns.values, cost.vol_days);
+        }
+    }
+    DayMedianFill spread(inputs.spread.values);
+    DayMedianFill volume_fill(volume);
+    DayMedianFill vol_fill(vol);
+
+    const Eigen::VectorXd zeros = Eigen::VectorXd::Zero(n_days);
+    const Eigen::VectorXi izeros = Eigen::VectorXi::Zero(n_days);
+    Backtest out{zeros, zeros, zeros, zeros, zeros, izeros, izeros, izeros};
     Eigen::VectorXd held_before = Eigen::VectorXd::Zero(n_stocks);
+    const auto fail = [&inputs](Eigen::Index t, const char* what) {
+        throw InputError(std::string("backtest: trade on day ") + inputs.spread.dates[static_cast<std::size_t>(t)] +
+                         " without any " + what);
+    };
+
     for (Eigen::Index t = 0; t < n_days; ++t) {
         const Eigen::Index row = t - delay;  // decision row of the positions held on day t
         Eigen::VectorXd held = Eigen::VectorXd::Zero(n_stocks);
@@ -84,31 +195,41 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
             }
         }
 
-        double half_spreads = 0.0;
+        double spread_cost = 0.0;
+        double impact_cost = 0.0;
         int trades = 0;
-        double day_median = std::nan("");
         for (Eigen::Index i = 0; i < n_stocks; ++i) {
             const double change = std::abs(held(i) - held_before(i));
             if (change == 0.0) {
                 continue;
             }
-            double sp = inputs.spread.values(t, i);
+            const double sp = spread(t, i);
             if (std::isnan(sp)) {
-                if (std::isnan(day_median)) {
-                    day_median = nan_median(inputs.spread.values.row(t));
+                fail(t, "spread estimate");
+            }
+            spread_cost += change * (cost.spread_bps < 0.0 ? sp / 2.0 : cost.spread_bps * 1e-4);
+            if (impact) {
+                const double v = volume_fill(t, i);
+                if (std::isnan(v)) {
+                    fail(t, "daily volume");
                 }
-                sp = day_median;
+                double scale = sp;
+                if (cost.impact_on_vol) {
+                    scale = vol_fill(t, i);
+                    if (std::isnan(scale)) {
+                        fail(t, "volatility");
+                    }
+                }
+                const double participation = trade.lam * cost.capital * change / v;
+                impact_cost += change * cost.impact_eta * scale * std::pow(participation / 0.01, cost.impact_exp);
             }
-            if (std::isnan(sp)) {
-                throw InputError("backtest: trade on day " + inputs.spread.dates[static_cast<std::size_t>(t)] +
-                                 " without any spread estimate");
-            }
-            half_spreads += change * sp / 2.0;
             trades += static_cast<int>(change);
         }
 
         out.pnl_gross(t) = trade.lam * gross;
-        out.cost(t) = trade.lam * half_spreads;
+        out.spread_cost(t) = trade.lam * spread_cost;
+        out.impact_cost(t) = trade.lam * impact_cost;
+        out.cost(t) = out.spread_cost(t) + out.impact_cost(t);
         out.pnl_net(t) = out.pnl_gross(t) - out.cost(t);
         out.n_long(t) = static_cast<int>((held.array() == 1.0).count());
         out.n_short(t) = static_cast<int>((held.array() == -1.0).count());

@@ -5,8 +5,9 @@
 //   data_dir defaults to data/engine (run it from the repository root).
 //   --pca uses PCA factors instead of the sector ETFs; the number of factors is the Marchenko-Pastur
 //   edge by default, or K fixed factors, or the fewest explaining a share X of the variance.
-//   --out runs the backtest (paper thresholds, lam 0.02, half-spread cost) and writes the daily PnL:
-//   date,pnl_gross,pnl_net.
+//   --out runs the backtest (paper thresholds, lam 0.02) and writes the daily PnL: date,pnl_gross,pnl_net.
+//   The cost is person C's BASE (half spread + Almgren-Chriss impact, needs dollar_volume.csv) unless
+//   --cost half-spread (week 2) or --cost fixed BPS (BPS per trade, no impact; the paper is 5).
 
 #include <algorithm>
 #include <chrono>
@@ -74,6 +75,7 @@ int main(int argc, char** argv) {
     engine::PcaParams pca;
     bool use_pca = false;
     std::string out_path;
+    engine::TradeParams trade;
     for (int k = 1; k < argc; ++k) {
         const std::string arg = argv[k];
         if (arg == "--window" && k + 1 < argc) {
@@ -82,6 +84,17 @@ int main(int argc, char** argv) {
             params.b_max = std::stod(argv[++k]);
         } else if (arg == "--delay" && k + 1 < argc) {
             params.delay = std::stoi(argv[++k]);
+        } else if (arg == "--cost" && k + 1 < argc) {
+            const std::string model = argv[++k];
+            if (model == "half-spread") {
+                trade.cost = engine::half_spread_cost();
+            } else if (model == "fixed" && k + 1 < argc) {
+                trade.cost = engine::half_spread_cost();
+                trade.cost.spread_bps = std::stod(argv[++k]);
+            } else if (model != "base") {
+                std::fprintf(stderr, "engine_run: unknown cost model %s\n", model.c_str());
+                return 2;
+            }
         } else if (arg == "--out" && k + 1 < argc) {
             out_path = argv[++k];
         } else if (arg == "--no-center") {
@@ -102,7 +115,8 @@ int main(int argc, char** argv) {
         } else {
             std::fprintf(stderr,
                          "usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] "
-                         "[--delay D] [--pca [mp | fixed K | variance X]] [--out pnl.csv]\n");
+                         "[--delay D] [--pca [mp | fixed K | variance X]] [--cost base | half-spread | fixed BPS] "
+                         "[--out pnl.csv]\n");
             return 2;
         }
     }
@@ -169,7 +183,7 @@ int main(int argc, char** argv) {
                     100.0 * static_cast<double>(beyond) / static_cast<double>(score.size()));
 
         if (!out_path.empty()) {
-            const engine::Backtest bt = engine::backtest(s, in, params.delay);
+            const engine::Backtest bt = engine::backtest(s, in, params.delay, trade);
             std::FILE* f = std::fopen(out_path.c_str(), "w");
             if (f == nullptr) {
                 throw std::runtime_error("cannot write " + out_path);
@@ -185,9 +199,12 @@ int main(int argc, char** argv) {
                 const double sd = std::sqrt((r.array() - mean).square().sum() / static_cast<double>(r.size() - 1));
                 return std::sqrt(252.0) * mean / sd;
             };
-            std::printf("\nbacktest  Sharpe gross %.2f, net %.2f; %.0f long / %.0f short a day; cost %.0f bps a year\n",
+            std::printf("\nbacktest  Sharpe gross %.2f, net %.2f; %.0f long / %.0f short a day\n",
                         sharpe(bt.pnl_gross), sharpe(bt.pnl_net), bt.n_long.cast<double>().mean(),
-                        bt.n_short.cast<double>().mean(), 1e4 * 252 * bt.cost.mean());
+                        bt.n_short.cast<double>().mean());
+            std::printf("cost      %.1f%% of capital a year: spread %.1f%%, impact %.1f%%\n",
+                        100 * 252 * bt.cost.mean(), 100 * 252 * bt.spread_cost.mean(),
+                        100 * 252 * bt.impact_cost.mean());
             std::printf("wrote     %s\n", out_path.c_str());
         }
     } catch (const std::exception& e) {
