@@ -184,7 +184,8 @@ Grid hash: `{grid_hash(configs)}`
 
 - **factors**: `etf` one sector ETF per stock (the paper's baseline); `pca_mp` PCA of the correlation of the
   previous {DEFAULTS["pca_window"]} days, factors above the Marchenko-Pastur edge (theory, not tuned);
-  `two_stage` sector ETF first, then PCA of the residuals with the factors above the Marchenko-Pastur edge.
+  `two_stage` sector ETF first, then PCA of the residuals with the factors above the Marchenko-Pastur edge;
+  each stock is regressed on its ETF and those factors together (one OLS).
 - **window_filter**: estimation window and filter on b. For each window two filters: the paper's rule,
   reversion within half the window (`b_max_for`: kappa > 8.4 at 60 days, lets through 98.5% of pure-noise
   windows, so it does almost nothing), and the filter calibrated on noise (`b_noise`: lets through 5% of
@@ -202,7 +203,7 @@ Grid hash: `{grid_hash(configs)}`
 Ablation signals, on the same residuals as the OU: `zscore` is s = (X_last - mean X) / std X over the window,
 with no AR(1); `naked` is the sum of the last 5 residuals over (std of the residuals x sqrt 5), a weekly
 reversal with no reversion model. If they earn as much as the OU s-score, the edge comes from the factors.
-Same thresholds as the OU.
+Same thresholds as the OU; no kappa filter and no centring of m, which belong to the OU fit (std with n - 1).
 
 ## Not in the grid
 

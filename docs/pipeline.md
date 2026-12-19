@@ -85,7 +85,7 @@ fall in one cluster, so the effective N does not move.
    `reference/`, then freeze `data/engine` (`data_hash`).
 2. Final base cost model: pending `etf_bps`, `borrow_bps`, `volume_days`, and the Abdi-Ranaldo spread that is 0
    on about 45% of stock-days (ADR 0001).
-3. `two_stage` and the ablation signals in the C++ engine.
+3. `two_stage` and the ablation signals in the C++ engine. Done in #18.
 4. Wrapper to `log_trial` with `data_hash`, and the parity test.
 5. Remove the dummy trial, the one exception to ADR 0007, before anything runs.
 6. ADR 0002 agreed by person B, `grid.py` and `docs/grid.md` updated to 9 trials, commit and tag
