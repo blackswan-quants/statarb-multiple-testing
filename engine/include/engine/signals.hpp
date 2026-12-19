@@ -1,43 +1,36 @@
 #pragma once
 
-#include <stdexcept>
-
 #include <Eigen/Dense>
 
-#include "engine/csv.hpp"
+#include "engine/factors.hpp"
+#include "engine/inputs.hpp"
 #include "engine/ou.hpp"
 
 namespace engine {
-
-// Raised when the inputs or the parameters cannot be used.
-class InputError : public std::invalid_argument {
-public:
-    using std::invalid_argument::invalid_argument;
-};
-
-// Engine inputs, as read from data/engine/ (format in docs/engine_data.md).
-struct Inputs {
-    Table returns;      // date x ticker, daily total returns
-    Table in_index;     // date x ticker, 1 if in the S&P 500 that day
-    Table no_trade;     // date x ticker, 1 on halted or stale days
-    Table sector;       // date x ticker, column of the sector ETF in etf_returns (known before the day)
-    Table etf_returns;  // date x ETF, daily total returns
-};
 
 // Strategy parameters. The defaults are the ETF version of Avellaneda and Lee (2010).
 struct Params {
     int window = 60;         // days in each estimation window
     double b_max = kBMax;    // kappa filter: trade only if 0 < b < b_max (kappa > 252 / 30)
     bool center_m = true;    // subtract the cross-sectional mean of m before the s-score (paper, eq. 18)
+    int delay = 0;           // days between the decision row and the first day held (0 = paper, 1 = t+1 check)
+};
+
+// PCA factors (paper, section 2.1). The defaults are the project's: one-year correlation, Marchenko-Pastur.
+struct PcaParams {
+    int corr_window = 252;  // days in the correlation window
+    FactorChoice factors;   // how many principal components to keep
 };
 
 // Rolling estimates, one row per day and one column per ticker; NaN where the stock is not estimated.
 struct Signals {
-    Eigen::MatrixXd beta;      // loading on the sector ETF
-    Eigen::MatrixXd kappa;     // mean-reversion speed (NaN unless 0 < b < 1)
-    Eigen::MatrixXd m;         // equilibrium level, not centred (NaN unless 0 < b < 1)
-    Eigen::MatrixXd sigma_eq;  // equilibrium std (NaN unless 0 < b < 1)
-    Eigen::MatrixXd s_score;   // s-score, centred if params.center_m (NaN unless the window passes the filter)
+    Eigen::MatrixXd beta;           // loading on the sector ETF (ETF only; NaN for PCA, which has k loadings)
+    Eigen::MatrixXd kappa;          // mean-reversion speed (NaN unless 0 < b < 1)
+    Eigen::MatrixXd m;              // equilibrium level, not centred (NaN unless 0 < b < 1)
+    Eigen::MatrixXd sigma_eq;       // equilibrium std (NaN unless 0 < b < 1)
+    Eigen::MatrixXd s_score;        // s-score, centred if params.center_m (NaN unless the window passes the filter)
+    Eigen::MatrixXd hedged_return;  // return on day t + delay of 1 $ of stock hedged with the loadings of row t
+    Eigen::VectorXi n_factors;      // PCA only: factors kept on each day (0 before the first full window)
 };
 
 // Rolling regression on the sector ETF and OU fit for every day and stock.
@@ -58,6 +51,23 @@ struct Signals {
 // Throws
 //   InputError if the tables do not have the same dates, the stock tables the same
 //   tickers, or the window is shorter than 5 days.
+//
+// hedged_return(t, i) = r_i(d) - beta_i r_ETF(d) on day d = t + delay, with the beta and sector of row t:
+// what a position decided on row t earns on its first day (NaN if a return of day d is missing or d is
+// past the last row).
 Signals compute_signals(const Inputs& in, const Params& params = Params{});
+
+// Same as compute_signals, with PCA factors instead of the sector ETF (paper, section 2).
+//
+// On day t: PCA of the correlation of days t-corr_window .. t-1 (pca_on_day), k factors (n_factors),
+// eigenportfolios Q_j = v_j / sigma, factor returns F_j(s) = sum_i Q_ij R_i(s). Every stock that passes
+// the rules of compute_signals (sector not needed) is regressed on the k factors over days
+// t-window .. t-1; the residuals go through the same OU fit, filter and centring as the ETF version.
+//
+// hedged_return(t, i) = r_i(d) - sum_j beta_ij F_j(d) on day d = t + delay, with Q and beta of row t; a
+// member with no return on day d counts as 0 in F_j(d).
+//
+// Rows before max(window, corr_window) are NaN.
+Signals compute_pca_signals(const Inputs& in, const Params& params = Params{}, const PcaParams& pca = PcaParams{});
 
 }  // namespace engine
