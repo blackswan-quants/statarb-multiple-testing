@@ -72,17 +72,20 @@ struct DayFactors {
     Eigen::VectorXd F_held;
 };
 
+// Eigenportfolio weights Q_ij = v_ij / sigma_i (members x k), k by the factor rule of params.pca.
+Eigen::MatrixXd eigenportfolio_weights(const DailyPca& p, const PcaParams& pca) {
+    const int k = std::min(n_factors(p.eigenvalues, pca.corr_window, pca.factors),
+                           static_cast<int>(p.eigenvalues.size()));
+    return p.eigenvectors.leftCols(k).array().colwise() / p.sigma.array();
+}
+
 // Eigenportfolios of day t (paper, section 2.1). False if fewer than two stocks enter the PCA.
-bool pca_factors(const Inputs& in, Eigen::Index t, const Params& params, DayFactors& day) {
+bool eigenportfolio_factors(const Inputs& in, Eigen::Index t, const Params& params, DayFactors& day) {
     const DailyPca p = pca_on_day(in, t, params.pca.corr_window);
     if (p.members.empty()) {
         return false;
     }
-    const int k = std::min(n_factors(p.eigenvalues, params.pca.corr_window, params.pca.factors),
-                           static_cast<int>(p.eigenvalues.size()));
-
-    // Eigenportfolio weights Q_ij = v_ij / sigma_i (members x k)
-    const Eigen::MatrixXd Q = p.eigenvectors.leftCols(k).array().colwise() / p.sigma.array();
+    const Eigen::MatrixXd Q = eigenportfolio_weights(p, params.pca);
 
     // Member returns over the regression window (rows t-window .. t-1) and on day d = t + delay
     const Eigen::Index n_days = in.returns.values.rows();
@@ -145,8 +148,7 @@ bool two_stage_factors(const Inputs& in, Eigen::Index t, const Params& params, D
         return false;
     }
     const DailyPca p = correlation_pca(E.leftCols(n));
-    const int k = std::min(n_factors(p.eigenvalues, corr, params.pca.factors), static_cast<int>(n));
-    const Eigen::MatrixXd Q = p.eigenvectors.leftCols(k).array().colwise() / p.sigma.array();
+    const Eigen::MatrixXd Q = eigenportfolio_weights(p, params.pca);
     day.F = E.leftCols(n).bottomRows(params.window) * Q;
     day.F_held = Q.transpose() * e_held.head(n);
     return true;
@@ -242,7 +244,7 @@ Signals compute_signals(const Inputs& in, const Params& params) {
     for (Eigen::Index t = common ? std::max(window, params.pca.corr_window) : window; t < n_days; ++t) {
         DayFactors day;
         if (common) {
-            const bool ok = params.factors == FactorModel::Pca ? pca_factors(in, t, params, day)
+            const bool ok = params.factors == FactorModel::Pca ? eigenportfolio_factors(in, t, params, day)
                                                                 : two_stage_factors(in, t, params, day);
             if (!ok) {
                 continue;
