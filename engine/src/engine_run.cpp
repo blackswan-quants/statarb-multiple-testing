@@ -1,10 +1,14 @@
 // engine_run: read the engine inputs, compute the rolling signals and print timings and checks.
 //
 // Usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] [--delay D]
-//                   [--pca [mp | fixed K | variance X]] [--out pnl.csv]
+//                   [--pca [mp | fixed K | variance X]] [--two-stage [mp | fixed K | variance X]]
+//                   [--signal ou | zscore | naked] [--out pnl.csv]
 //   data_dir defaults to data/engine (run it from the repository root).
 //   --pca uses PCA factors instead of the sector ETFs; the number of factors is the Marchenko-Pastur
 //   edge by default, or K fixed factors, or the fewest explaining a share X of the variance.
+//   --two-stage regresses on the sector ETF, then on the PCA factors of the ETF residuals (same rules).
+//   --signal picks the s-score: the OU fit (paper, default) or the zscore / naked ablations, which skip the
+//   kappa filter and the centring.
 //   --out runs the backtest (paper thresholds, lam 0.02) and writes the daily PnL: date,pnl_gross,pnl_net.
 //   The cost is person C's BASE (half spread + Almgren-Chriss impact, needs dollar_volume.csv) unless
 //   --cost half-spread (week 2) or --cost fixed BPS (BPS per trade, no impact; the paper is 5).
@@ -98,8 +102,8 @@ int main(int argc, char** argv) {
             out_path = argv[++k];
         } else if (arg == "--no-center") {
             params.center_m = false;
-        } else if (arg == "--pca") {
-            params.factors = engine::FactorModel::Pca;
+        } else if (arg == "--pca" || arg == "--two-stage") {
+            params.factors = arg == "--pca" ? engine::FactorModel::Pca : engine::FactorModel::TwoStage;
             if (k + 2 < argc && std::string(argv[k + 1]) == "fixed") {
                 pca.factors = {engine::FactorRule::Fixed, std::stoi(argv[k + 2]), 0.0};
                 k += 2;
@@ -109,12 +113,25 @@ int main(int argc, char** argv) {
             } else if (k + 1 < argc && std::string(argv[k + 1]) == "mp") {
                 ++k;
             }
+        } else if (arg == "--signal" && k + 1 < argc) {
+            const std::string rule = argv[++k];
+            if (rule == "ou") {
+                params.signal = engine::SignalRule::Ou;
+            } else if (rule == "zscore") {
+                params.signal = engine::SignalRule::Zscore;
+            } else if (rule == "naked") {
+                params.signal = engine::SignalRule::Naked;
+            } else {
+                std::fprintf(stderr, "engine_run: unknown signal %s\n", rule.c_str());
+                return 2;
+            }
         } else if (!arg.empty() && arg[0] != '-') {
             dir = arg;
         } else {
             std::fprintf(stderr,
                          "usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] "
-                         "[--delay D] [--pca [mp | fixed K | variance X]] [--cost base | half-spread | fixed BPS] "
+                         "[--delay D] [--pca [mp | fixed K | variance X]] [--two-stage [mp | fixed K | variance X]] "
+                         "[--signal ou | zscore | naked] [--cost base | half-spread | fixed BPS] "
                          "[--out pnl.csv]\n");
             return 2;
         }
@@ -130,20 +147,24 @@ int main(int argc, char** argv) {
         const double signals_s = seconds_since(t_signals);
 
         // earlier rows have no estimate by construction
-        const bool use_pca = params.factors == engine::FactorModel::Pca;
+        const bool use_pca = params.factors != engine::FactorModel::Etf;  // PCA or two_stage
         const Eigen::Index first = use_pca ? std::max(params.window, pca.corr_window) : params.window;
         std::printf("data      %td days x %td tickers, %td ETFs, %s .. %s\n", in.returns.values.rows(),
                     in.returns.values.cols(), in.etf_returns.values.cols(), in.returns.dates.front().c_str(),
                     in.returns.dates.back().c_str());
         std::printf("files     returns, in_index, no_trade, sector, etf_returns, spread, rf%s\n",
                     in.dollar_volume.dates.empty() ? " (no dollar_volume.csv)" : ", dollar_volume");
-        std::printf("params    window %d, b_max %.4f, center_m %s, delay %d\n", params.window, params.b_max,
-                    params.center_m ? "yes" : "no", params.delay);
+        const char* signal = params.signal == engine::SignalRule::Ou       ? "ou"
+                             : params.signal == engine::SignalRule::Zscore ? "zscore"
+                                                                           : "naked";
+        std::printf("params    window %d, b_max %.4f, center_m %s, delay %d, signal %s\n", params.window,
+                    params.b_max, params.center_m ? "yes" : "no", params.delay, signal);
         if (use_pca) {
             const char* rule = pca.factors.rule == engine::FactorRule::MarchenkoPastur ? "Marchenko-Pastur"
                                : pca.factors.rule == engine::FactorRule::Fixed         ? "fixed"
                                                                                        : "variance share";
-            std::printf("factors   PCA on %d days, %s (fixed %d, variance %.2f)\n", pca.corr_window, rule,
+            std::printf("factors   %sPCA on %d days, %s (fixed %d, variance %.2f)\n",
+                        params.factors == engine::FactorModel::TwoStage ? "sector ETF, then " : "", pca.corr_window, rule,
                         pca.factors.fixed, pca.factors.variance);
         } else {
             std::printf("factors   sector ETF\n");
@@ -172,7 +193,7 @@ int main(int argc, char** argv) {
         const std::vector<double> score = defined(s.s_score, first);
         std::printf("\npass filter: %.1f%% of estimated stock-days\n",
                     100.0 * static_cast<double>(score.size()) / static_cast<double>(estimated.size()));
-        if (!use_pca) {
+        if (params.factors != engine::FactorModel::Pca) {  // ETF loading of ETF and two_stage
             print_quantiles("beta", defined(s.beta, first));
         }
         print_quantiles("kappa (defined)", kappa);
