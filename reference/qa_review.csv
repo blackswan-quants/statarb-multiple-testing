@@ -11,8 +11,8 @@ tiingo_vs_wiki,ADP,2010-05-07,replace,sp500data:yahoo agrees with WIKI; WIKI ret
 tiingo_vs_wiki,ADSK,2014-08-15,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,ADSK,2014-08-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,AES,2018-01-31,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,AET,2009-11-09,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AET,2009-11-10,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AET,2009-11-09,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,AET,2009-11-10,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,AET,2017-08-01,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,AET,2017-08-02,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,AFL,2009-01-22,replace,sp500data:yahoo agrees with WIKI; WIKI return
@@ -23,17 +23,17 @@ tiingo_vs_wiki,AGN,2014-07-18,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,AGN,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,AIV,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,AKAM,2017-08-08,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,AKS,2009-08-11,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AKS,2009-08-12,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AKS,2009-11-09,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AKS,2009-11-10,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AKS,2010-05-11,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AKS,2010-05-12,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AKS,2011-10-27,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AKS,2011-10-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AKS,2009-08-11,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,AKS,2009-08-12,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,AKS,2009-11-09,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,AKS,2009-11-10,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,AKS,2010-05-11,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,AKS,2010-05-12,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,AKS,2011-10-27,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,AKS,2011-10-28,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,ALGN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,ALXN,2013-07-12,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,ALXN,2013-07-15,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,ALXN,2013-07-12,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,ALXN,2013-07-15,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,ALXN,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,AMD,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,AME,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
@@ -65,12 +65,12 @@ tiingo_vs_wiki,ATVI,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,AVB,2014-08-01,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,AVB,2014-08-04,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,AVB,2017-11-09,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AVP,2009-08-12,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AVP,2009-08-13,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AVP,2010-02-18,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AVP,2010-02-19,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AVP,2014-10-30,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,AVP,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVP,2009-08-12,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,AVP,2009-08-13,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,AVP,2010-02-18,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,AVP,2010-02-19,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,AVP,2014-10-30,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,AVP,2014-10-31,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,AYI,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,AZO,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,BAC,2008-10-06,replace,sp500data:yahoo agrees with WIKI; WIKI return
@@ -83,10 +83,10 @@ tiingo_vs_wiki,BBY,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,BBY,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,BBY,2015-03-20,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,BBY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,BCR,2010-01-20,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,BCR,2010-01-21,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,BCR,2010-04-28,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,BCR,2010-04-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BCR,2010-01-20,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,BCR,2010-01-21,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,BCR,2010-04-28,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,BCR,2010-04-29,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,BCR,2014-07-17,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,BCR,2014-07-18,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,BCR,2014-08-01,keep,no independent third source; Tiingo kept
@@ -145,10 +145,10 @@ tiingo_vs_wiki,CBS,2017-08-02,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,CCI,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,CF,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,CHD,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,CHK,2009-09-28,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,CHK,2009-09-29,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,CHK,2014-10-30,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,CHK,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CHK,2009-09-28,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,CHK,2009-09-29,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,CHK,2014-10-30,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,CHK,2014-10-31,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,CHK,2017-08-01,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,CHK,2017-08-02,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,CHK,2017-11-09,keep,no independent third source; Tiingo kept
@@ -204,8 +204,8 @@ tiingo_vs_wiki,DISH,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,DLR,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,DNR,2014-08-01,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,DNR,2014-08-04,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,DNR,2014-10-29,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,DNR,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,DNR,2014-10-29,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,DNR,2014-10-30,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,DOV,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,DOV,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,DOV,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
@@ -280,11 +280,11 @@ tiingo_vs_wiki,FOXA,2013-06-19,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,FOXA,2013-06-26,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,FOXA,2013-07-01,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,FOXA,2017-11-09,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,FRX,2006-01-18,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,FRX,2006-01-19,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FRX,2006-01-18,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,FRX,2006-01-19,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,FTNT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,GAS,2013-02-06,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,GAS,2013-02-07,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,GAS,2013-02-06,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,GAS,2013-02-07,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,GGP,2016-12-22,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,GGP,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,GIS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
@@ -334,13 +334,13 @@ tiingo_vs_wiki,HSH,2009-02-26,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,HSH,2009-05-28,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,HSH,2009-09-03,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,HSH,2009-11-27,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,HSH,2010-02-24,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,HSH,2010-02-25,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2010-02-24,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,HSH,2010-02-25,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,HSH,2010-05-27,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,HSH,2010-09-02,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,HSH,2010-11-29,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,HSH,2011-10-27,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,HSH,2011-10-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2011-10-27,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,HSH,2011-10-28,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,HSIC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,HST,2007-12-27,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,HST,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
@@ -371,8 +371,8 @@ tiingo_vs_wiki,JCI,2016-10-31,replace,sp500data:yahoo agrees with WIKI; WIKI ret
 tiingo_vs_wiki,JKHY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,JNJ,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,JNPR,2017-11-09,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,JNS,2010-05-11,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,JNS,2010-05-12,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,JNS,2010-05-11,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,JNS,2010-05-12,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,JNY,2008-11-12,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,JNY,2009-02-25,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,JPM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
@@ -406,11 +406,11 @@ tiingo_vs_wiki,LEG,2014-08-04,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,LEN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,LLY,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,LLY,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,LM,2008-09-18,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,LM,2008-09-19,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,LM,2010-12-10,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,LM,2010-12-13,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,LM,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LM,2008-09-18,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,LM,2008-09-19,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,LM,2010-12-10,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,LM,2010-12-13,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,LM,2014-10-29,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
 tiingo_vs_wiki,LM,2014-10-31,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,LNC,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,LNC,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
@@ -420,7 +420,7 @@ tiingo_vs_wiki,LO,2008-06-11,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,LO,2011-08-30,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,LO,2014-07-17,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,LO,2014-07-18,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,LO,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LO,2014-10-29,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
 tiingo_vs_wiki,LO,2014-10-31,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,LOW,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,LOW,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
@@ -456,8 +456,8 @@ tiingo_vs_wiki,MET,2017-08-07,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,MGM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,MHK,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,MHK,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,MJN,2009-12-28,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,MJN,2009-12-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,MJN,2009-12-28,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,MJN,2009-12-29,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,MKC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,MLM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,MMM,2017-11-27,keep,sp500data:yahoo agrees with Tiingo
@@ -553,13 +553,13 @@ tiingo_vs_wiki,PRGO,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,PSA,2018-03-13,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,PXD,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,QCOM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,QEP,2010-11-22,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,QEP,2010-11-23,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,QEP,2010-11-22,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,QEP,2010-11-23,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,QRVO,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,RAI,2010-03-05,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,RAI,2010-03-08,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,RAI,2014-10-30,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,RAI,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RAI,2010-03-05,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,RAI,2010-03-08,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,RAI,2014-10-30,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,RAI,2014-10-31,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,REGN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,RF,2008-09-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,RF,2008-09-19,replace,sp500data:yahoo agrees with WIKI; WIKI return
@@ -578,10 +578,10 @@ tiingo_vs_wiki,ROST,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,RRC,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,RRC,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,RRC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,RTN,2009-10-01,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,RTN,2009-10-02,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,RTN,2014-10-29,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,RTN,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RTN,2009-10-01,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,RTN,2009-10-02,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,RTN,2014-10-29,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,RTN,2014-10-30,replace,day after a replaced Tiingo close; Tiingo and WIKI closes 0.2% apart; WIKI return
 tiingo_vs_wiki,RTN,2017-08-01,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,RTN,2017-08-02,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,SBAC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
@@ -596,23 +596,23 @@ tiingo_vs_wiki,SCHW,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,SEE,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,SHW,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,SHW,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,SIAL,2014-09-22,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,SIAL,2014-09-23,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SIAL,2014-09-22,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,SIAL,2014-09-23,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,SIVB,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,SJM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,SLM,2007-07-11,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,SLM,2007-07-12,replace,sp500data:yahoo agrees with WIKI; WIKI return
-tiingo_vs_wiki,SNI,2010-02-23,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,SNI,2010-02-24,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,SNI,2014-10-30,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,SNI,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SNI,2010-02-23,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,SNI,2010-02-24,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,SNI,2014-10-30,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,SNI,2014-10-31,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,SNI,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,SO,2018-02-16,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,SPG,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,SPG,2018-02-13,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,STJ,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,STJ,2014-10-29,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
 tiingo_vs_wiki,STJ,2014-10-30,replace,sp500data:archive-patch agrees with WIKI; WIKI return
-tiingo_vs_wiki,STJ,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,STJ,2014-10-31,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,STT,2008-09-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,STT,2008-09-19,replace,Tiingo 2008-09-18 close repeats 09-17 (WIKI and Yahoo 59.00); 09-19 close 59.69 agreed by Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,STX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
@@ -622,12 +622,12 @@ tiingo_vs_wiki,STZ,2013-01-31,replace,sp500data:yahoo agrees with WIKI; WIKI ret
 tiingo_vs_wiki,STZ,2013-02-01,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,STZ,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,SWKS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,SWY,2009-12-21,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,SWY,2009-12-22,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,SWY,2010-03-22,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,SWY,2010-03-23,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,SWY,2013-10-23,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,SWY,2013-10-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SWY,2009-12-21,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,SWY,2009-12-22,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,SWY,2010-03-22,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,SWY,2010-03-23,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,SWY,2013-10-23,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,SWY,2013-10-24,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,SWY,2014-04-14,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,SWY,2014-04-15,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,SYMC,2017-11-09,keep,no independent third source; Tiingo kept
@@ -676,18 +676,18 @@ tiingo_vs_wiki,TSN,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,TSN,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,TSN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,TSS,2007-12-13,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,TSS,2009-12-18,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,TSS,2009-12-21,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TSS,2009-12-18,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,TSS,2009-12-21,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,TTWO,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,TWC,2010-11-24,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,TWC,2010-11-26,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,TWC,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWC,2010-11-24,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,TWC,2010-11-26,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,TWC,2014-10-29,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
 tiingo_vs_wiki,TWC,2014-10-30,replace,sp500data:archive-patch agrees with WIKI; WIKI return
-tiingo_vs_wiki,TWC,2014-10-31,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,TWX,2009-11-23,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,TWX,2009-11-24,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,TWX,2010-02-23,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,TWX,2010-02-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWC,2014-10-31,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,TWX,2009-11-23,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,TWX,2009-11-24,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,TWX,2010-02-23,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,TWX,2010-02-24,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,TWX,2014-10-30,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,TWX,2014-10-31,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,TWX,2017-11-09,keep,no independent third source; Tiingo kept
@@ -745,20 +745,20 @@ tiingo_vs_wiki,WY,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,WY,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,WY,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,WY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,WYND,2009-08-24,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,WYND,2009-08-25,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,WYND,2010-03-03,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,WYND,2010-03-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,WYND,2009-08-24,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,WYND,2009-08-25,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,WYND,2010-03-03,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,WYND,2010-03-04,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,WYND,2017-08-01,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,WYND,2017-08-02,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,XEC,2014-08-01,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,XEC,2014-08-04,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,XL,2008-12-10,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,XL,2008-12-11,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,XL,2009-12-10,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,XL,2009-12-11,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,XL,2014-10-30,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,XL,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XL,2008-12-10,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,XL,2008-12-11,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,XL,2009-12-10,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,XL,2009-12-11,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,XL,2014-10-30,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
+tiingo_vs_wiki,XL,2014-10-31,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 tiingo_vs_wiki,XLNX,2018-02-06,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,XOM,2018-02-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,XRX,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
@@ -768,3 +768,139 @@ tiingo_vs_wiki,XRX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,ZION,2008-09-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,ZION,2008-09-19,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,ZTS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+jumps,AABA,2008-02-01,keep,no other source; Tiingo kept
+jumps,AAL,2020-06-04,keep,sp500data:yahoo within 1% of the jump
+jumps,ABKFQ,2008-01-17,keep,sp500data:crsp within 1% of the jump
+jumps,ABKFQ,2008-01-23,keep,sp500data:crsp within 1% of the jump
+jumps,ABKFQ,2008-04-23,keep,sp500data:crsp within 1% of the jump
+jumps,ABMD,2022-11-01,keep,no other source; Tiingo kept
+jumps,ACAS,2008-11-10,keep,WIKI within 1% of the jump
+jumps,ACAS,2009-01-05,keep,WIKI within 1% of the jump
+jumps,ACAS,2009-01-06,keep,WIKI within 1% of the jump
+jumps,ADT,2016-02-16,keep,WIKI within 1% of the jump
+jumps,AIG,2008-09-15,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,AIG,2008-09-17,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,AIG,2008-09-19,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,AIG,2009-03-16,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,AIG,2009-03-18,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,AIG,2009-08-05,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,APA,2020-03-09,keep,sp500data:yahoo within 1% of the jump
+jumps,ARG,2010-02-05,keep,WIKI within 1% of the jump
+jumps,BIIB,2020-11-04,keep,sp500data:yahoo within 1% of the jump
+jumps,BSC,2008-03-14,keep,sp500data:crsp within 1% of the jump
+jumps,BSC,2008-03-17,keep,sp500data:crsp within 1% of the jump
+jumps,BSC,2008-03-24,keep,sp500data:crsp within 1% of the jump
+jumps,C,2008-11-24,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,CAM,2015-08-26,keep,WIKI within 1% of the jump
+jumps,CBRE,2008-11-13,keep,sp500data:yahoo within 1% of the jump
+jumps,CBRE,2008-11-24,keep,sp500data:yahoo within 1% of the jump
+jumps,CBRE,2009-03-25,keep,sp500data:yahoo within 1% of the jump
+jumps,CFC,2008-01-10,keep,sp500data:crsp within 1% of the jump
+jumps,CITGQ,2008-09-18,keep,sp500data:crsp within 1% of the jump
+jumps,CITGQ,2008-10-17,keep,sp500data:crsp within 1% of the jump
+jumps,CITGQ,2009-07-16,keep,sp500data:crsp within 1% of the jump
+jumps,CITGQ,2009-07-17,keep,sp500data:crsp within 1% of the jump
+jumps,CITGQ,2009-07-20,keep,sp500data:crsp within 1% of the jump
+jumps,CVH,2008-10-22,keep,no other source; Tiingo kept
+jumps,DCNAQ,2006-02-24,keep,sp500data:crsp within 1% of the jump
+jumps,DCNAQ,2006-03-02,keep,sp500data:crsp within 1% of the jump
+jumps,DDR,2009-02-24,keep,WIKI within 1% of the jump
+jumps,DF,2012-08-08,keep,WIKI within 1% of the jump
+jumps,DJ,2007-05-01,keep,sp500data:crsp within 1% of the jump
+jumps,DXC,2020-03-24,keep,sp500data:yahoo within 1% of the jump
+jumps,DYN,2008-10-10,keep,sp500data:crsp within 1% of the jump
+jumps,EPAM,2022-02-28,keep,sp500data:yahoo within 1% of the jump
+jumps,ETFC,2007-11-12,keep,WIKI within 1% of the jump
+jumps,ETFC,2007-11-13,keep,WIKI within 1% of the jump
+jumps,ETFC,2008-11-25,keep,WIKI within 1% of the jump
+jumps,ETFC,2009-03-18,keep,WIKI within 1% of the jump
+jumps,FANG,2020-03-09,keep,sp500data:yahoo within 1% of the jump
+jumps,FDC,2006-10-02,keep,sp500data:crsp within 1% of the jump
+jumps,FITB,2009-02-06,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,FITB,2009-05-08,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,FMCC,2008-09-08,keep,sp500data:yahoo within 1% of the jump
+jumps,FNMA,2008-09-08,keep,sp500data:yahoo within 1% of the jump
+jumps,FSLR,2013-04-09,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,GGP,2008-10-02,keep,WIKI within 1% of the jump
+jumps,GGP,2008-10-07,keep,WIKI within 1% of the jump
+jumps,GGP,2008-10-28,keep,WIKI within 1% of the jump
+jumps,GGP,2008-11-05,keep,WIKI within 1% of the jump
+jumps,GGP,2008-11-11,keep,WIKI within 1% of the jump
+jumps,GMCR,2015-12-07,keep,WIKI within 1% of the jump
+jumps,GNW,2008-09-19,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,GNW,2008-09-30,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,GNW,2008-10-13,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,GNW,2008-11-07,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,GNW,2008-11-11,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,GNW,2008-11-13,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,GNW,2008-11-24,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,GNW,2008-12-08,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,GNW,2009-03-10,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,HBAN,2008-07-17,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,HBAN,2008-10-14,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,HIG,2008-10-30,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,HIG,2008-11-03,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,HIG,2008-12-05,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,ICE,2008-10-30,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,JAVA,2009-03-18,keep,sp500data:crsp within 1% of the jump
+jumps,JNY,2008-11-20,keep,WIKI within 1% of the jump
+jumps,JNY,2008-12-26,keep,WIKI within 1% of the jump
+jumps,KEY,2008-10-14,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,LEHMQ,2008-03-18,keep,sp500data:crsp within 1% of the jump
+jumps,LEHMQ,2008-09-09,keep,sp500data:crsp within 1% of the jump
+jumps,LEHMQ,2008-09-11,keep,sp500data:crsp within 1% of the jump
+jumps,LEHMQ,2008-09-15,keep,sp500data:crsp within 1% of the jump
+jumps,LEHMQ,2008-09-16,keep,sp500data:crsp within 1% of the jump
+jumps,LNC,2008-11-25,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,LNC,2008-12-05,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,MBI,2008-01-22,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,MBI,2008-09-18,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,MFE,2010-08-19,keep,no other source; Tiingo kept
+jumps,MMI,2011-08-15,keep,sp500data:crsp within 1% of the jump
+jumps,MRO,2020-03-09,keep,no other source; Tiingo kept
+jumps,MS,2008-10-13,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,MTG,2008-09-18,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,NCC,2008-03-17,keep,sp500data:crsp within 1% of the jump
+jumps,NCC,2008-09-29,keep,sp500data:crsp within 1% of the jump
+jumps,NCC,2008-10-01,keep,sp500data:crsp within 1% of the jump
+jumps,NCLH,2020-03-24,keep,sp500data:yahoo within 1% of the jump
+jumps,NFLX,2013-01-24,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,NKTR,2018-06-04,keep,sp500data:yahoo within 1% of the jump
+jumps,NSM,2011-04-05,keep,sp500data:crsp within 1% of the jump
+jumps,ODP,2008-10-30,keep,WIKI within 1% of the jump
+jumps,ODP,2009-03-10,keep,WIKI within 1% of the jump
+jumps,OXY,2020-03-09,keep,sp500data:yahoo within 1% of the jump
+jumps,PCG,2019-01-14,keep,sp500data:yahoo within 1% of the jump
+jumps,PFG,2008-12-05,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,PLD,2008-11-13,keep,sp500data:crsp within 1% of the jump
+jumps,PLD,2008-12-08,keep,sp500data:crsp within 1% of the jump
+jumps,PLD,2008-12-12,keep,sp500data:crsp within 1% of the jump
+jumps,PNC,2009-01-20,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,RF,2008-09-19,replace,replaced in list tiingo_vs_wiki
+jumps,RF,2008-09-29,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,RF,2009-02-06,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,RHT,2018-10-29,keep,no other source; Tiingo kept
+jumps,ROH,2008-07-10,keep,no other source; Tiingo kept
+jumps,SAF,2008-04-23,keep,sp500data:crsp within 1% of the jump
+jumps,STT,2009-01-20,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,THC,2009-04-21,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,THC,2010-12-10,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,TIE,2012-11-12,keep,no other source; Tiingo kept
+jumps,TXT,2009-04-09,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,VRTX,2014-06-24,keep,WIKI and sp500data:yahoo within 1% of the jump
+jumps,WAMUQ,2008-09-18,keep,sp500data:crsp within 1% of the jump
+jumps,WAMUQ,2008-09-19,keep,sp500data:crsp within 1% of the jump
+jumps,WAMUQ,2008-09-26,keep,sp500data:crsp within 1% of the jump
+jumps,WB,2008-09-18,keep,sp500data:crsp within 1% of the jump
+jumps,WB,2008-09-29,keep,sp500data:crsp within 1% of the jump
+jumps,WB,2008-09-30,keep,sp500data:crsp within 1% of the jump
+jumps,WB,2008-10-03,keep,sp500data:crsp within 1% of the jump
+jumps,WB,2008-10-10,keep,sp500data:crsp within 1% of the jump
+jumps,WEN,2006-10-02,keep,sp500data:crsp within 1% of the jump
+jumps,XL,2008-10-09,keep,WIKI within 1% of the jump
+jumps,XL,2008-10-14,keep,WIKI within 1% of the jump
+jumps,XL,2008-12-11,replace,replaced in list tiingo_vs_wiki
+jumps,XL,2009-02-11,keep,WIKI within 1% of the jump
+jumps,ZION,2008-09-19,replace,replaced in list tiingo_vs_wiki
+jumps,SOV,2008-09-29,replace,"Tiingo repeats 09-26 close 8.37 with zero volume; sp500data:crsp-patch close 2.33, drop of 72% stated in Sovereign DEFM14A https://www.sec.gov/Archives/edgar/data/0000811830/000095012308018071/y72720dmdefm14a.htm; return 2.33/8.37-1"
+jumps,SOV,2008-09-30,replace,"day after the 09-29 fix; Tiingo close 3.95 from the true 2.33, see 09-29; return 3.95/2.33-1"

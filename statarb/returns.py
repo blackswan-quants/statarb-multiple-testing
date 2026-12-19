@@ -129,7 +129,7 @@ def main() -> None:
     r = apply_delistings(p[["date", "ticker", "ret", "source", "in_index", "no_trade"]].copy(), dl)
     fixes = pd.read_csv(ROOT / "reference" / "return_fixes.csv", parse_dates=["date"])
     review = pd.read_csv(ROOT / "reference" / "qa_review.csv", parse_dates=["date"])
-    fixed = review.loc[review["decision"] != "keep"].set_index(["ticker", "date"]).index
+    fixed = review.loc[review["decision"] != "keep"].set_index(["ticker", "date"]).index.unique()  # 2 lists
     assert fixed.sort_values().equals(fixes.set_index(["ticker", "date"]).index.sort_values()), "qa_review"
     r = apply_return_fixes(r, fixes)
     save(r, "returns")
