@@ -1,4 +1,5 @@
 ticker,date,ret,action,evidence
+ACS,2010-02-05,-0.02277568409,replace,sp500data:crsp return; crsp close 59.64 equals the Tiingo close; missing only from the source switch (ADR 0006)
 ADP,2010-05-06,-0.02930145335,replace,sp500data:yahoo agrees with WIKI; WIKI return
 ADP,2010-05-07,0.003622313451,replace,sp500data:yahoo agrees with WIKI; WIKI return
 ADSK,2014-08-15,-0.06432125089,replace,sp500data:yahoo agrees with WIKI; WIKI return

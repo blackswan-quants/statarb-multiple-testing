@@ -904,3 +904,57 @@ jumps,XL,2009-02-11,keep,WIKI within 1% of the jump
 jumps,ZION,2008-09-19,replace,replaced in list tiingo_vs_wiki
 jumps,SOV,2008-09-29,replace,"Tiingo repeats 09-26 close 8.37 with zero volume; sp500data:crsp-patch close 2.33, drop of 72% stated in Sovereign DEFM14A https://www.sec.gov/Archives/edgar/data/0000811830/000095012308018071/y72720dmdefm14a.htm; return 2.33/8.37-1"
 jumps,SOV,2008-09-30,replace,"day after the 09-29 fix; Tiingo close 3.95 from the true 2.33, see 09-29; return 3.95/2.33-1"
+history_jumps,AMD,2016-04-22,keep,WIKI and sp500data:yahoo within 1% of the jump
+history_jumps,CZR,2020-03-24,keep,sp500data:yahoo within 1% of the jump
+history_jumps,DXC,2016-05-25,keep,"only sp500data:yahoo, the row's own source; kept"
+history_jumps,ENPH,2020-02-19,keep,sp500data:yahoo within 1% of the jump
+history_jumps,NKTR,2017-03-20,keep,WIKI and sp500data:yahoo within 1% of the jump
+history_jumps,PENN,2020-03-16,keep,sp500data:yahoo within 1% of the jump
+history_jumps,VRTX,2013-04-19,keep,WIKI and sp500data:yahoo within 1% of the jump
+stale,DELL,2013-09-10,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,DELL,2013-09-11,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,DELL,2013-09-12,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,DELL,2013-09-13,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,DELL,2013-09-16,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,DELL,2013-09-17,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,LSI,2014-04-08,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,LSI,2014-04-09,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,LSI,2014-04-10,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,LSI,2014-04-11,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+stale,LSI,2014-04-14,keep,"flat close during a pending cash buyout, traded volume where reported; any error far below 1%"
+missing_end,ACS,2010-02-05,replace,sp500data:crsp return; crsp close 59.64 equals the Tiingo close; missing only from the source switch (ADR 0006)
+missing_end,AGN,2020-05-11,keep,after the last trade; no source has a price; return stays missing
+missing_end,AGN-201503,2015-03-17,keep,after the last trade; no source has a price; return stays missing
+missing_end,AGN-201503,2015-03-18,keep,after the last trade; no source has a price; return stays missing
+missing_end,AGN-201503,2015-03-19,keep,after the last trade; no source has a price; return stays missing
+missing_end,AGN-201503,2015-03-20,keep,after the last trade; no source has a price; return stays missing
+missing_end,CA,2018-11-05,keep,after the last trade; no source has a price; return stays missing
+missing_end,CBE,2012-11-30,keep,after the last trade; no source has a price; return stays missing
+missing_end,CMX,2007-03-22,keep,after the last trade; no source has a price; return stays missing
+missing_end,CXO,2021-01-19,keep,after the last trade; no source has a price; return stays missing
+missing_end,CXO,2021-01-20,keep,after the last trade; no source has a price; return stays missing
+missing_end,ETFC,2020-10-05,keep,after the last trade; no source has a price; return stays missing
+missing_end,ETFC,2020-10-06,keep,after the last trade; no source has a price; return stays missing
+missing_end,HET,2008-01-28,keep,after the last trade; no source has a price; return stays missing
+missing_end,INFO,2022-02-28,keep,after the last trade; no source has a price; return stays missing
+missing_end,INFO,2022-03-01,keep,after the last trade; no source has a price; return stays missing
+missing_end,MTLQQ,2009-06-02,keep,after the last trade; no source has a price; return stays missing
+missing_end,NBL,2020-10-07,keep,after the last trade; no source has a price; return stays missing
+missing_end,NBL,2020-10-08,keep,after the last trade; no source has a price; return stays missing
+missing_end,NBL,2020-10-09,keep,after the last trade; no source has a price; return stays missing
+missing_end,NFX,2019-02-14,keep,after the last trade; no source has a price; return stays missing
+missing_end,RHT,2019-07-09,keep,after the last trade; no source has a price; return stays missing
+missing_end,RHT,2019-07-10,keep,after the last trade; no source has a price; return stays missing
+missing_end,RHT,2019-07-11,keep,after the last trade; no source has a price; return stays missing
+missing_end,RHT,2019-07-12,keep,after the last trade; no source has a price; return stays missing
+missing_end,TSS,2019-09-18,keep,after the last trade; no source has a price; return stays missing
+missing_end,TSS,2019-09-19,keep,after the last trade; no source has a price; return stays missing
+missing_end,TSS,2019-09-20,keep,after the last trade; no source has a price; return stays missing
+missing_end,TWTR,2022-10-31,keep,after the last trade; no source has a price; return stays missing
+missing_end,VAR,2021-04-19,keep,after the last trade; no source has a price; return stays missing
+missing_end,WAMUQ,2008-09-29,keep,after the last trade; no source has a price; return stays missing
+missing_end,WCG,2020-01-24,keep,after the last trade; no source has a price; return stays missing
+missing_end,WCG,2020-01-27,keep,after the last trade; no source has a price; return stays missing
+failures_2008,LEHMQ,2008-09-15,keep,crash in sp500data:crsp (-94.3%); no delistings.csv row needed
+failures_2008,WAMUQ,2008-09-26,keep,crash in sp500data:crsp (-90.5%); no delistings.csv row needed
+failures_2008,WB,2008-12-31,keep,sp500data:crsp covers Wachovia to its index exit; no delistings.csv row needed
