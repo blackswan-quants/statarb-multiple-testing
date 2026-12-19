@@ -10,7 +10,11 @@ extends the paper only afterwards. So every trial uses the paper's trading rules
 `two_stage`. With the replication trials (`pca_15`, `pca_var55`) and the ablation trials (`zscore`, `naked`, each on
 `etf` and `pca_mp`) the number of trials is 9, against 78 in the earlier proposal of `docs/grid.md`.
 
-Needs the agreement of persons A and B before M2, like any change to the grid.
+The factor axis is the one place where the grid goes beyond the paper on purpose: `pca_mp` (Marchenko-Pastur
+edge) and `two_stage` (sector ETF, then PCA of the residuals) are not in Avellaneda and Lee, whose PCA versions are
+the replication trials. Factor choice is the question the project wants to put through multiple testing.
+
+Person A agreed on 2026-12-19; needs the agreement of person B before M2, like any change to the grid.
 
 ## Considered options
 
@@ -23,5 +27,8 @@ Needs the agreement of persons A and B before M2, like any change to the grid.
 
 - With 9 trials the deflation is mild and PBO (CSCV) has few configs to rank: its estimate will be coarse.
 - The filter calibrated on noise (`b_noise`) is left out: the paper's filter keeps 98.5% of pure-noise windows,
-  so in practice almost no window is rejected. This is stated in the report as a limit.
+  so in practice almost no window is rejected. Kept on purpose for pure replication, and stated in the report
+  as a limit.
+- `two_stage` and the ablation signals exist in neither engine yet: they are written in the C++ engine before the
+  grid is frozen, since a pre-registered trial must be runnable.
 - `docs/grid.md` and `statarb/grid.py` must be updated to the new grid and its hash.
