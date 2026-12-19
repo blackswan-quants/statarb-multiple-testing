@@ -154,10 +154,35 @@ TEST_CASE("the base cost adds the Almgren-Chriss impact", "[backtest]") {
     REQUIRE_THAT(bt2.spread_cost(2), WithinAbs(0.02 * 5e-4, 1e-15));
     REQUIRE_THAT(bt2.impact_cost(2), WithinAbs(0.02 * 2.0 * 0.004 * std::sqrt(4.0), 1e-15));
 
-    // what the engine does not price yet is refused, not ignored
-    engine::TradeParams borrow = base;
-    borrow.cost.borrow_bps = 50.0;
-    REQUIRE_THROWS_AS(engine::backtest(c.signals, c.inputs, 0, borrow), engine::InputError);
     c.inputs.dollar_volume = engine::Table{};
     REQUIRE_THROWS_AS(engine::backtest(c.signals, c.inputs, 0, base), engine::InputError);
+}
+
+TEST_CASE("hedge trading cost and borrow fee of the ETF hedge on a hand-made case", "[backtest]") {
+    // Two stocks hedged with the same ETF (column 0 of two). Row 0: stock 0 long (beta 1.2), stock 1 short
+    // (beta 0.8): net ETF position -(1.2 - 0.8) = -0.4. Row 1: stock 1 closes, stock 0 holds with beta 1.5:
+    // net -1.5. Row 2: stock 0 closes: net 0.
+    Eigen::MatrixXd s(3, 2), beta(3, 2);
+    s << -1.5, 1.6, -1.0, 0.4, 0.0, 0.0;
+    beta << 1.2, 0.8, 1.5, 0.8, 1.5, 0.8;
+    Case c = make_case(s, Eigen::MatrixXd::Zero(3, 2), Eigen::MatrixXd::Constant(3, 2, 0.004));
+    c.signals.beta = beta;
+    c.inputs.sector.values = Eigen::MatrixXd::Zero(3, 2);
+    c.inputs.etf_returns.values = Eigen::MatrixXd::Zero(3, 2);
+
+    engine::TradeParams trade = half_spread();
+    trade.cost.spread_bps = 0.0;
+    trade.cost.etf_bps = 2.0;
+    trade.cost.borrow_bps = 25.0;
+    const engine::Backtest bt = engine::backtest(c.signals, c.inputs, 0, trade);
+
+    // hedge leg: lam x |change of the net ETF position| x 2 bps; the change is 0.4, 1.1, 1.5
+    REQUIRE_THAT(bt.etf_cost(0), WithinAbs(1.6e-6, 1e-15));
+    REQUIRE_THAT(bt.etf_cost(1), WithinAbs(4.4e-6, 1e-15));
+    REQUIRE_THAT(bt.etf_cost(2), WithinAbs(6.0e-6, 1e-15));
+    // borrow: lam x (short stocks + net short ETF) x 25 bps / 252; short 1 + 0.4, then 1.5, then nothing
+    REQUIRE_THAT(bt.borrow_cost(0), WithinAbs(0.02 * 1.4 * 25e-4 / 252, 1e-15));
+    REQUIRE_THAT(bt.borrow_cost(1), WithinAbs(0.02 * 1.5 * 25e-4 / 252, 1e-15));
+    REQUIRE_THAT(bt.borrow_cost(2), WithinAbs(0.0, 1e-15));
+    REQUIRE_THAT(bt.cost(1), WithinAbs(bt.etf_cost(1) + bt.borrow_cost(1), 1e-15));  // no stock-leg cost
 }

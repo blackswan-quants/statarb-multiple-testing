@@ -18,8 +18,8 @@ struct CostModel {
     double capital = 1e8;        // reference capital in dollars: a position is lam * capital dollars
     bool volume_median = true;   // daily dollar volume: median (true) or mean (false) of the previous days
     int volume_days = 20;        // days before the trade for the daily volume
-    double etf_bps = 0.0;        // cost of the hedge leg: not in the engine yet, must be 0
-    double borrow_bps = 0.0;     // borrow fee on shorts: not in the engine yet, must be 0
+    double etf_bps = 0.0;        // hedge trading cost, bps of each dollar of factor traded
+    double borrow_bps = 0.0;     // borrow fee, bps a year of the stocks and ETFs held short
 };
 
 // The week 2 cost: half the spread, no impact.
@@ -43,9 +43,11 @@ struct TradeParams {
 struct Backtest {
     Eigen::VectorXd pnl_gross;    // lam * sum_i held_i * hedged return_i
     Eigen::VectorXd pnl_net;      // pnl_gross - cost
-    Eigen::VectorXd cost;         // spread_cost + impact_cost
+    Eigen::VectorXd cost;         // spread_cost + impact_cost + etf_cost + borrow_cost
     Eigen::VectorXd spread_cost;  // lam * sum_i |change in held_i| * half spread_i
     Eigen::VectorXd impact_cost;  // lam * sum_i |change in held_i| * impact per dollar_i
+    Eigen::VectorXd etf_cost;     // lam * sum_k |change in the net position in factor k| * etf_bps
+    Eigen::VectorXd borrow_cost;  // lam * (stocks held short + net short ETFs) * borrow_bps / 252
     Eigen::VectorXi n_long;       // positions held long that day
     Eigen::VectorXi n_short;      // positions held short that day
     Eigen::VectorXi trades;       // stock trades that day (open or close = 1, flip = 2)

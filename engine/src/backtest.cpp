@@ -148,9 +148,6 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
     if (delay < 0) {
         throw InputError("backtest: delay must be 0 or more days");
     }
-    if (cost.etf_bps != 0.0 || cost.borrow_bps != 0.0) {
-        throw InputError("backtest: ETF-leg and borrow costs are not in the engine yet");
-    }
     const bool impact = cost.impact_eta != 0.0;
     if (impact && inputs.dollar_volume.values.size() == 0) {
         throw InputError("backtest: the impact needs dollar_volume.csv");
@@ -173,8 +170,10 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
 
     const Eigen::VectorXd zeros = Eigen::VectorXd::Zero(n_days);
     const Eigen::VectorXi izeros = Eigen::VectorXi::Zero(n_days);
-    Backtest out{zeros, zeros, zeros, zeros, zeros, izeros, izeros, izeros};
+    Backtest out{zeros, zeros, zeros, zeros, zeros, zeros, zeros, izeros, izeros, izeros};
     Eigen::VectorXd held_before = Eigen::VectorXd::Zero(n_stocks);
+    const Eigen::Index n_etfs = inputs.etf_returns.values.cols();
+    Eigen::VectorXd etf_before = Eigen::VectorXd::Zero(n_etfs);
     const auto fail = [&inputs](Eigen::Index t, const char* what) {
         throw InputError(std::string("backtest: trade on day ") + inputs.spread.dates[static_cast<std::size_t>(t)] +
                          " without any " + what);
@@ -226,15 +225,31 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
             trades += static_cast<int>(change);
         }
 
+        // Net ETF position: each held stock is short beta dollars of its sector ETF (ETF and two_stage)
+        Eigen::VectorXd etf = Eigen::VectorXd::Zero(n_etfs);
+        if (row >= 0 && signals.beta.size() > 0) {
+            for (Eigen::Index i = 0; i < n_stocks; ++i) {
+                const double b = signals.beta(row, i);
+                if (held(i) != 0.0 && !std::isnan(b)) {
+                    etf(static_cast<Eigen::Index>(inputs.sector.values(row, i))) -= held(i) * b;
+                }
+            }
+        }
+        const double hedge_traded = (etf - etf_before).cwiseAbs().sum();
+        const double short_dollars = (-held.array()).max(0.0).sum() + (-etf.array()).max(0.0).sum();
+
         out.pnl_gross(t) = trade.lam * gross;
         out.spread_cost(t) = trade.lam * spread_cost;
         out.impact_cost(t) = trade.lam * impact_cost;
-        out.cost(t) = out.spread_cost(t) + out.impact_cost(t);
+        out.etf_cost(t) = trade.lam * hedge_traded * cost.etf_bps * 1e-4;
+        out.borrow_cost(t) = trade.lam * short_dollars * cost.borrow_bps * 1e-4 / kTradingDays;
+        out.cost(t) = out.spread_cost(t) + out.impact_cost(t) + out.etf_cost(t) + out.borrow_cost(t);
         out.pnl_net(t) = out.pnl_gross(t) - out.cost(t);
         out.n_long(t) = static_cast<int>((held.array() == 1.0).count());
         out.n_short(t) = static_cast<int>((held.array() == -1.0).count());
         out.trades(t) = trades;
         held_before = held;
+        etf_before = etf;
     }
     return out;
 }
