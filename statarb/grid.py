@@ -182,7 +182,7 @@ def engine_binary() -> Path | None:
 
 
 def engine_flags(config: Config) -> list[str]:
-    """Command-line flags of ``engine_run`` for a config: one per key, named after it."""
+    """Command-line flags of ``engine_run`` for a config: one per key, named after it (factors by model)."""
     cost = config["cost"]
     flags = [
         *FACTOR_FLAGS[config["factors"]],
@@ -225,7 +225,9 @@ def cpp_engine(folder: Path = DATA / "engine", binary: Path | None = None) -> En
             proc = subprocess.run(cmd, capture_output=True, text=True)
             if proc.returncode != 0:
                 raise EngineError(f"engine_run failed: {proc.stderr.strip()}")
-            echo = next(line for line in proc.stdout.splitlines() if line.startswith("effective "))
+            echo = next((line for line in proc.stdout.splitlines() if line.startswith("effective ")), None)
+            if echo is None:
+                raise EngineError("engine_run did not echo the parameters it used")
             effective = json.loads(echo.removeprefix("effective "))
             if effective != config:
                 diff = {
@@ -248,14 +250,14 @@ def run_grid(
 ) -> list[str]:
     """Run every config on the inputs in ``folder`` and log it as a trial; returns the trial ids.
 
-    The only writer of the trial log (ADR 0007): each run counts in N and records the ``data_hash`` of
+    The grid's way into the trial log (ADR 0007): each run counts in N and records the ``data_hash`` of
     ``folder``. ``engine`` builds the engine on that folder, the C++ one by default.
     """
-    run_one, h = engine(folder), data_hash(folder)
+    run_one, dhash = engine(folder), data_hash(folder)
     ids = []
     for i, config in enumerate(configs, 1):
         gross, net = run_one(config)
-        ids.append(log_trial(config, gross, net, h, root))
+        ids.append(log_trial(config, gross, net, dhash, root))
         log.info("trial %d/%d logged: %s", i, len(configs), ids[-1])
     return ids
 

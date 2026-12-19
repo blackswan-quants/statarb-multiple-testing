@@ -24,7 +24,7 @@ the development sample only (`docs/engine_data.md`); the 2023-2025 holdout is se
 cmake -S . -B build && cmake --build build --config Release
 ```
 
-`statarb.grid.run_grid` runs each config through `engine_run` (one flag per config key, see its usage) and logs
+`statarb.grid.run_grid` runs each config through `engine_run` (one flag per config key, see `engine/src/engine_run.cpp`) and logs
 the trial (`docs/trials.md`). The binary is `build/Release/engine_run.exe` or `build/engine_run`, or the path in
 `STATARB_ENGINE_RUN`; without it the parity tests are skipped.
 

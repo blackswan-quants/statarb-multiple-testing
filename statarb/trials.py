@@ -57,7 +57,7 @@ def config_hash(config: dict[str, object]) -> str:
 def data_hash(folder: Path) -> str:
     """Identify the engine inputs: SHA-256 of the lines ``<file name> <sha256 of the file>`` of every CSV.
 
-    Lines sorted by name and joined by newlines (``docs/pipeline.md``): the same config on changed data gives
+    Lines sorted by name and joined by newlines (``docs/trials.md``): the same config on changed data gives
     the same ``config_hash`` but a different ``data_hash``.
     """
     lines = sorted(f"{p.name} {hashlib.sha256(p.read_bytes()).hexdigest()}" for p in folder.glob("*.csv"))
