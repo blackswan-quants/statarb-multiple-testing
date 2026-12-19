@@ -56,11 +56,18 @@ the holdout. No analysis reads `data/processed` after 2022 (ADR 0003).
 #16: an independent third source or a primary/reference-press document is evidence, without evidence Tiingo
 stays. `reference/qa_review.csv` holds one row per reviewed day (list, decision, evidence, no returns);
 `reference/return_fixes.csv` holds the 194 replaced returns, applied by `returns.apply_return_fixes`.
+`python -m statarb.review` (after `python -m statarb`) rebuilds the witnesses behind the evidence:
+`review_tiingo_vs_wiki` (the independent sp500-data row for each gap) and `review_jumps` (WIKI and sp500-data
+for each jump), in `data/interim`.
+
+One extension of the rule, agreed during the review: when a stale Tiingo close is replaced, the next day's
+Tiingo return starts from that wrong close and books the move twice. That day takes the WIKI return when
+Tiingo and WIKI agree on its close (44 days equal to the cent, RTN 2014-10-30 within 0.2%).
 
 | List | Days | Replaced |
 |---|---|---|
 | Tiingo vs WIKI over 1% | 769 | 191 (stale Tiingo closes and the day after them) |
-| jumps over 40% | 136 | 5 (SOV 2008-09-29/30, three already fixed above) |
+| jumps over 40% | 137 | 6 (SOV 2008-09-29/30; RF, ZION, XL, FITB already fixed above) |
 | out-of-index jumps | 7 | 0 |
 | stale runs not flagged `no_trade` | 11 | 0 |
 | missing returns at the end of a series | 33 | 1 (ACS 2010-02-05, source switch) |
@@ -69,6 +76,7 @@ stays. `reference/qa_review.csv` holds one row per reviewed day (list, decision,
 Known limits, accepted at the freeze:
 
 - Gaps between Tiingo and sp500-data were not reviewed.
+- The seeded sample of kept rows was not drawn: the owner checked the corrections and approved the lists.
 - Spin-off ex-dates keep Tiingo's return, which values the spinco at its when-issued price (#22).
 - A missing return after a stock's last trade stays missing, so a held position earns 0 on those days
   (right for cash deals, off by the acquirer's move for stock deals).

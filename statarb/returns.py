@@ -109,8 +109,8 @@ def apply_return_fixes(r: pd.DataFrame, fixes: pd.DataFrame) -> pd.DataFrame:
     A replaced row also loses its ``no_trade`` flag: Tiingo's flat bar was the error, the stock traded.
     The review rule and the evidence for each row are in issue #16 and ``reference/qa_review.csv``.
     """
-    cols = fixes[["ticker", "date", "ret", "action"]].itertuples(index=False)
-    for ticker, day, ret, action in cols:
+    rows = fixes[["ticker", "date", "ret", "action"]].itertuples(index=False)
+    for ticker, day, ret, action in rows:
         hit = (r["ticker"] == ticker) & (r["date"] == day)
         assert hit.sum() == 1, f"{ticker} has no row on {day:%Y-%m-%d}"
         assert action in ("replace", "nan") and (action == "nan") == pd.isna(ret), f"{ticker} {day:%Y-%m-%d}"
@@ -129,8 +129,11 @@ def main() -> None:
     r = apply_delistings(p[["date", "ticker", "ret", "source", "in_index", "no_trade"]].copy(), dl)
     fixes = pd.read_csv(ROOT / "reference" / "return_fixes.csv", parse_dates=["date"])
     review = pd.read_csv(ROOT / "reference" / "qa_review.csv", parse_dates=["date"])
-    fixed = review.loc[review["decision"] != "keep"].set_index(["ticker", "date"]).index.unique()  # 2 lists
-    assert fixed.sort_values().equals(fixes.set_index(["ticker", "date"]).index.sort_values()), "qa_review"
+    fixed = (
+        review.loc[review["decision"] != "keep"].set_index(["ticker", "date"]).index.unique()
+    )  # day on 2 lists
+    fix_days = fixes.set_index(["ticker", "date"]).index
+    assert fixed.sort_values().equals(fix_days.sort_values()), "qa_review non-keep days != return_fixes rows"
     r = apply_return_fixes(r, fixes)
     save(r, "returns")
     idx = r[r["in_index"]]
