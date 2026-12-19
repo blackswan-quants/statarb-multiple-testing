@@ -28,10 +28,11 @@ as `YYYYMMDDTHHMMSSffffffZ`. Sorting ids alphabetically sorts trials by time.
 
 | Field | Type | Description |
 |---|---|---|
-| `schema_version` | int | Version of this schema, currently `1` |
+| `schema_version` | int | Version of this schema, currently `2` (2 adds `data_hash`) |
 | `trial_id` | string | See *Trial id* |
 | `config` | object | Full configuration of the run, in canonical JSON |
 | `config_hash` | string | SHA-256 of the canonical JSON, 64 hex characters |
+| `data_hash` | string | SHA-256 of the lines `<file name> <sha256>` of the engine inputs (`trials.data_hash`): the same config on changed data is a different trial |
 | `commit` | string | `git rev-parse HEAD` when the run started |
 | `dirty` | bool | `true` if tracked files had uncommitted changes |
 | `timestamp_utc` | string | ISO 8601 in UTC, e.g. `2026-11-30T10:02:13.123456Z` |
@@ -41,10 +42,11 @@ Example:
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "trial_id": "20261130T100213123456Z_a3f9c1d2e4b5",
   "config": {"factors": "etf", "s_entry": 1.25, "s_exit": 0.5, "window": 60},
   "config_hash": "a3f9c1d2e4b5...",
+  "data_hash": "47b90bc4551a...",
   "commit": "e6e2ff4...",
   "dirty": false,
   "timestamp_utc": "2026-11-30T10:02:13.123456Z",

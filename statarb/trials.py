@@ -18,7 +18,7 @@ from statarb.errors import InvalidPnLError
 log = logging.getLogger(__name__)
 
 TRIALS = ROOT / "trials"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 2 adds data_hash
 
 
 def canonical_json(config: dict[str, object]) -> str:
@@ -54,6 +54,16 @@ def config_hash(config: dict[str, object]) -> str:
     return hashlib.sha256(canonical_json(config).encode("utf-8")).hexdigest()
 
 
+def data_hash(folder: Path) -> str:
+    """Identify the engine inputs: SHA-256 of the lines ``<file name> <sha256 of the file>`` of every CSV.
+
+    Lines sorted by name and joined by newlines (``docs/pipeline.md``): the same config on changed data gives
+    the same ``config_hash`` but a different ``data_hash``.
+    """
+    lines = sorted(f"{p.name} {hashlib.sha256(p.read_bytes()).hexdigest()}" for p in folder.glob("*.csv"))
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+
+
 def sharpe(r: pd.Series) -> float | None:
     """Annualized Sharpe ratio sqrt(252) * mean / std of daily returns (sample std, no risk-free rate).
 
@@ -74,7 +84,7 @@ def _git(*args: str) -> str:
 
 
 def log_trial(
-    config: dict[str, object], pnl_gross: pd.Series, pnl_net: pd.Series, root: Path = TRIALS
+    config: dict[str, object], pnl_gross: pd.Series, pnl_net: pd.Series, data_hash: str, root: Path = TRIALS
 ) -> str:
     """Record one backtest run as ``<trial_id>.json`` (metadata) and ``<trial_id>.parquet`` (daily PnL).
 
@@ -84,6 +94,9 @@ def log_trial(
         Everything that can change the PnL (period, universe, windows, thresholds, cost model, seed).
     pnl_gross, pnl_net : pd.Series
         Daily portfolio returns before and after costs, indexed by the same sorted, unique trading dates.
+    data_hash : str
+        `data_hash` of the engine inputs the run read; kept apart from the config, which identifies the
+        strategy, so the analysis can assert that all trials share one.
     root : Path
         Folder of the log, ``trials/`` by default (tests pass a temporary folder).
 
@@ -124,6 +137,7 @@ def log_trial(
         "trial_id": trial_id,
         "config": json.loads(canonical_json(config)),
         "config_hash": h,
+        "data_hash": data_hash,
         "commit": _git("rev-parse", "HEAD"),
         "dirty": dirty,
         "timestamp_utc": now.isoformat().replace("+00:00", "Z"),

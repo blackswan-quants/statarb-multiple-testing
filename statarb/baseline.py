@@ -25,7 +25,7 @@ from statarb.costs import (
 from statarb.grid import make_config, run_config
 from statarb.portfolio import Backtest
 from statarb.signals import EngineData, load_engine_inputs, rolling_signals
-from statarb.trials import log_trial, max_drawdown, sharpe
+from statarb.trials import data_hash, log_trial, max_drawdown, sharpe
 
 log = logging.getLogger(__name__)
 
@@ -170,7 +170,7 @@ def main() -> None:
     config = make_config()
     bt = run_config(data, config)
     if "--no-log" not in sys.argv:
-        log.info("trial %s logged", log_trial(config, bt.pnl_gross, bt.pnl_net))
+        log.info("trial %s logged", log_trial(config, bt.pnl_gross, bt.pnl_net, data_hash(DATA / "engine")))
     active = ((bt.n_long + bt.n_short) != 0).to_numpy()
     first = pd.DatetimeIndex(bt.n_long.index)[int(active.argmax())]  # skip days before the first window
     rows = {"gross": bt.pnl_gross}
