@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from typing import cast
 
 import pandas as pd
 
@@ -112,7 +113,8 @@ def apply_distributions(r: pd.DataFrame, prices: pd.DataFrame, events: pd.DataFr
     Tiingo books the distributed shares as cash at a when-issued value, or not at all.
     """
     close = prices.set_index(["ticker", "date"])["close"].sort_index()
-    for (ticker, day), ev in events.groupby(["ticker", "date"]):
+    for key, ev in events.groupby(["ticker", "date"]):
+        ticker, day = cast(tuple[str, pd.Timestamp], key)
         hit = (r["ticker"] == ticker) & (r["date"] == day)
         assert hit.sum() == 1, f"{ticker} has no row on {day:%Y-%m-%d}"
         parent = close.xs(ticker)
