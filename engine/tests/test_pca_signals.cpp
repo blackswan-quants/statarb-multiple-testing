@@ -56,9 +56,10 @@ engine::Inputs make_inputs() {
 
 bool same(double a, double b) { return (std::isnan(a) && std::isnan(b)) || std::abs(a - b) < 1e-12; }
 
-// params with PCA factors
-engine::Params with_pca(engine::Params params, const engine::PcaParams& pca) {
-    params.factors = engine::FactorModel::Pca;
+// params with common factors of the day (PCA by default, or two_stage)
+engine::Params with_pca(engine::Params params, const engine::PcaParams& pca,
+                        engine::FactorModel factors = engine::FactorModel::Pca) {
+    params.factors = factors;
     params.pca = pca;
     return params;
 }
@@ -96,18 +97,23 @@ TEST_CASE("Marchenko-Pastur keeps the three planted factors", "[pca_signals]") {
     }
 }
 
-TEST_CASE("no look-ahead in the PCA signals", "[pca_signals]") {
-    engine::Inputs in = make_inputs();
-    const engine::Signals before = engine::compute_signals(in, with_pca(kParams, kPca));
-    const int t = 260;
-    for (int d = t; d < kDays; ++d) {
-        in.returns.values.row(d).array() += 0.2;
-    }
-    const engine::Signals after = engine::compute_signals(in, with_pca(kParams, kPca));
-    for (int d = kCorr; d <= t; ++d) {
-        REQUIRE(after.n_factors(d) == before.n_factors(d));
-        for (int i = 0; i < kStocks; ++i) {
-            REQUIRE(same(after.s_score(d, i), before.s_score(d, i)));
+TEST_CASE("no look-ahead in the PCA and two_stage signals", "[pca_signals]") {
+    for (const auto factors : {engine::FactorModel::Pca, engine::FactorModel::TwoStage}) {
+        engine::Inputs in = make_inputs();
+        const engine::Params params = with_pca(kParams, kPca, factors);
+        const engine::Signals before = engine::compute_signals(in, params);
+        const int t = 260;
+        for (int d = t; d < kDays; ++d) {
+            in.returns.values.row(d).array() += 0.2;
+            in.etf_returns.values.row(d).array() += 0.2;
+        }
+        const engine::Signals after = engine::compute_signals(in, params);
+        for (int d = kCorr; d <= t; ++d) {
+            REQUIRE(after.n_factors(d) == before.n_factors(d));
+            for (int i = 0; i < kStocks; ++i) {
+                REQUIRE(same(after.s_score(d, i), before.s_score(d, i)));
+                REQUIRE(same(after.beta(d, i), before.beta(d, i)));
+            }
         }
     }
 }
@@ -151,10 +157,7 @@ TEST_CASE("delay moves the hedged return to the day the position is held", "[pca
 TEST_CASE("two_stage removes the factors the sector ETF leaves in the residuals", "[pca_signals][two_stage]") {
     // make_inputs: the ETF is factor 1 of 3, so the ETF residuals still hold factors 2 and 3
     const engine::Inputs in = make_inputs();
-    engine::Params two_stage = kParams;
-    two_stage.factors = engine::FactorModel::TwoStage;
-    two_stage.pca = kPca;
-    const engine::Signals s = engine::compute_signals(in, two_stage);
+    const engine::Signals s = engine::compute_signals(in, with_pca(kParams, kPca, engine::FactorModel::TwoStage));
     const engine::Signals etf = engine::compute_signals(in, kParams);
 
     REQUIRE(s.s_score.topRows(kCorr).array().isNaN().all());
@@ -171,4 +174,10 @@ TEST_CASE("two_stage removes the factors the sector ETF leaves in the residuals"
     // idiosyncratic noise has variance 0.01^2; the ETF residuals keep two unit-loading factors on top
     REQUIRE(mean_sq_two_stage < 1.3e-4);
     REQUIRE(mean_sq_etf > 2.0e-4);
+}
+
+TEST_CASE("two_stage needs a regression window inside the correlation window", "[pca_signals][two_stage]") {
+    const engine::PcaParams short_corr{kWindow - 1, engine::FactorChoice{}};
+    const engine::Params params = with_pca(kParams, short_corr, engine::FactorModel::TwoStage);
+    REQUIRE_THROWS_AS(engine::compute_signals(make_inputs(), params), engine::InputError);
 }
