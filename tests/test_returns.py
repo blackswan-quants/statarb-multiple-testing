@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from statarb.returns import total_return
+from statarb.returns import apply_return_fixes, total_return
 
 
 def test_split_dividend_and_source_switch() -> None:
@@ -38,3 +38,28 @@ def test_no_return_across_index_stints() -> None:
     r = total_return(df)
     assert np.isclose(r[1], 0.01) and np.isclose(r[3], 0.01)
     assert np.isnan(r[2])  # five years out of the index are not a daily return
+
+
+def test_return_fixes_replace_and_nan() -> None:
+    r = pd.DataFrame(
+        {
+            "date": pd.bdate_range("2008-03-03", periods=3),
+            "ticker": "XYZ",
+            "ret": [0.01, 0.55, -0.40],
+            "source": "tiingo",
+            "no_trade": [False, True, True],
+        }
+    )
+    fixes = pd.DataFrame(
+        {
+            "ticker": ["XYZ", "XYZ"],
+            "date": pd.to_datetime(["2008-03-04", "2008-03-05"]),
+            "ret": [0.02, np.nan],
+            "action": ["replace", "nan"],
+        }
+    )
+    out = apply_return_fixes(r, fixes)
+    assert len(out) == 3 and out["ret"][0] == 0.01  # untouched row stays
+    assert out["ret"][1] == 0.02 and out["source"][1] == "fix"
+    assert np.isnan(out["ret"][2]) and out["source"][2] == "fix"
+    assert not out["no_trade"][1] and out["no_trade"][2]  # a proven price means the stock traded
