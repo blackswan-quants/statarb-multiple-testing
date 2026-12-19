@@ -52,6 +52,33 @@ report (exposure of the PnL to factors, regimes of VIX) and are not on the path 
 places: `export.py` writes up to 2022-12-30 and asserts it, and `grid.run_config` asserts the config ends before
 the holdout. No analysis reads `data/processed` after 2022 (ADR 0003).
 
+**Data freeze (issue #16).** Every review list of the development period was classified by the rule posted on
+#16: an independent third source or a primary/reference-press document is evidence, without evidence Tiingo
+stays. `reference/qa_review.csv` holds one row per reviewed day (list, decision, evidence, no returns);
+`reference/return_fixes.csv` holds the 194 replaced returns, applied by `returns.apply_return_fixes`.
+
+| List | Days | Replaced |
+|---|---|---|
+| Tiingo vs WIKI over 1% | 769 | 191 (stale Tiingo closes and the day after them) |
+| jumps over 40% | 136 | 5 (SOV 2008-09-29/30, three already fixed above) |
+| out-of-index jumps | 7 | 0 |
+| stale runs not flagged `no_trade` | 11 | 0 |
+| missing returns at the end of a series | 33 | 1 (ACS 2010-02-05, source switch) |
+| 2008 failures (Lehman, WaMu, Wachovia) | 3 | 0, the crash is in the crsp prices |
+
+Known limits, accepted at the freeze:
+
+- Gaps between Tiingo and sp500-data were not reviewed.
+- Spin-off ex-dates keep Tiingo's return, which values the spinco at its when-issued price (#22).
+- A missing return after a stock's last trade stays missing, so a held position earns 0 on those days
+  (right for cash deals, off by the acquirer's move for stock deals).
+- The holdout lists (2023-2025) get the same review before M4.
+
+`python -m statarb` rebuilds `data/engine` byte for byte from the raw files. Its `data_hash` is the SHA-256 of
+the lines `<file name> <sha256 of the file>`, sorted by name and joined by newlines:
+
+`data_hash` at the freeze: `47b90bc4551a60bf6e055f39989e45d30f3ad847c7a2f2d1c3f67eee57a94806`
+
 ## 2. Strategy
 
 - **Factors**: sector ETF (`etf`), PCA eigenportfolios (`pca_mp`, `pca_15`, `pca_var55`), or ETF then PCA of
@@ -82,7 +109,7 @@ fall in one cluster, so the effective N does not move.
 ## 4. Order to M2
 
 1. Review lists: write the correction rule first, classify every flagged day, sample check, corrections in
-   `reference/`, then freeze `data/engine` (`data_hash`).
+   `reference/`, then freeze `data/engine` (`data_hash`). Done in #16, see "Data freeze" above.
 2. Final base cost model: pending `etf_bps`, `borrow_bps`, `volume_days`, and the Abdi-Ranaldo spread that is 0
    on about 45% of stock-days (ADR 0001).
 3. `two_stage` and the ablation signals in the C++ engine.
