@@ -20,6 +20,13 @@ enum class FactorModel {
     Pca,  // eigenportfolios of the correlation of the stock returns (paper, section 2)
 };
 
+// Rule that turns the residuals of a window into the s-score.
+enum class SignalRule {
+    Ou,      // OU fit, kappa filter and centring (paper)
+    Zscore,  // ablation: zscore_score, no AR(1), no filter, no centring
+    Naked,   // ablation: naked_score, no AR(1), no filter, no centring
+};
+
 // Strategy parameters. The defaults are the ETF version of Avellaneda and Lee (2010).
 struct Params {
     int window = 60;          // days in each estimation window
@@ -28,6 +35,7 @@ struct Params {
     int delay = 0;            // days between the decision row and the first day held (0 = paper, 1 = t+1 check)
     FactorModel factors = FactorModel::Etf;
     PcaParams pca;            // used by FactorModel::Pca
+    SignalRule signal = SignalRule::Ou;
 };
 
 // Rolling estimates, one row per day and one column per ticker; NaN where the stock is not estimated.
@@ -40,6 +48,15 @@ struct Signals {
     Eigen::MatrixXd hedged_return;  // return on day t + delay of 1 $ of stock hedged with the loadings of row t
     Eigen::VectorXi n_factors;      // PCA only: factors kept on each day (0 before the first full window)
 };
+
+// Ablation signal `zscore` (docs/grid.md): cumulate the residuals of one window, X_k = sum_{j<=k} eps_j,
+// and return s = (X_last - mean X) / std X, std with n - 1 degrees of freedom. No AR(1) fit.
+double zscore_score(const Eigen::VectorXd& residuals);
+
+// Ablation signal `naked` (docs/grid.md): sum of the last 5 residuals of one window over
+// (std of the window's residuals x sqrt 5), std with n - 1 degrees of freedom. A weekly reversal, no
+// reversion model.
+double naked_score(const Eigen::VectorXd& residuals);
 
 // Rolling factor regression and OU fit for every day and stock.
 //
@@ -61,7 +78,11 @@ struct Signals {
 // The loadings are those of row t; hedged_return is NaN if a return of day d is missing or d is past the
 // last row.
 //
-// With center_m, the s-score of day t uses m_i minus the mean of m over every stock
+// Signal (params.signal): Ou fits the OU process to the cumulated residuals (fit_ou_from_residuals) and
+// keeps the s-score only if 0 < b < b_max; Zscore and Naked set s_score from the residuals alone, with
+// kappa, m and sigma_eq NaN, and ignore b_max and center_m.
+//
+// With center_m (Ou only), the s-score of day t uses m_i minus the mean of m over every stock
 // with a defined m on day t (Avellaneda and Lee, 2010, eq. 18):
 //   s_i = (X_last - (m_i - mean_j m_j)) / sigma_eq_i
 //

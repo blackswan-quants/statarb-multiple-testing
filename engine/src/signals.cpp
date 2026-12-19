@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numeric>
 
 #include "engine/ou.hpp"
 #include "engine/pca.hpp"
@@ -46,6 +47,10 @@ void center_row(Signals& out, Eigen::Index t) {
         const double mean_m = sum / count;
         out.s_score.row(t) += (mean_m / out.sigma_eq.row(t).array()).matrix();
     }
+}
+
+double sample_std(const Eigen::VectorXd& x) {
+    return std::sqrt((x.array() - x.mean()).square().sum() / static_cast<double>(x.size() - 1));
 }
 
 void check_delay(int delay) {
@@ -144,6 +149,16 @@ bool fit_stock(const Inputs& in, Eigen::Index t, Eigen::Index i, const Params& p
 
 }  // namespace
 
+double zscore_score(const Eigen::VectorXd& residuals) {
+    Eigen::VectorXd x(residuals.size());
+    std::partial_sum(residuals.begin(), residuals.end(), x.begin());
+    return (x(x.size() - 1) - x.mean()) / sample_std(x);
+}
+
+double naked_score(const Eigen::VectorXd& residuals) {
+    return residuals.tail(5).sum() / (sample_std(residuals) * std::sqrt(5.0));
+}
+
 Signals compute_signals(const Inputs& in, const Params& params) {
     const int window = params.window;
     const bool pca = params.factors == FactorModel::Pca;
@@ -176,10 +191,20 @@ Signals compute_signals(const Inputs& in, const Params& params) {
                 continue;
             }
             out.beta(t, i) = fit.beta;
-            store_ou(out, t, i, fit_ou_from_residuals(fit.residuals, params.b_max));
+            switch (params.signal) {
+                case SignalRule::Ou:
+                    store_ou(out, t, i, fit_ou_from_residuals(fit.residuals, params.b_max));
+                    break;
+                case SignalRule::Zscore:
+                    out.s_score(t, i) = zscore_score(fit.residuals);
+                    break;
+                case SignalRule::Naked:
+                    out.s_score(t, i) = naked_score(fit.residuals);
+                    break;
+            }
             out.hedged_return(t, i) = fit.hedged;
         }
-        if (params.center_m) {
+        if (params.center_m && params.signal == SignalRule::Ou) {
             center_row(out, t);
         }
     }
