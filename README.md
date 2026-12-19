@@ -18,6 +18,16 @@ plus `data/qa.sqlite`. Hand-checked fixes live in `reference/`, method choices a
 `docs/data_choices.md`, end-to-end checks in `notebooks/01_data_qa.ipynb`. The C++ engine reads `data/engine/`,
 the development sample only (`docs/engine_data.md`); the 2023-2025 holdout is sealed (`docs/protocol.md`).
 
+## Engine
+
+```
+cmake -S . -B build && cmake --build build --config Release
+```
+
+`statarb.grid.run_grid` runs each config through `engine_run` (one flag per config key, see `engine/src/engine_run.cpp`) and logs
+the trial (`docs/trials.md`). The binary is `build/Release/engine_run.exe` or `build/engine_run`, or the path in
+`STATARB_ENGINE_RUN`; without it the parity tests are skipped.
+
 ## Statistics
 
 `statarb/dsr.py`: Probabilistic and Deflated Sharpe Ratio, checked on the paper's example (`tests/test_dsr.py`),

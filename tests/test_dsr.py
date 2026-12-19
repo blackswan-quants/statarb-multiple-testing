@@ -56,7 +56,7 @@ def test_dsr_rejects_noise_trials(tmp_path: Path) -> None:
     dates = pd.bdate_range("2010-01-04", periods=1250)
     for i in range(50):
         r = pd.Series(rng.normal(0, 0.01, len(dates)), index=dates)
-        log_trial({"kind": "dummy", "trial": i}, r, r, root=tmp_path)
+        log_trial({"kind": "dummy", "trial": i}, r, r, "0" * 64, root=tmp_path)
     m = load_matrix("net", root=tmp_path)
     srs = m.mean() / m.std()
     best = sharpe_moments(m[srs.idxmax()])

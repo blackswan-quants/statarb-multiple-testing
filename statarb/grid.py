@@ -7,22 +7,30 @@ from __future__ import annotations
 
 import hashlib
 import itertools
+import json
 import logging
+import os
+import subprocess
+import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
-from statarb.config import HOLDOUT_START, ROOT, setup_logging
+from statarb.config import DATA, HOLDOUT_START, ROOT, setup_logging
 from statarb.costs import BASE, SCENARIOS
+from statarb.errors import EngineError
 from statarb.portfolio import Backtest, run
-from statarb.signals import EngineData, ou_fit
-from statarb.trials import TRIALS, config_hash, log_trial
+from statarb.signals import EngineData, load_engine_inputs, ou_fit
+from statarb.trials import TRIALS, config_hash, data_hash, log_trial
 
 log = logging.getLogger(__name__)
 
 Config = dict[str, Any]
+Pnl = tuple[pd.Series, pd.Series]  # daily pnl_gross, pnl_net
+Engine = Callable[[Config], Pnl]  # runs one config on the inputs it was built for
 
 # Everything that can change the PnL (docs/trials.md): a missing parameter makes two runs look identical.
 DEFAULTS: Config = {
@@ -138,12 +146,118 @@ def run_config(data: EngineData, config: Config) -> Backtest:
     )
 
 
-def run_grid(data: EngineData, configs: list[Config], root: Path = TRIALS) -> list[str]:
-    """Run every config and log it as a trial; returns the trial ids. Each run counts in N."""
+def python_engine(folder: Path) -> Engine:
+    """Build the Python reference on the inputs in ``folder``: ETF + OU only, kept for the parity test."""
+    data = load_engine_inputs(folder)
+
+    def run_one(config: Config) -> Pnl:
+        bt = run_config(data, config)
+        return bt.pnl_gross, bt.pnl_net
+
+    return run_one
+
+
+# Flags of engine_run for each factor model of the grid (docs/grid.md).
+FACTOR_FLAGS: dict[str, list[str]] = {
+    "etf": [],
+    "pca_mp": ["--pca", "mp"],
+    "pca_15": ["--pca", "fixed", "15"],
+    "pca_var55": ["--pca", "variance", "0.55"],
+    "two_stage": ["--two-stage", "mp"],
+}
+
+
+def engine_binary() -> Path | None:
+    """``engine_run``: ``$STATARB_ENGINE_RUN``, else the CMake build in ``build/``; None if not built."""
+    if "STATARB_ENGINE_RUN" in os.environ:
+        return Path(os.environ["STATARB_ENGINE_RUN"])
+    return next(
+        (
+            p
+            for p in (ROOT / "build" / "Release" / "engine_run.exe", ROOT / "build" / "engine_run")
+            if p.exists()
+        ),
+        None,
+    )
+
+
+def engine_flags(config: Config) -> list[str]:
+    """Command-line flags of ``engine_run`` for a config: one per key, named after it (factors by model)."""
+    cost = config["cost"]
+    flags = [
+        *FACTOR_FLAGS[config["factors"]],
+        *("--corr-window", str(config["pca_window"])),
+        *("--signal", config["signal"]),
+        *("--window", str(config["window"])),
+        *("--b-max", str(config["b_max"])),
+        *([] if config["center_m"] else ["--no-center"]),
+        *(
+            arg
+            for key in ("s_bo", "s_so", "s_bc", "s_sc", "lam")
+            for arg in (f"--{key.replace('_', '-')}", str(config[key]))
+        ),
+        *("--delay", str(config["delay"])),
+    ]
+    for key, value in cost.items():
+        flags += [f"--{key.replace('_', '-')}", str(value)]
+    return flags
+
+
+def cpp_engine(folder: Path = DATA / "engine", binary: Path | None = None) -> Engine:
+    """Build the C++ engine on the inputs in ``folder``: runs ``engine_run --out``, reads the daily PnL.
+
+    Raises
+    ------
+    EngineError
+        If ``engine_run`` is not built or fails, or if the parameters it echoes (the ``effective`` line,
+        period included) differ from the config: a key lost in translation would log a config that does not
+        match its PnL.
+    """
+    exe = binary or engine_binary()
+    if exe is None:
+        raise EngineError("engine_run not built: set STATARB_ENGINE_RUN or build it into build/")
+
+    def run_one(config: Config) -> Pnl:
+        assert config["end"] < HOLDOUT_START, "the holdout is sealed (docs/protocol.md)"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "pnl.csv"
+            cmd = [str(exe), str(folder), *engine_flags(config), "--out", str(out)]
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+            if proc.returncode != 0:
+                raise EngineError(f"engine_run failed: {proc.stderr.strip()}")
+            echo = next((line for line in proc.stdout.splitlines() if line.startswith("effective ")), None)
+            if echo is None:
+                raise EngineError("engine_run did not echo the parameters it used")
+            effective = json.loads(echo.removeprefix("effective "))
+            if effective != config:
+                diff = {
+                    k: (config.get(k), effective.get(k))
+                    for k in config.keys() | effective.keys()
+                    if config.get(k) != effective.get(k)
+                }
+                raise EngineError(f"engine_run ran another config (asked, used): {diff}")
+            pnl = pd.read_csv(out, index_col="date", parse_dates=True)
+        return pnl["pnl_gross"], pnl["pnl_net"]
+
+    return run_one
+
+
+def run_grid(
+    configs: list[Config],
+    folder: Path = DATA / "engine",
+    engine: Callable[[Path], Engine] = cpp_engine,
+    root: Path = TRIALS,
+) -> list[str]:
+    """Run every config on the inputs in ``folder`` and log it as a trial; returns the trial ids.
+
+    The grid's way into the trial log (ADR 0007): each run counts in N and records the ``data_hash`` of
+    ``folder``. ``engine`` builds the engine on that folder, the C++ one by default.
+    """
+    run_one, dhash = engine(folder), data_hash(folder)
     ids = []
     for i, config in enumerate(configs, 1):
-        bt = run_config(data, config)
-        ids.append(log_trial(config, bt.pnl_gross, bt.pnl_net, root))
+        gross, net = run_one(config)
+        ids.append(log_trial(config, gross, net, dhash, root))
         log.info("trial %d/%d logged: %s", i, len(configs), ids[-1])
     return ids
 
