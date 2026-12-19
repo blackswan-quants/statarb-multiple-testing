@@ -29,6 +29,7 @@ Person A agreed on 2026-12-19; needs the agreement of person B before M2, like a
 - The filter calibrated on noise (`b_noise`) is left out: the paper's filter keeps 98.5% of pure-noise windows,
   so in practice almost no window is rejected. Kept on purpose for pure replication, and stated in the report
   as a limit.
-- `two_stage` and the ablation signals exist in neither engine yet: they are written in the C++ engine before the
-  grid is frozen, since a pre-registered trial must be runnable.
+- `two_stage` and the ablation signals existed in neither engine: they are written in the C++ engine before the
+  grid is frozen, since a pre-registered trial must be runnable. Done in #18 (C++ only, flags `--two-stage` and
+  `--signal` of `engine_run`).
 - `docs/grid.md` and `statarb/grid.py` must be updated to the new grid and its hash.
