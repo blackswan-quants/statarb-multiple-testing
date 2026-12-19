@@ -7,3 +7,7 @@ class DataFetchError(RuntimeError):
 
 class InvalidPnLError(ValueError):
     """A daily PnL series passed to the trial logger does not follow ``docs/trials.md``."""
+
+
+class EngineError(RuntimeError):
+    """The C++ engine failed, or ran a config other than the one asked for."""
