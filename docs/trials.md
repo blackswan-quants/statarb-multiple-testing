@@ -17,7 +17,8 @@ trials/
 ```
 
 - `trials/` is committed to git: the full log is part of the published results.
-- Files are never edited or deleted. A failed or wrong run stays in the log.
+- Files are never edited or deleted. A failed or wrong run stays in the log. The one exception, the logger
+  test removed before any grid run, is recorded in ADR 0007.
 
 ## Trial id
 
@@ -158,8 +159,9 @@ Runs that only check the infrastructure (not attempts at the strategy) set
 {"kind": "dummy", "note": "end-to-end check of the trial logger", "seed": 0}
 ```
 
-They stay in the log like every other run, but analyses that count trials
-(N, DSR, PBO) exclude them explicitly:
+Test runs log to a temporary `root` (as `tests/` and the notebooks do), never to
+`trials/`. If one reaches the log anyway, it stays there like every other run
+(ADR 0007), and analyses that count trials (N, DSR, PBO) exclude it explicitly:
 
 ```python
 index = load_index()
@@ -186,8 +188,9 @@ Strategy configs never use `kind = "dummy"`.
 - **Dirty runs are logged, not rejected**: every attempt counts in $N$.
   The `dirty` flag marks runs that the commit alone cannot reproduce.
 - **Dummy runs are labelled, not deleted**: the log is append-only, so test
-  runs are marked in their config and filtered out by the analyses. The filter
-  is explicit, so the trials excluded from $N$ are always visible.
+  runs are marked in their config and filtered out by the analyses. The only
+  deletion, the logger test of 2026-11-27, is the dated exception in ADR 0007.
+  The filter is explicit, so the trials excluded from $N$ are always visible.
 - **Counting $N$**: repeated runs of the same config stay in the log.
   By default all runs count; the reader can keep only the latest per
   `config_hash`. The choice used for the DSR is stated in the report.

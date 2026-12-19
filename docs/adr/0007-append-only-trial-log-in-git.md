@@ -17,3 +17,10 @@ in the git history. New files with unique names also merge without conflicts whe
   from the files, not committed.
 - **Summary metrics only**: rejected. PBO, the effective number of trials and the block bootstrap need the full
   daily PnL.
+
+## Note 2026-12-19: the one deletion
+
+`trials/20261127T135808638469Z_1735a13529ec` (config `kind: dummy`) was removed (issue #20). It was an end-to-end
+check of the logger on 250 days of synthetic returns, never a backtest of a strategy, so counting it would have
+fed noise into DSR, ONC and PBO. It was removed before any grid run and stays in the git history. This is the
+only exception: from here on no trial file is edited or deleted.
