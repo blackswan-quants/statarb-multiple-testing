@@ -47,6 +47,7 @@ def test_return_fixes_replace_and_nan() -> None:
             "ticker": "XYZ",
             "ret": [0.01, 0.55, -0.40],
             "source": "tiingo",
+            "no_trade": [False, True, True],
         }
     )
     fixes = pd.DataFrame(
@@ -61,3 +62,4 @@ def test_return_fixes_replace_and_nan() -> None:
     assert len(out) == 3 and out["ret"][0] == 0.01  # untouched row stays
     assert out["ret"][1] == 0.02 and out["source"][1] == "fix"
     assert np.isnan(out["ret"][2]) and out["source"][2] == "fix"
+    assert not out["no_trade"][1] and out["no_trade"][2]  # a proven price means the stock traded

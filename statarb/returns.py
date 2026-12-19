@@ -94,7 +94,7 @@ def apply_return_fixes(r: pd.DataFrame, fixes: pd.DataFrame) -> pd.DataFrame:
     Parameters
     ----------
     r : pd.DataFrame
-        Returns with ``date, ticker, ret, source``.
+        Returns with ``date, ticker, ret, source, no_trade``.
     fixes : pd.DataFrame
         ``ticker, date, ret, action`` from ``reference/return_fixes.csv``; ``action`` is ``replace`` (``ret``
         is the reliable value) or ``nan`` (error proven, no reliable value).
@@ -106,6 +106,7 @@ def apply_return_fixes(r: pd.DataFrame, fixes: pd.DataFrame) -> pd.DataFrame:
 
     Notes
     -----
+    A replaced row also loses its ``no_trade`` flag: Tiingo's flat bar was the error, the stock traded.
     The review rule and the evidence for each row are in issue #16 and ``reference/qa_review.csv``.
     """
     cols = fixes[["ticker", "date", "ret", "action"]].itertuples(index=False)
@@ -114,6 +115,8 @@ def apply_return_fixes(r: pd.DataFrame, fixes: pd.DataFrame) -> pd.DataFrame:
         assert hit.sum() == 1, f"{ticker} has no row on {day:%Y-%m-%d}"
         assert action in ("replace", "nan") and (action == "nan") == pd.isna(ret), f"{ticker} {day:%Y-%m-%d}"
         r.loc[hit, ["ret", "source"]] = [ret, "fix"]
+        if action == "replace":
+            r.loc[hit, "no_trade"] = False
     return r
 
 
