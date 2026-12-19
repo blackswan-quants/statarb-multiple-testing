@@ -1,0 +1,770 @@
+list,ticker,date,decision,evidence
+tiingo_vs_wiki,AAP,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AAP,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AAPL,2017-08-08,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ABBV,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ABT,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ABT,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ADBE,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ADP,2010-05-06,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ADP,2010-05-07,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ADSK,2014-08-15,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ADSK,2014-08-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,AES,2018-01-31,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AET,2009-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AET,2009-11-10,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AET,2017-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AET,2017-08-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AFL,2009-01-22,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,AFL,2009-01-23,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,AFL,2018-03-19,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AGN,2014-07-17,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AGN,2014-07-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AGN,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AIV,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AKAM,2017-08-08,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AKS,2009-08-11,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AKS,2009-08-12,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AKS,2009-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AKS,2009-11-10,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AKS,2010-05-11,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AKS,2010-05-12,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AKS,2011-10-27,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AKS,2011-10-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,ALGN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ALXN,2013-07-12,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,ALXN,2013-07-15,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,ALXN,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AMD,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AME,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AME,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AMT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ANF,2009-08-25,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ANF,2009-08-26,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ANF,2010-02-23,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ANF,2010-02-24,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,APA,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,APA,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,APA,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,APD,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,APD,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,APD,2016-10-03,keep,"spin-off 1 VSM per 2, no VSM price in our sources; Tiingo kept, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
+tiingo_vs_wiki,APH,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,APH,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ARG,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,ARG,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,ARNC,2016-11-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,ARNC,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,ATI,2009-09-16,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ATI,2009-09-17,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ATI,2010-03-08,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ATI,2010-03-09,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ATI,2010-12-16,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ATI,2010-12-17,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ATVI,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVB,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVB,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVB,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVP,2009-08-12,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVP,2009-08-13,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVP,2010-02-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVP,2010-02-19,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVP,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AVP,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,AYI,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,AZO,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BAC,2008-10-06,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,BAC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BAX,2015-07-01,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,BAX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BBT,2014-07-17,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BBT,2014-07-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BBY,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BBY,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BBY,2015-03-20,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BBY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BCR,2010-01-20,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BCR,2010-01-21,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BCR,2010-04-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BCR,2010-04-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BCR,2014-07-17,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BCR,2014-07-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BCR,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BCR,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BEN,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BEN,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BF.B,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BF.B,2018-03-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHF,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BHGE,2009-07-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2009-07-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2009-10-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2009-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2010-01-27,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2010-01-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2010-05-05,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2010-05-06,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2014-10-16,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2014-10-17,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2017-07-03,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2017-07-27,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BHGE,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BK,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BK,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,BMY,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BMY,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BMY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BR,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BSX,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BSX,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BSX,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BSX,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BWA,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BWA,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BWA,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BWA,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,BXP,2014-12-29,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CAG,2016-11-10,keep,"spin-off 1 LW per 3; Tiingo kept, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
+tiingo_vs_wiki,CAG,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CAH,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CAT,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CAT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CB,2007-02-23,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CB,2007-02-26,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CB,2007-11-21,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CB,2007-11-23,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CB,2011-10-27,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CB,2011-10-28,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CB,2016-01-19,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CBS,2010-12-07,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CBS,2010-12-08,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CBS,2017-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CBS,2017-08-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CCI,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CF,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CHD,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CHK,2009-09-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CHK,2009-09-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CHK,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CHK,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CHK,2017-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CHK,2017-08-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CHK,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CHTR,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CI,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CL,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CLX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CMA,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CME,2017-12-27,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CMS,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CMS,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CNC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CNP,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CNP,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CNP,2018-02-14,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CNX,2009-08-03,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CNX,2009-08-04,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CNX,2009-10-30,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CNX,2009-11-02,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CNX,2010-05-05,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CNX,2010-05-06,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CNX,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CNX,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CNX,2014-10-29,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CNX,2014-10-30,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,COF,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,COG,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,COG,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,COP,2013-01-16,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,COST,2017-05-08,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,COST,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,COTY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,COV,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,COV,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CPB,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CRM,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CRM,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CRM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CTAS,2014-11-05,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,CTAS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,CTL,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CTL,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CTL,2017-11-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CTL,2018-03-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CTXS,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,CXO,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,D,2014-08-08,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,D,2014-08-11,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DHI,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DISCA,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,DISCK,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,DISH,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,DLR,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DNR,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,DNR,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,DNR,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,DNR,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,DOV,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DOV,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DOV,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DOV,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DRE,2017-11-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,DRI,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DRI,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DUK,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DUK,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DUK,2018-02-15,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DVA,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DVA,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DVA,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DVN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,DXC,2006-05-26,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,DXC,2008-07-15,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,DXC,2015-11-30,keep,"CSRA spin-off + $10.50 cash; Tiingo kept, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
+tiingo_vs_wiki,DXC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EA,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,EBAY,2015-07-20,keep,"PYPL spin-off; Tiingo kept, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
+tiingo_vs_wiki,EBAY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EIX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EL,2011-11-23,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,EOG,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EQR,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,EQR,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,EQR,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,EQT,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EQT,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EQT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ES,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ES,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ESRX,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,ESS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ETN,2014-07-28,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ETN,2014-07-29,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ETN,2014-08-05,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ETN,2014-08-06,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ETR,2018-02-07,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EVHC,2016-12-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,EVHC,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,EW,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EW,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EXPD,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,EXPE,2011-12-22,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,F,2018-01-29,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FCX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FDX,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FDX,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FE,2011-02-03,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FE,2011-03-02,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,FE,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FE,2018-02-06,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FFIV,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FHN,2008-09-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,FHN,2008-09-19,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,FIS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FISV,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FISV,2018-03-20,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FITB,2008-09-29,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,FITB,2008-09-30,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,FL,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FLR,2009-09-01,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,FLR,2009-09-02,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,FLR,2014-10-30,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,FLR,2014-10-31,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,FLS,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FLS,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FLS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,FOX,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FOXA,2013-06-19,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FOXA,2013-06-26,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FOXA,2013-07-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FOXA,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FRX,2006-01-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FRX,2006-01-19,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FTNT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,GAS,2013-02-06,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,GAS,2013-02-07,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,GGP,2016-12-22,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,GGP,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,GIS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,GLW,2013-10-23,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,GLW,2013-10-24,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,GLW,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,GLW,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,GM,2018-03-08,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,GPN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,GRMN,2011-12-13,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,GRMN,2012-03-13,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,GRMN,2013-03-13,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,GRMN,2016-03-11,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,GT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,GWW,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HBI,2015-03-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HBI,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HCA,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HCP,2018-02-14,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HES,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HES,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HES,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HII,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HOG,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HOG,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HOG,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HP,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HP,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HP,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HP,2017-11-10,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HP,2018-02-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HPE,2017-04-03,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HPE,2017-09-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HPQ,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HPQ,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HPQ,2015-11-02,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,HRB,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HRL,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HRS,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2006-05-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2006-09-06,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2008-02-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2008-05-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2008-08-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2008-11-26,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2009-02-26,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2009-05-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2009-09-03,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2009-11-27,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2010-02-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2010-02-25,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2010-05-27,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2010-09-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2010-11-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2011-10-27,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSH,2011-10-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,HSIC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HST,2007-12-27,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,HST,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HST,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HST,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HST,2017-12-28,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HSY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HUM,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HUM,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,HUM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ICE,2018-02-15,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,IFF,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,INCY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,INTC,2014-06-13,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,INTC,2014-06-16,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,INTC,2018-02-06,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,IPG,2014-07-17,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,IPG,2014-07-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,IRM,2017-12-14,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,IRM,2018-03-14,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ISRG,2013-02-28,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ISRG,2013-03-01,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,IVZ,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,IVZ,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,JBHT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,JCI,2016-09-06,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,JCI,2016-10-31,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,JKHY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,JNJ,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,JNPR,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,JNS,2010-05-11,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,JNS,2010-05-12,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,JNY,2008-11-12,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,JNY,2009-02-25,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,JPM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,K,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,K,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,K,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,KEY,2008-09-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,KEY,2008-09-19,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,KEY,2015-02-20,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,KHC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,KIM,2006-05-26,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,KIM,2006-07-11,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,KIM,2017-12-29,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,KMB,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,KMX,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,KMX,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,KMX,2014-09-24,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,KMX,2014-09-25,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,KORS,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,KORS,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,KORS,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,KR,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,L,2017-11-30,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,LB,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LB,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LB,2015-02-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LB,2017-11-22,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LB,2018-02-22,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LEG,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LEG,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LEN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LLY,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LLY,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LM,2008-09-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LM,2008-09-19,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LM,2010-12-10,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LM,2010-12-13,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LM,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LM,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LNC,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LNC,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LNC,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LNC,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LO,2008-06-11,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LO,2011-08-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LO,2014-07-17,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LO,2014-07-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LO,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LO,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LOW,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LOW,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LUV,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LUV,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,LVLT,2014-09-26,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LVLT,2014-09-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LVLT,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LVLT,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LVLT,2017-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,LVLT,2017-08-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,M,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,M,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,M,2017-12-14,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,M,2018-03-14,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MA,2018-02-15,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MAC,2015-11-09,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,MAC,2018-02-20,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MAT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MCHP,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MCK,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MCO,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MCO,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MCO,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MCO,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MDT,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MDT,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MDT,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MDT,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MET,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MET,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MET,2017-08-07,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MGM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MHK,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MHK,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MJN,2009-12-28,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,MJN,2009-12-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,MKC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MLM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MMM,2017-11-27,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MMM,2017-12-05,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MO,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MO,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MO,2018-03-14,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MOS,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MOS,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MRK,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MRK,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MRK,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MRO,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,MS,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MS,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MSFT,2018-02-05,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MSFT,2018-02-06,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MSI,2011-01-04,keep,"MMI spin-off + 1-for-7 reverse split; Tiingo kept, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
+tiingo_vs_wiki,MSI,2013-10-23,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,MSI,2013-10-24,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,MTB,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,MTW,2009-08-27,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,MTW,2009-08-28,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,MWW,2008-11-12,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,MWW,2009-07-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,MWW,2009-07-06,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,MYL,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,NAVI,2017-11-30,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NBL,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,NBL,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,NBL,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,NBR,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NBR,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NBR,2014-10-29,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,NBR,2014-10-30,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,NDAQ,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NFLX,2013-10-22,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,NFLX,2013-10-23,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,NI,2015-07-02,keep,"CPGX spin-off; Tiingo kept, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
+tiingo_vs_wiki,NKE,2014-09-26,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,NKE,2014-09-29,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,NKE,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NKTR,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NLSN,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,NLSN,2018-03-06,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,NOV,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NOV,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NOV,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NRG,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NRG,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NRG,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NSC,2013-10-23,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,NSC,2013-10-24,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,NSC,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NSC,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NTAP,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NVDA,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NWL,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NWL,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,NWL,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,OI,2014-12-04,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,OI,2014-12-05,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,OKE,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,OKE,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,OKE,2018-01-26,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ORCL,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ORCL,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,OXY,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,OXY,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,OXY,2017-12-08,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,OXY,2018-03-08,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PCAR,2017-12-13,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PDCO,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,PEP,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PEP,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PEP,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PGR,2014-01-27,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,PGR,2018-02-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PH,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PH,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PHM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PM,2018-03-21,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PNR,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PNR,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PNW,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PNW,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PPL,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PPL,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PPL,2017-12-07,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PPL,2018-03-08,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PRGO,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PRGO,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PSA,2018-03-13,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,PXD,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,QCOM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,QEP,2010-11-22,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,QEP,2010-11-23,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,QRVO,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,RAI,2010-03-05,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RAI,2010-03-08,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RAI,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RAI,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,REGN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,RF,2008-09-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,RF,2008-09-19,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,RHI,2006-07-17,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,RHI,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,RHI,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,RHT,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RIG,2007-11-27,keep,"GlobalSantaFe merger, 0.6996 shares + $33.03 cash; Tiingo kept, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
+tiingo_vs_wiki,RIG,2013-05-29,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ROK,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ROK,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ROK,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ROP,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ROP,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ROST,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,RRC,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,RRC,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,RRC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,RTN,2009-10-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RTN,2009-10-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RTN,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RTN,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RTN,2017-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,RTN,2017-08-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SBAC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SBUX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SCG,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SCG,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SCG,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SCG,2017-12-11,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SCG,2018-03-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SCHW,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SCHW,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SEE,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SHW,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SHW,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SIAL,2014-09-22,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SIAL,2014-09-23,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SIVB,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SJM,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SLM,2007-07-11,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,SLM,2007-07-12,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,SNI,2010-02-23,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SNI,2010-02-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SNI,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SNI,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SNI,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SO,2018-02-16,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SPG,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SPG,2018-02-13,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,STJ,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,STJ,2014-10-30,replace,sp500data:archive-patch agrees with WIKI; WIKI return
+tiingo_vs_wiki,STJ,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,STT,2008-09-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,STT,2008-09-19,replace,Tiingo 2008-09-18 close repeats 09-17 (WIKI and Yahoo 59.00); 09-19 close 59.69 agreed by Tiingo and WIKI; WIKI return
+tiingo_vs_wiki,STX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,STX,2017-12-19,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,STX,2018-03-20,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,STZ,2013-01-31,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,STZ,2013-02-01,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,STZ,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SWKS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,SWY,2009-12-21,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SWY,2009-12-22,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SWY,2010-03-22,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SWY,2010-03-23,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SWY,2013-10-23,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SWY,2013-10-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SWY,2014-04-14,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SWY,2014-04-15,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SYMC,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,SYY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,T,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,T,2018-01-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TDG,2017-08-31,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TGNA,2017-06-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TGT,2017-11-14,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TIF,2014-07-17,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TIF,2014-07-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TIF,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TJX,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TJX,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TJX,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TJX,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TMK,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TMK,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TPR,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRIP,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2006-08-10,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2006-08-16,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2008-04-25,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2008-05-13,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2008-12-11,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2009-01-06,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2009-01-15,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2009-01-20,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2009-01-28,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2009-07-24,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2009-09-02,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2011-04-12,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2011-06-30,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2011-07-20,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2011-09-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2011-09-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2011-09-16,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2013-04-24,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2013-11-07,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2015-08-24,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2016-07-28,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2016-09-26,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TRV,2016-10-05,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TSCO,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TSN,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TSN,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TSN,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TSS,2007-12-13,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TSS,2009-12-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TSS,2009-12-21,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TTWO,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,TWC,2010-11-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWC,2010-11-26,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWC,2014-10-29,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWC,2014-10-30,replace,sp500data:archive-patch agrees with WIKI; WIKI return
+tiingo_vs_wiki,TWC,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWX,2009-11-23,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWX,2009-11-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWX,2010-02-23,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWX,2010-02-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWX,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWX,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TWX,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,TXT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,UDR,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,UHS,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,UHS,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,UIS,2006-01-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,UIS,2006-01-19,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ULTA,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,UNM,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,UNM,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,USB,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,USB,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,USB,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VAR,2014-07-17,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,VAR,2014-07-18,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,VAR,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,VAR,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,VAR,2017-01-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,VAR,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,VFC,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VFC,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VFC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VIAB,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,VMC,2011-12-12,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,VMC,2011-12-13,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,VMC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VNO,2017-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VRTX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VTR,2017-12-29,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VZ,2015-01-13,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VZ,2017-07-06,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VZ,2017-10-06,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,VZ,2018-01-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WAT,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WAT,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WBA,2017-11-09,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,WDC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WEC,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WEC,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WFC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WM,2006-04-26,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,WM,2006-07-27,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,WM,2006-10-27,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,WMB,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WMB,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WMB,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WMB,2017-12-07,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WMB,2018-03-08,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WMT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WU,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WY,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WY,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WY,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WY,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,WYND,2009-08-24,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,WYND,2009-08-25,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,WYND,2010-03-03,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,WYND,2010-03-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,WYND,2017-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,WYND,2017-08-02,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XEC,2014-08-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XEC,2014-08-04,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XL,2008-12-10,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XL,2008-12-11,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XL,2009-12-10,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XL,2009-12-11,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XL,2014-10-30,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XL,2014-10-31,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XLNX,2018-02-06,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,XOM,2018-02-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,XRX,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,XRX,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,XRX,2017-01-03,keep,"spin-off 1 CNDT per 5, no CNDT price in our sources; Tiingo kept, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
+tiingo_vs_wiki,XRX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
+tiingo_vs_wiki,ZION,2008-09-18,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ZION,2008-09-19,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,ZTS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
