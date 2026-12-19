@@ -1,4 +1,4 @@
-"""Steps 6-7: daily total returns from unadjusted prices, dividends and splits, plus delistings."""
+"""Steps 6-7: daily total returns from unadjusted prices, dividends, splits, delistings and distributions."""
 
 from __future__ import annotations
 
@@ -167,7 +167,11 @@ def main() -> None:
     dl = pd.read_csv(ROOT / "reference" / "delistings.csv", parse_dates=["date"])
     r = apply_delistings(p[["date", "ticker", "ret", "source", "in_index", "no_trade"]].copy(), dl)
     events = pd.read_csv(ROOT / "reference" / "spinoffs.csv", parse_dates=["date"])
-    r = apply_distributions(r, p[["date", "ticker", "close"]], events)
+    # a spinco often joins the index later: its ex-date close is in Tiingo's full history, not in `p`
+    tiingo = load("tiingo_prices", stage="interim").rename(columns={"symbol": "ticker"})
+    tiingo = tiingo[["date", "ticker", "close"]]
+    closes = pd.concat([p[["date", "ticker", "close"]], tiingo]).drop_duplicates(["ticker", "date"])
+    r = apply_distributions(r, closes, events)
     fixes = pd.read_csv(ROOT / "reference" / "return_fixes.csv", parse_dates=["date"])
     review = pd.read_csv(ROOT / "reference" / "qa_review.csv", parse_dates=["date"])
     fixed = (
