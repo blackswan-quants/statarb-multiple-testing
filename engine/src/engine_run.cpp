@@ -72,8 +72,7 @@ void print_quantiles(const char* name, const std::vector<double>& v) {
 int main(int argc, char** argv) {
     std::string dir = "data/engine";
     engine::Params params;
-    engine::PcaParams pca;
-    bool use_pca = false;
+    engine::PcaParams& pca = params.pca;
     std::string out_path;
     engine::TradeParams trade;
     for (int k = 1; k < argc; ++k) {
@@ -100,7 +99,7 @@ int main(int argc, char** argv) {
         } else if (arg == "--no-center") {
             params.center_m = false;
         } else if (arg == "--pca") {
-            use_pca = true;
+            params.factors = engine::FactorModel::Pca;
             if (k + 2 < argc && std::string(argv[k + 1]) == "fixed") {
                 pca.factors = {engine::FactorRule::Fixed, std::stoi(argv[k + 2]), 0.0};
                 k += 2;
@@ -127,11 +126,11 @@ int main(int argc, char** argv) {
         const double read_s = seconds_since(t_read);
 
         const auto t_signals = Clock::now();
-        const engine::Signals s =
-            use_pca ? engine::compute_pca_signals(in, params, pca) : engine::compute_signals(in, params);
+        const engine::Signals s = engine::compute_signals(in, params);
         const double signals_s = seconds_since(t_signals);
 
         // earlier rows have no estimate by construction
+        const bool use_pca = params.factors == engine::FactorModel::Pca;
         const Eigen::Index first = use_pca ? std::max(params.window, pca.corr_window) : params.window;
         std::printf("data      %td days x %td tickers, %td ETFs, %s .. %s\n", in.returns.values.rows(),
                     in.returns.values.cols(), in.etf_returns.values.cols(), in.returns.dates.front().c_str(),
