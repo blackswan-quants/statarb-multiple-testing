@@ -11,26 +11,62 @@ change which config wins (high-turnover configs suffer more from impact).
 
 ## Decisions
 
-| Parameter | Value | Status | Reason |
-|---|---|---|---|
-| `spread`, `impact`, `impact_eta`, `impact_exp` | Abdi-Ranaldo, in spread units, 1, 1 | Accepted | Calibration of Almgren and Chriss (2000), section 3.4 |
-| `capital` | 100 M$ | Accepted | One value, not several: trials at several capitals would always select the smallest (lowest impact) and inflate the number of trials with no strategy alternative behind them. At 100 M$, 99% of the trades stay below 10% of the daily volume, the range of the Almgren-Chriss rule. Sensitivity goes in the capacity curve, outside N |
-| `volume_days` | 20 | **Pending** | Not in the papers; one trading month |
-| `volume` | median | Accepted | Almgren and Chriss calibrate on the median daily volume. The mean (ADV, as in the main presentation) is inflated by index rebalancing and expiry days, which understates participation and so impact |
-| `etf_bps` | 0 | **Pending** | The main presentation prices stock trades only (slide 38) |
-| `borrow_bps` | 0 | **Pending** | Slide 38 asks for a borrow fee on the shorts with no value; with 0, net equals gross on a day with no trades |
+All values settled in #17 from sources only, before any trial and without the `costs.OPEN` table of
+`statarb.baseline` (removed). Sources in `docs/costs.md`.
 
-The rule is accepted. The pending values must still be settled by the team before M2, and `costs.BASE` updated
-to match.
+| Parameter | Value | Reason |
+|---|---|---|
+| `spread` | 3 bps per trade | Half the effective spread of S&P 500 stocks, 6.1 bps on TAQ 2003-2017 (Jahan-Parvar and Zikes, 2019, Table 4). Constant over 2006-2025: no sourced series by year; the crisis years are covered by a scenario at 6 bps |
+| `impact` | `vol` | Almgren et al. (2005): temporary impact is a fraction of the daily volatility, the same function for every large-cap stock |
+| `impact_eta` | 0.036 | Their eta 0.142 at a trade rate X / (V T), with execution in the last tenth of the day (T = 0.1) to match the close prices of the backtest: 0.142 x (0.01 / 0.1)^0.6 at 1% of the daily volume |
+| `impact_exp` | 0.6 | Their exponent, 0.600 +- 0.038; the square root is rejected at 95% |
+| `vol_days` | 20 | Not in the papers (they use an intraday estimator): one trading month, the window of the volume |
+| `capital` | 100 M$ | One value, not several: trials at several capitals would always select the smallest (lowest impact) and inflate the number of trials with no strategy alternative behind them. At 100 M$, 99% of the trades stay below 10% of the daily volume, the range the impact models are fitted on. Sensitivity goes in the capacity curve, outside N |
+| `volume` | median | Robust to index rebalancing and expiry days, which inflate the mean (ADV) and so understate participation |
+| `volume_days` | 20 | Not standard: Almgren et al. (2005) use 10 days, Frazzini, Israel and Moskowitz (2012) one year. One trading month, ending at t-1 |
+| `etf_bps` | 1 | Half spread of a sector SPDR at one tick (XLF: 2 bps median spread, State Street); median effective spread of liquid US equity ETFs 2.64 bps (Khomyn, Putnins and Zoican, 2024, Table 1) |
+| `borrow_bps` | 25 a year | S&P 500 stocks are almost always general collateral, value-weighted mean fee 17 bps (D'Avolio, 2002); Markit median 11 bps 2006-2011 (Engelberg, Reed and Ringgenberg, 2018) and 39 bps 2006-2021 (Bhojraj et al., 2024). One rate for stocks and factors: no source for sector SPDR fees |
+
+Scope:
+
+- `etf_bps` is the hedge trading cost of every factor model: it is paid on the change of the net position in each
+  factor, a sector ETF or a PCA eigenportfolio, in dollars of factor. For PCA it is a lower bound: an
+  eigenportfolio is a basket of stocks and costs more to trade than an ETF. Without it the ETF hedge would pay and
+  the PCA hedge would not, a hidden tilt of the selection towards PCA.
+- Eigenportfolios are re-estimated every day and an eigenvector has no sign, so the change of the net position in
+  one of them from day to day is not defined. For eigenportfolios the cost counts only the exposure change made by
+  the stock trades, on that day's factors: `Δf_k = Σ_i Δpos_i β_ik`, in dollars through the gross weight
+  `Σ_l |Q_lk|` of the eigenportfolio. It ignores the rebalancing from drifting loadings and rotating factors, so it
+  stays a lower bound. Sector ETFs keep the full change of the net position.
+- `borrow_bps` is one rate for the stocks held short and the net short ETF positions. A short eigenportfolio has no
+  meaning (the sign is arbitrary), so eigenportfolio hedges pay no borrow fee: another lower bound.
+- Half the permanent impact, part of the realized cost in Almgren et al. (2005), is left out: it needs the shares
+  outstanding, which the data does not have.
+- The Abdi-Ranaldo estimate leaves the base: on S&P 500 stocks its noise is about a thousand times the signal (a
+  3 bps spread gives a daily term of 2e-8 against a standard deviation of 1e-4), so it is zero on 46% of the
+  stock-days in every year, source, liquidity and price quintile, and its positive values are noise too. It stays
+  as a scenario.
 
 ## Considered options
 
 - **Several capitals as trials**: rejected, see `capital` above.
-- **Choosing the open values from `costs.OPEN`**: rejected. `costs.OPEN` is for the report, after selection.
+- **Impact in spread units on the Abdi-Ranaldo estimate** (Almgren and Chriss, 2000, section 3.4), the earlier
+  base: rejected, the estimate is noise on S&P 500 stocks (above). A floor on it would fix the zeros and keep
+  the random tail, the part that costs most.
+- **Execution over the whole day** (T = 1, `impact_eta` 0.009): cheaper, but it ignores the gap to the close
+  price that the backtest trades at.
+- **Different borrow fees for stocks and ETFs**: no source for sector SPDRs; the 40 bps scenario covers it.
+- **Eigenvectors matched from day to day** (largest cosine, sign fixed) to take the full change of the net position
+  in each eigenportfolio: closer to the true turnover, but complex and fragile when the members change.
+- **Hedge free for every factor model** (`etf_bps` 0): symmetric, but understates the cost of every trial.
+- **PCA hedge priced as trades of its member stocks**, netted with the stock positions: realistic, but it changes
+  the positions of both engines; left for later.
+- **Choosing the values from the net Sharpe at each level** (the former `costs.OPEN`): rejected, a hidden selection
+  step.
 
 ## Consequences
 
-- Other cost models (`costs.SCENARIOS`, `costs.CAPITALS`, `costs.OPEN`) are cost scenarios: reporting only,
+- Other cost models (`costs.SCENARIOS`, `costs.CAPITALS`) are cost scenarios: reporting only,
   never trials.
 - Changing `costs.BASE` after the grid has run invalidates the selection: the whole grid must be rerun and both
   results reported.
