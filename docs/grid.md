@@ -5,7 +5,7 @@ hash below identifies it. Every trial added later is logged with date and reason
 
 The grid is the product of the axes (72 trials) plus 6 extra trials at the paper's
 parameters, so **N = 78**.
-Grid hash: `23e8c926398e6ad3df2274d0ff0c9d1f157b83a42413aa0dbd5eb4db0ed79086`
+Grid hash: `e082cc3306c66a392cd058f18e3f1bf74e37ba7ddb5f00f02556034686bfb9fb`
 
 ## Axes
 
@@ -48,8 +48,8 @@ Same thresholds as the OU; no kappa filter and no centring of m, which belong to
 
 - **Fixed in every trial:** leverage `lam` = 0.02 (scale, does not change the gross Sharpe
   ratio), period 2006-01-03 to 2022-12-30, execution at the close (`delay` = 0), and the
-  cost model (`spread` abdi_ranaldo, `impact` spread, `impact_eta` 1, `impact_exp` 1, `capital` 100000000, `volume` median, `volume_days` 20, `etf_bps` 0, `borrow_bps` 0). Formulas and sources in `docs/costs.md`. The selection uses the net of this cost model.
-- **Reporting only, outside N:** the other cost scenarios (5 bps per trade (paper); 10 bps per trade; 20 bps per trade; half spread, no impact (week 2); base, impact x 0.5; base, impact x 2; base, concave impact; impact on volatility (0.1 sigma at 1%)), the capacity curve (reference capital
+  cost model (`spread` 3, `impact` vol, `impact_eta` 0.036, `impact_exp` 0.6, `vol_days` 20, `capital` 100000000, `volume` median, `volume_days` 20, `etf_bps` 1, `borrow_bps` 25). Formulas and sources in `docs/costs.md`. The selection uses the net of this cost model.
+- **Reporting only, outside N:** the other cost scenarios (5 bps per trade (paper); 10 bps per trade; 20 bps per trade; half spread, no impact (week 2); earlier base; base, half spread 6 bps; base, impact x 0.5; base, impact x 2; base, linear impact; base, hedge 5 bps; base, borrow 40 bps), the capacity curve (reference capital
   from 10 M$ to 1 B$) and execution at t+1 (`delay` = 1).
 - **Left out on purpose:** windows between 60 and 100 and other thresholds (near-duplicate trials that inflate
   N); the paper's 45, 65 and 75% variance levels (we replicate its final choice, 55%, not its search).
@@ -58,81 +58,81 @@ Same thresholds as the OU; no kappa filter and no centring of m, which belong to
 
 | config_hash | factors | signal | window | b_max | s_bo / s_so / s_bc / s_sc | center_m |
 |---|---|---|---|---|---|---|
-| bd9ee994aaa4 | etf | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 911c661c3f8d | etf | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| 069d5611c420 | etf | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| 1766fd3a57d3 | etf | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 52d68f294f53 | etf | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| ef54392eee00 | etf | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| 22c393dd8fd7 | etf | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| ecf642ba0c27 | etf | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| d95ecf889786 | etf | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| e7b8c13ad542 | etf | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 228d161bb42c | etf | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| 203be3172a8d | etf | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| 07c9e46a5fbf | etf | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| aedc7d63b81c | etf | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| 35d693f59fd0 | etf | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| 17286703cfae | etf | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 6c9e003c8008 | etf | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| 4cbd8f80b28e | etf | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| 345acaad09a2 | etf | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| f1f5d39159a9 | etf | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| c0e6fa2ea7c0 | etf | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| fe4243de096d | etf | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| ed85bbe9bfb1 | etf | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| 34373a972979 | etf | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| c5234ec85f36 | pca_mp | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 0efa3380aa9d | pca_mp | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| c6725ace565e | pca_mp | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| 580c26f93160 | pca_mp | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 7374a6816107 | pca_mp | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| 24d06b985fa8 | pca_mp | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| 54f250bada97 | pca_mp | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 2aadb4fc73e9 | pca_mp | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| b332ef215a22 | pca_mp | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| 09cd4c758d2f | pca_mp | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 1a5e75728442 | pca_mp | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| 565ae434fb8a | pca_mp | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| 3054845b3087 | pca_mp | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 507de278fa9b | pca_mp | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| 1af86446824e | pca_mp | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| b811b3092c67 | pca_mp | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 63da4c2d831c | pca_mp | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| a59b8c847b1f | pca_mp | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| e7e22a449e8b | pca_mp | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| cdfb6ba14527 | pca_mp | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| 7945da21fe13 | pca_mp | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| f5674b1f0500 | pca_mp | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 9c5d3318a232 | pca_mp | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| 2f119cbcd85b | pca_mp | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| 63071f3aa461 | two_stage | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 6e9299605ec4 | two_stage | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| 0ef8817870ca | two_stage | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| c963f1488a4c | two_stage | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 208b074d1de7 | two_stage | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| 6591130fe640 | two_stage | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| 79618c78bf99 | two_stage | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 630738f2d5b5 | two_stage | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| b136345a47c8 | two_stage | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| c163cafcbbd3 | two_stage | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 30ed4e625d49 | two_stage | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| a6ff7fcc9b14 | two_stage | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| e9dc9e432fad | two_stage | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 4b27c9d9f78d | two_stage | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| 018661ddcb01 | two_stage | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| efb4b9dbec35 | two_stage | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 3e80e43cf586 | two_stage | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| 34650765c785 | two_stage | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| e212f7cc6c58 | two_stage | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 00b5ac5dc809 | two_stage | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | False |
-| 3737f864e735 | two_stage | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | True |
-| 5c9b1f735055 | two_stage | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | False |
-| 33d227c33ce2 | two_stage | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | True |
-| 05b6e4df2b7e | two_stage | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | False |
-| 781108ae867a | pca_15 | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 1cbdc02094eb | pca_var55 | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| b8a8a4806a1d | etf | zscore | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 80d7a39f6f8c | pca_mp | zscore | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| 56eec723169a | etf | naked | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
-| ca0af4245e38 | pca_mp | naked | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| d84aa6ccf794 | etf | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| 837a2dc3f14f | etf | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| 512a584e230b | etf | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| a20056d4305a | etf | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| e54406c2ee4f | etf | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| 63720692dd6c | etf | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| 807e38c1d1da | etf | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| be24da97c0d8 | etf | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| f4860c638620 | etf | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| 4c2c0ff3048d | etf | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| dd4b583533cc | etf | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| c09b9b03f7d4 | etf | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| 9c7ddb2529b4 | etf | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| fb396785b00f | etf | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| d7215aee14df | etf | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| 2282d16137a7 | etf | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| 2d591510eddf | etf | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| 155eadd004f7 | etf | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| de3668c40691 | etf | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| 90e6a7c0ba75 | etf | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| fedadbbd4162 | etf | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| 0d7a6bf4ae09 | etf | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| 72b29fecf7d0 | etf | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| b6ca1c6a0f95 | etf | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| ed8bb5201212 | pca_mp | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| 7ba44b03567e | pca_mp | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| a74471553a14 | pca_mp | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| fc80c88f735b | pca_mp | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| 058e017bdc24 | pca_mp | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| 884f218a2479 | pca_mp | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| 67d21b480fe8 | pca_mp | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| d9fabf5dd4c9 | pca_mp | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| cf7dd1e5fd9c | pca_mp | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| 8ab36e7bc39f | pca_mp | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| 49f2e7240a34 | pca_mp | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| d1a88e390a5f | pca_mp | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| 4beef3d24c26 | pca_mp | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| 23bfd60b8726 | pca_mp | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| 71a8e1497e25 | pca_mp | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| 58876422e0fb | pca_mp | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| 793e8d2dad7f | pca_mp | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| 87675b122120 | pca_mp | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| ccda5423ddb2 | pca_mp | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| c21c84d769a2 | pca_mp | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| b7a75c1d8d8b | pca_mp | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| 56d735fae611 | pca_mp | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| c6b5373c8189 | pca_mp | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| 1f9320d40d0d | pca_mp | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| 6c4ffd841921 | two_stage | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| 65f54504f4c0 | two_stage | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| 47ad80f297b1 | two_stage | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| f3b1ea275ee4 | two_stage | ou | 60 | 0.9672 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| 03d98881e672 | two_stage | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| a5ca24a0415a | two_stage | ou | 60 | 0.9672 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| 46177f81747f | two_stage | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| f6db5e642612 | two_stage | ou | 60 | 0.718 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| 6276ae9d0c21 | two_stage | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| 0e13db306dd9 | two_stage | ou | 60 | 0.718 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| dc5b3f1f7450 | two_stage | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| 6170d42f6c4e | two_stage | ou | 60 | 0.718 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| d37b622b7669 | two_stage | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| 18c1f3d178ee | two_stage | ou | 100 | 0.9802 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| b302e54c0da8 | two_stage | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| 27a83333a6fe | two_stage | ou | 100 | 0.9802 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| 6a873478dc21 | two_stage | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| 4b0e1c48d38f | two_stage | ou | 100 | 0.9802 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| 07bc90219813 | two_stage | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| 11e601179404 | two_stage | ou | 100 | 0.826 | 1.25 / 1.25 / 0.75 / 0.5 | False |
+| e9e9eb065381 | two_stage | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | True |
+| 4fa9f26e35c0 | two_stage | ou | 100 | 0.826 | 1.0 / 1.0 / 0.5 / 0.25 | False |
+| 7583e9640ffe | two_stage | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | True |
+| c499dd656d16 | two_stage | ou | 100 | 0.826 | 1.5 / 1.5 / 1.0 / 0.75 | False |
+| 4ff4a19801f7 | pca_15 | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| 6c089e19d81d | pca_var55 | ou | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| e4ec58ad9f41 | etf | zscore | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| db0ebc432a72 | pca_mp | zscore | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| bbfc498b49e2 | etf | naked | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |
+| 34f20e34e108 | pca_mp | naked | 60 | 0.9672 | 1.25 / 1.25 / 0.75 / 0.5 | True |

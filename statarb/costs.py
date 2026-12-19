@@ -1,7 +1,7 @@
-"""Trading costs of the daily book: half spread and market impact (Almgren and Chriss, 2000).
+"""Trading costs of the daily book: half spread, market impact, hedge trading cost and borrow fee.
 
 Python reference for the C++ engine, like ``statarb.signals``. Formulas, parameters and sources are in
-``docs/costs.md``.
+``docs/costs.md``; the base cost model is fixed before the grid from sources only (ADR 0001).
 """
 
 from __future__ import annotations
@@ -21,20 +21,33 @@ log = logging.getLogger(__name__)
 Array = npt.NDArray[np.float64]
 CostModel = dict[str, Any]
 
-# The calibration of Almgren and Chriss (2000), section 3.4, the same for every trial (main presentation,
-# slide 46). Values that the reference papers do not give are marked.
+# The base cost model, the same for every trial (ADR 0001, sources in docs/costs.md).
 BASE: CostModel = {
-    "spread": "abdi_ranaldo",  # epsilon = half the bid-ask spread; a number is a fixed cost in bps per trade
-    "impact": "spread",  # "for each one percent of the daily volume we trade ... one bid-ask spread"
-    "impact_eta": 1,  # multiple of that rule: the main presentation stresses it x 0.5 and x 2
-    "impact_exp": 1,  # linear, eq. (7); 0.6 is the concave impact of Almgren et al. (2005)
-    "capital": 100_000_000,  # NOT in the papers: positions of lam * capital dollars
-    "volume": "median",  # TO DECIDE: Almgren-Chriss use the median daily volume, the brief says ADV (mean)
-    "volume_days": 20,  # NOT in the papers: days before the trade used for the daily volume
-    "etf_bps": 0,  # TO DECIDE: the main presentation prices stock trades only (slide 38)
-    "borrow_bps": 0,  # TO DECIDE: slide 38 asks for a borrow fee on the shorts but gives no value
+    "spread": 3,  # half spread, bps a trade: S&P 500 effective spread 6.1 bps (Jahan-Parvar and Zikes, 2019)
+    "impact": "vol",  # temporary impact on the daily volatility (Almgren et al., 2005)
+    "impact_eta": 0.036,  # 0.142 x (0.01 / 0.1) ** 0.6: their eta, order executed in 10% of the day
+    "impact_exp": 0.6,  # Almgren et al. (2005)
+    "vol_days": 20,  # our choice: days before the trade for the volatility
+    "capital": 100_000_000,  # reference capital: positions of lam * capital dollars
+    "volume": "median",  # daily dollar volume, median of the previous days
+    "volume_days": 20,  # our choice: Almgren et al. use 10 days
+    "etf_bps": 1,  # one-tick half spread of a sector SPDR, paid on every dollar of factor traded
+    "borrow_bps": 25,  # a year, stocks held short and net short ETFs (D'Avolio, 2002; Bhojraj et al., 2024)
 }
-HALF_SPREAD: CostModel = {**BASE, "impact_eta": 0}  # the week 2 cost
+# The base before #17: Abdi-Ranaldo half spread and the linear impact of Almgren and Chriss (2000), one spread
+# for each 1% of the daily volume traded, no hedge or borrow cost.
+EARLIER: CostModel = {
+    "spread": "abdi_ranaldo",
+    "impact": "spread",
+    "impact_eta": 1,
+    "impact_exp": 1,
+    "capital": 100_000_000,
+    "volume": "median",
+    "volume_days": 20,
+    "etf_bps": 0,
+    "borrow_bps": 0,
+}
+HALF_SPREAD: CostModel = {**EARLIER, "impact_eta": 0}  # the week 2 cost: estimated half spread only
 FIXED: CostModel = {**HALF_SPREAD, "spread": 5}  # Avellaneda and Lee: 5 bps per trade, nothing else
 
 # Reporting only, outside N: the selection uses the net of BASE, the others are stress tests.
@@ -43,21 +56,16 @@ SCENARIOS: dict[str, CostModel] = {
     "10 bps per trade": {**FIXED, "spread": 10},
     "20 bps per trade": {**FIXED, "spread": 20},
     "half spread, no impact (week 2)": HALF_SPREAD,
-    "base, impact x 0.5": {**BASE, "impact_eta": 0.5},
+    "earlier base": EARLIER,
     "base": BASE,
-    "base, impact x 2": {**BASE, "impact_eta": 2},
-    "base, concave impact": {**BASE, "impact_exp": 0.6},
-    "impact on volatility (0.1 sigma at 1%)": {**BASE, "impact": "vol", "impact_eta": 0.1, "vol_days": 60},
+    "base, half spread 6 bps": {**BASE, "spread": 6},
+    "base, impact x 0.5": {**BASE, "impact_eta": BASE["impact_eta"] * 0.5},
+    "base, impact x 2": {**BASE, "impact_eta": BASE["impact_eta"] * 2},
+    "base, linear impact": {**BASE, "impact_exp": 1},
+    "base, hedge 5 bps": {**BASE, "etf_bps": 5},
+    "base, borrow 40 bps": {**BASE, "borrow_bps": 40},
 }
 CAPITALS = (10_000_000, 30_000_000, 100_000_000, 300_000_000, 1_000_000_000)  # capacity curve, reporting
-
-# Decisions still open with the team: trial values to show how much each moves the base, not proposals.
-OPEN: dict[str, list[CostModel]] = {
-    "capital": [{"capital": c} for c in (10_000_000, 100_000_000, 1_000_000_000)],
-    "etf_bps": [{"etf_bps": b} for b in (0, 1, 2, 5)],
-    "borrow_bps": [{"borrow_bps": b} for b in (0, 25, 50, 100)],
-    "volume": [{"volume": v} for v in ("median", "mean")],
-}
 
 
 def daily_volume(dollar_volume: pd.DataFrame, days: int, stat: str = "median") -> pd.DataFrame:

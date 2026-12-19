@@ -56,6 +56,43 @@ private:
     std::vector<bool> done_;
 };
 
+// Row of stock i in an exposure, or -1 if it has no loading there.
+Eigen::Index exposure_row(const FactorExposure& e, Eigen::Index i) {
+    const auto it = std::lower_bound(e.stocks.begin(), e.stocks.end(), i);
+    return it != e.stocks.end() && *it == i ? static_cast<Eigen::Index>(it - e.stocks.begin()) : -1;
+}
+
+// Dollars of eigenportfolios traded on a day: |sum_i change_i * dollars_ik| over the factors of the decision
+// row. An eigenvector has no sign and the factors change every row, so only the exposure the trades change
+// counts, on that row's factors (ADR 0001). A stock closed on a NaN s-score has no loading on its row: its
+// loadings of the row before count alone, not netted.
+double eigenportfolio_traded(const std::vector<FactorExposure>& factor_dollars, Eigen::Index row,
+                             const Eigen::VectorXd& held, const Eigen::VectorXd& held_before, const Inputs& inputs,
+                             Eigen::Index t) {
+    const FactorExposure& today = factor_dollars[static_cast<std::size_t>(row)];
+    Eigen::RowVectorXd net = Eigen::RowVectorXd::Zero(today.dollars.cols());
+    double alone = 0.0;
+    for (Eigen::Index i = 0; i < held.size(); ++i) {
+        const double change = held(i) - held_before(i);
+        if (change == 0.0) {
+            continue;
+        }
+        const Eigen::Index j = exposure_row(today, i);
+        if (j >= 0) {
+            net += change * today.dollars.row(j);
+            continue;
+        }
+        const FactorExposure* before = row > 0 ? &factor_dollars[static_cast<std::size_t>(row - 1)] : nullptr;
+        const Eigen::Index k = before ? exposure_row(*before, i) : -1;
+        if (k < 0) {
+            throw InputError(std::string("backtest: trade on day ") + inputs.spread.dates[static_cast<std::size_t>(t)] +
+                             " of a stock without factor loadings");
+        }
+        alone += std::abs(change) * before->dollars.row(k).cwiseAbs().sum();
+    }
+    return net.cwiseAbs().sum() + alone;
+}
+
 }  // namespace
 
 Eigen::MatrixXd positions(const Eigen::MatrixXd& s, const TradeParams& trade) {
@@ -148,9 +185,6 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
     if (delay < 0) {
         throw InputError("backtest: delay must be 0 or more days");
     }
-    if (cost.etf_bps != 0.0 || cost.borrow_bps != 0.0) {
-        throw InputError("backtest: ETF-leg and borrow costs are not in the engine yet");
-    }
     const bool impact = cost.impact_eta != 0.0;
     if (impact && inputs.dollar_volume.values.size() == 0) {
         throw InputError("backtest: the impact needs dollar_volume.csv");
@@ -173,8 +207,10 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
 
     const Eigen::VectorXd zeros = Eigen::VectorXd::Zero(n_days);
     const Eigen::VectorXi izeros = Eigen::VectorXi::Zero(n_days);
-    Backtest out{zeros, zeros, zeros, zeros, zeros, izeros, izeros, izeros};
+    Backtest out{zeros, zeros, zeros, zeros, zeros, zeros, zeros, izeros, izeros, izeros};
     Eigen::VectorXd held_before = Eigen::VectorXd::Zero(n_stocks);
+    const Eigen::Index n_etfs = inputs.etf_returns.values.cols();
+    Eigen::VectorXd etf_before = Eigen::VectorXd::Zero(n_etfs);
     const auto fail = [&inputs](Eigen::Index t, const char* what) {
         throw InputError(std::string("backtest: trade on day ") + inputs.spread.dates[static_cast<std::size_t>(t)] +
                          " without any " + what);
@@ -226,15 +262,34 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
             trades += static_cast<int>(change);
         }
 
+        // Net ETF position: each held stock is short beta dollars of its sector ETF (ETF and two_stage)
+        Eigen::VectorXd etf = Eigen::VectorXd::Zero(n_etfs);
+        if (row >= 0 && signals.beta.size() > 0) {
+            for (Eigen::Index i = 0; i < n_stocks; ++i) {
+                const double b = signals.beta(row, i);
+                if (held(i) != 0.0 && !std::isnan(b)) {
+                    etf(static_cast<Eigen::Index>(inputs.sector.values(row, i))) -= held(i) * b;
+                }
+            }
+        }
+        double hedge_traded = (etf - etf_before).cwiseAbs().sum();
+        if (row >= 0 && !signals.factor_dollars.empty()) {
+            hedge_traded += eigenportfolio_traded(signals.factor_dollars, row, held, held_before, inputs, t);
+        }
+        const double short_dollars = (-held.array()).max(0.0).sum() + (-etf.array()).max(0.0).sum();
+
         out.pnl_gross(t) = trade.lam * gross;
         out.spread_cost(t) = trade.lam * spread_cost;
         out.impact_cost(t) = trade.lam * impact_cost;
-        out.cost(t) = out.spread_cost(t) + out.impact_cost(t);
+        out.etf_cost(t) = trade.lam * hedge_traded * cost.etf_bps * 1e-4;
+        out.borrow_cost(t) = trade.lam * short_dollars * cost.borrow_bps * 1e-4 / kTradingDays;
+        out.cost(t) = out.spread_cost(t) + out.impact_cost(t) + out.etf_cost(t) + out.borrow_cost(t);
         out.pnl_net(t) = out.pnl_gross(t) - out.cost(t);
         out.n_long(t) = static_cast<int>((held.array() == 1.0).count());
         out.n_short(t) = static_cast<int>((held.array() == -1.0).count());
         out.trades(t) = trades;
         held_before = held;
+        etf_before = etf;
     }
     return out;
 }

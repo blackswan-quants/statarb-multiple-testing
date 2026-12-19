@@ -4,6 +4,8 @@
 #include <cmath>
 #include <limits>
 #include <numeric>
+#include <utility>
+#include <vector>
 
 #include "engine/ou.hpp"
 #include "engine/pca.hpp"
@@ -70,6 +72,7 @@ void check_window(int window, int min) {
 struct DayFactors {
     Eigen::MatrixXd F;
     Eigen::VectorXd F_held;
+    Eigen::RowVectorXd gross;  // sum_l |Q_lk|: dollars of stock in one unit of eigenportfolio k
 };
 
 // Eigenportfolio weights Q_ij = v_ij / sigma_i (members x k), k by the factor rule of params.pca.
@@ -101,6 +104,7 @@ bool eigenportfolio_factors(const Inputs& in, Eigen::Index t, const Params& para
         r_held(j) = std::isnan(r) ? 0.0 : r;  // a member gone on day d counts as 0
     }
     day.F = R * Q;                         // window x k factor returns
+    day.gross = Q.cwiseAbs().colwise().sum();
     day.F_held = Q.transpose() * r_held;  // factor returns on day d
     return true;
 }
@@ -150,6 +154,7 @@ bool two_stage_factors(const Inputs& in, Eigen::Index t, const Params& params, D
     const DailyPca p = correlation_pca(E.leftCols(n));
     const Eigen::MatrixXd Q = eigenportfolio_weights(p, params.pca);
     day.F = E.leftCols(n).bottomRows(params.window) * Q;
+    day.gross = Q.cwiseAbs().colwise().sum();
     day.F_held = Q.transpose() * e_held.head(n);
     return true;
 }
@@ -159,6 +164,7 @@ struct StockFit {
     Eigen::VectorXd residuals;
     double beta = kNaN;    // loading on the sector ETF (ETF, two_stage)
     double hedged = kNaN;  // NaN if d is past the last row or a return of day d is missing
+    Eigen::VectorXd loadings;  // on the common factors (PCA, two_stage)
 };
 
 // False if the stock cannot be estimated with these factors (ETF, two_stage: no sector or a missing ETF
@@ -173,6 +179,7 @@ bool fit_stock(const Inputs& in, Eigen::Index t, Eigen::Index i, const Params& p
     if (params.factors == FactorModel::Pca) {
         const MultiFactorRegression reg = regress_on_factors(stock, day.F);
         fit.residuals = reg.residuals;
+        fit.loadings = reg.beta;
         if (held) {
             fit.hedged = in.returns.values(d, i) - reg.beta.dot(day.F_held);
         }
@@ -194,6 +201,7 @@ bool fit_stock(const Inputs& in, Eigen::Index t, Eigen::Index i, const Params& p
         const MultiFactorRegression reg = regress_on_factors(stock, X);
         fit.residuals = reg.residuals;
         fit.beta = reg.beta(0);
+        fit.loadings = reg.beta.tail(k);
         if (held) {
             fit.hedged = in.returns.values(d, i) - reg.beta(0) * in.etf_returns.values(d, etf) -
                          reg.beta.tail(k).dot(day.F_held);
@@ -239,6 +247,7 @@ Signals compute_signals(const Inputs& in, const Params& params) {
     Signals out = empty_signals(n_days, n_stocks);
     if (common) {
         out.n_factors = Eigen::VectorXi::Zero(n_days);
+        out.factor_dollars.resize(static_cast<std::size_t>(n_days));
     }
 
     for (Eigen::Index t = common ? std::max(window, params.pca.corr_window) : window; t < n_days; ++t) {
@@ -252,6 +261,7 @@ Signals compute_signals(const Inputs& in, const Params& params) {
             out.n_factors(t) = static_cast<int>(day.F.cols());
         }
         const Eigen::Index first = t - window;  // window = rows first .. t-1
+        std::vector<std::pair<Eigen::Index, Eigen::VectorXd>> loadings;  // common factors of the fitted stocks
         for (Eigen::Index i = 0; i < n_stocks; ++i) {
             StockFit fit;
             if (!stock_window_ok(in, t, i, first, window) || !fit_stock(in, t, i, params, day, fit)) {
@@ -270,9 +280,27 @@ Signals compute_signals(const Inputs& in, const Params& params) {
                     break;
             }
             out.hedged_return(t, i) = fit.hedged;
+            if (common) {
+                loadings.emplace_back(i, fit.loadings);
+            }
         }
         if (params.center_m && params.signal == SignalRule::Ou) {
             center_row(out, t);
+        }
+        if (common) {  // dollar loadings of the stocks with an s-score, the only ones a trade can touch
+            FactorExposure& e = out.factor_dollars[static_cast<std::size_t>(t)];
+            for (const auto& [i, b] : loadings) {
+                if (!std::isnan(out.s_score(t, i))) {
+                    e.stocks.push_back(i);
+                }
+            }
+            e.dollars.resize(static_cast<Eigen::Index>(e.stocks.size()), day.gross.size());
+            Eigen::Index j = 0;
+            for (const auto& [i, b] : loadings) {
+                if (!std::isnan(out.s_score(t, i))) {
+                    e.dollars.row(j++) = b.transpose().cwiseProduct(day.gross);
+                }
+            }
         }
     }
     return out;

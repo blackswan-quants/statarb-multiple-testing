@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include <Eigen/Dense>
 
 #include "engine/factors.hpp"
@@ -39,6 +41,14 @@ struct Params {
     SignalRule signal = SignalRule::Ou;
 };
 
+// Loadings on the common factors of one row (PCA, two_stage), in dollars, for the hedge trading cost.
+// Kept only for the stocks with an s-score that row, the only ones a trade can touch: a full
+// days x tickers x factors array would take hundreds of MB.
+struct FactorExposure {
+    std::vector<Eigen::Index> stocks;  // columns with an s-score on that row, increasing
+    Eigen::MatrixXd dollars;           // stocks x k: beta_ik * sum_l |Q_lk|, dollars of eigenportfolio k per $ of stock i
+};
+
 // Rolling estimates, one row per day and one column per ticker; NaN where the stock is not estimated.
 struct Signals {
     Eigen::MatrixXd beta;           // loading on the sector ETF (ETF, two_stage; NaN for PCA)
@@ -48,6 +58,8 @@ struct Signals {
     Eigen::MatrixXd s_score;        // s-score, centred if params.center_m (NaN unless the window passes the filter)
     Eigen::MatrixXd hedged_return;  // return on day t + delay of 1 $ of stock hedged with the loadings of row t
     Eigen::VectorXi n_factors;      // PCA, two_stage: factors kept on each day (0 before the first full window)
+    std::vector<FactorExposure> factor_dollars;  // PCA, two_stage: one per row (empty rows before the first
+                                                 // full window); empty for ETF
 };
 
 // Ablation signal `zscore` (docs/grid.md): cumulate the residuals of one window, X_k = sum_{j<=k} eps_j,

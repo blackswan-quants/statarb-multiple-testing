@@ -13,7 +13,8 @@
 //   --signal picks the s-score: the OU fit (paper, default) or the zscore / naked ablations, which skip the
 //   kappa filter and the centring.
 //   --out runs the backtest and writes the daily PnL: date,pnl_gross,pnl_net. Thresholds, lam and the cost
-//   default to the paper and person C's BASE (half spread + Almgren-Chriss impact, needs dollar_volume.csv);
+//   default to the paper and costs.BASE (ADR 0001: 3 bps half spread, Almgren et al. 2005 impact, hedge and
+//   borrow cost; needs dollar_volume.csv);
 //   each flag is named after a key of the config of statarb/grid.py (--corr-window is pca_window, factors
 //   is --pca / --two-stage).
 //   The line "effective {json}" echoes every parameter used, with the keys of that config and the first and
@@ -308,9 +309,10 @@ int main(int argc, char** argv) {
             std::printf("\nbacktest  Sharpe gross %.2f, net %.2f; %.0f long / %.0f short a day\n",
                         sharpe(bt.pnl_gross), sharpe(bt.pnl_net), bt.n_long.cast<double>().mean(),
                         bt.n_short.cast<double>().mean());
-            std::printf("cost      %.1f%% of capital a year: spread %.1f%%, impact %.1f%%\n",
+            std::printf("cost      %.1f%% of capital a year: spread %.1f%%, impact %.1f%%, hedge %.1f%%, borrow %.1f%%\n",
                         100 * 252 * bt.cost.mean(), 100 * 252 * bt.spread_cost.mean(),
-                        100 * 252 * bt.impact_cost.mean());
+                        100 * 252 * bt.impact_cost.mean(), 100 * 252 * bt.etf_cost.mean(),
+                        100 * 252 * bt.borrow_cost.mean());
             std::printf("wrote     %s\n", out_path.c_str());
         }
     } catch (const std::exception& e) {
