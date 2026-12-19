@@ -88,6 +88,43 @@ def apply_delistings(r: pd.DataFrame, delistings: pd.DataFrame) -> pd.DataFrame:
     return r
 
 
+def apply_distributions(r: pd.DataFrame, prices: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
+    """Recompute the parent's return on the ex-date of a distribution in kind.
+
+    Parameters
+    ----------
+    r : pd.DataFrame
+        Returns with ``date, ticker, ret, source, no_trade``.
+    prices : pd.DataFrame
+        ``date, ticker, close``: closes of the parents and of the distributed stocks.
+    events : pd.DataFrame
+        ``ticker, date, k, cash, spinco, ratio`` (``reference/spinoffs.csv``), a row per distributed stock.
+
+    Returns
+    -------
+    pd.DataFrame
+        ``r`` with the ex-date rows marked ``source = "distribution"``.
+
+    Notes
+    -----
+    ``r = (P_t k + cash + sum_j ratio_j S_j,t) / P_{t-1} - 1``: k parent shares (after any exchange), ``cash``
+    dollars and ``ratio_j`` shares of stock j for each share held the day before, all at the ex-date close.
+    Tiingo books the distributed shares as cash at a when-issued value, or not at all.
+    """
+    close = prices.set_index(["ticker", "date"])["close"].sort_index()
+    for (ticker, day), ev in events.groupby(["ticker", "date"]):
+        hit = (r["ticker"] == ticker) & (r["date"] == day)
+        assert hit.sum() == 1, f"{ticker} has no row on {day:%Y-%m-%d}"
+        parent = close.xs(ticker)
+        prev = parent[parent.index < day].iloc[-1]
+        k, cash = ev["k"].iloc[0], ev["cash"].iloc[0]
+        spun = ev.dropna(subset=["spinco"])  # a merger leg (k, cash) has no distributed stock
+        pairs = zip(spun["spinco"], spun["ratio"], strict=True)
+        stocks = sum(ratio * close.get((s, day), float("nan")) for s, ratio in pairs)
+        r.loc[hit, ["ret", "source"]] = [(parent[day] * k + cash + stocks) / prev - 1, "distribution"]
+    return r
+
+
 def apply_return_fixes(r: pd.DataFrame, fixes: pd.DataFrame) -> pd.DataFrame:
     """Overwrite the returns that the QA review proved wrong.
 
@@ -121,12 +158,14 @@ def apply_return_fixes(r: pd.DataFrame, fixes: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    """Save ``returns.parquet``: total returns with delisting returns, QA fixes and the no-trade flag."""
+    """Save ``returns.parquet``: total returns, delistings, distributions in kind, QA fixes, no-trade flag."""
     setup_logging()
     p = load("prices")
     p["no_trade"] = no_trade(p)
     dl = pd.read_csv(ROOT / "reference" / "delistings.csv", parse_dates=["date"])
     r = apply_delistings(p[["date", "ticker", "ret", "source", "in_index", "no_trade"]].copy(), dl)
+    events = pd.read_csv(ROOT / "reference" / "spinoffs.csv", parse_dates=["date"])
+    r = apply_distributions(r, p[["date", "ticker", "close"]], events)
     fixes = pd.read_csv(ROOT / "reference" / "return_fixes.csv", parse_dates=["date"])
     review = pd.read_csv(ROOT / "reference" / "qa_review.csv", parse_dates=["date"])
     fixed = (
@@ -134,15 +173,19 @@ def main() -> None:
     )  # day on 2 lists
     fix_days = fixes.set_index(["ticker", "date"]).index
     assert fixed.sort_values().equals(fix_days.sort_values()), "qa_review non-keep days != return_fixes rows"
+    both = fix_days.intersection(events.set_index(["ticker", "date"]).index)
+    assert both.empty, f"days in both spinoffs.csv and return_fixes.csv: {list(both)}"
     r = apply_return_fixes(r, fixes)
     save(r, "returns")
     idx = r[r["in_index"]]
     log.info(
-        "%d rows; index days with a return %.2f%%, no-trade index days %d, delistings booked %d, fixes %d",
+        "%d rows; index days with a return %.2f%%, no-trade index days %d, delistings %d, distributions %d, "
+        "fixes %d",
         len(r),
         100 * idx["ret"].notna().mean(),
         idx["no_trade"].sum(),
         (r["source"] == "delisting").sum(),
+        (r["source"] == "distribution").sum(),
         (r["source"] == "fix").sum(),
     )
 
