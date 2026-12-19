@@ -308,9 +308,10 @@ int main(int argc, char** argv) {
             std::printf("\nbacktest  Sharpe gross %.2f, net %.2f; %.0f long / %.0f short a day\n",
                         sharpe(bt.pnl_gross), sharpe(bt.pnl_net), bt.n_long.cast<double>().mean(),
                         bt.n_short.cast<double>().mean());
-            std::printf("cost      %.1f%% of capital a year: spread %.1f%%, impact %.1f%%\n",
+            std::printf("cost      %.1f%% of capital a year: spread %.1f%%, impact %.1f%%, hedge %.1f%%, borrow %.1f%%\n",
                         100 * 252 * bt.cost.mean(), 100 * 252 * bt.spread_cost.mean(),
-                        100 * 252 * bt.impact_cost.mean());
+                        100 * 252 * bt.impact_cost.mean(), 100 * 252 * bt.etf_cost.mean(),
+                        100 * 252 * bt.borrow_cost.mean());
             std::printf("wrote     %s\n", out_path.c_str());
         }
     } catch (const std::exception& e) {

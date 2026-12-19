@@ -56,6 +56,43 @@ private:
     std::vector<bool> done_;
 };
 
+// Row of stock i in an exposure, or -1 if it has no loading there.
+Eigen::Index exposure_row(const FactorExposure& e, Eigen::Index i) {
+    const auto it = std::lower_bound(e.stocks.begin(), e.stocks.end(), i);
+    return it != e.stocks.end() && *it == i ? static_cast<Eigen::Index>(it - e.stocks.begin()) : -1;
+}
+
+// Dollars of eigenportfolios traded on a day: |sum_i change_i * dollars_ik| over the factors of the decision
+// row. An eigenvector has no sign and the factors change every row, so only the exposure the trades change
+// counts, on that row's factors (ADR 0001). A stock closed on a NaN s-score has no loading on its row: its
+// loadings of the row before count alone, not netted.
+double eigenportfolio_traded(const std::vector<FactorExposure>& factor_dollars, Eigen::Index row,
+                             const Eigen::VectorXd& held, const Eigen::VectorXd& held_before, const Inputs& inputs,
+                             Eigen::Index t) {
+    const FactorExposure& today = factor_dollars[static_cast<std::size_t>(row)];
+    Eigen::RowVectorXd net = Eigen::RowVectorXd::Zero(today.dollars.cols());
+    double alone = 0.0;
+    for (Eigen::Index i = 0; i < held.size(); ++i) {
+        const double change = held(i) - held_before(i);
+        if (change == 0.0) {
+            continue;
+        }
+        const Eigen::Index j = exposure_row(today, i);
+        if (j >= 0) {
+            net += change * today.dollars.row(j);
+            continue;
+        }
+        const FactorExposure* before = row > 0 ? &factor_dollars[static_cast<std::size_t>(row - 1)] : nullptr;
+        const Eigen::Index k = before ? exposure_row(*before, i) : -1;
+        if (k < 0) {
+            throw InputError(std::string("backtest: trade on day ") + inputs.spread.dates[static_cast<std::size_t>(t)] +
+                             " of a stock without factor loadings");
+        }
+        alone += std::abs(change) * before->dollars.row(k).cwiseAbs().sum();
+    }
+    return net.cwiseAbs().sum() + alone;
+}
+
 }  // namespace
 
 Eigen::MatrixXd positions(const Eigen::MatrixXd& s, const TradeParams& trade) {
@@ -235,7 +272,10 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
                 }
             }
         }
-        const double hedge_traded = (etf - etf_before).cwiseAbs().sum();
+        double hedge_traded = (etf - etf_before).cwiseAbs().sum();
+        if (row >= 0 && !signals.factor_dollars.empty()) {
+            hedge_traded += eigenportfolio_traded(signals.factor_dollars, row, held, held_before, inputs, t);
+        }
         const double short_dollars = (-held.array()).max(0.0).sum() + (-etf.array()).max(0.0).sum();
 
         out.pnl_gross(t) = trade.lam * gross;
