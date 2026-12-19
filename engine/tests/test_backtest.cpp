@@ -126,14 +126,15 @@ TEST_CASE("daily_volume and rolling_volatility use the previous days only", "[ba
                                      1e-12));
 }
 
-TEST_CASE("the base cost adds the Almgren-Chriss impact", "[backtest]") {
+TEST_CASE("the earlier base cost adds the Almgren-Chriss impact", "[backtest]") {
     // One stock opened on day 2 and closed on day 4; spread 0.4%, daily volume 50 M$ on every earlier day.
     Case c = make_case(column({0.0, 0.0, -1.5, -1.0, 0.0, 0.0}), column({0.0, 0.0, 0.01, 0.0, 0.0, 0.0}),
                        column({0.004, 0.004, 0.004, 0.004, 0.004, 0.004}));
     c.inputs.dollar_volume.values = Eigen::MatrixXd::Constant(6, 1, 5e7);
     c.inputs.returns.values = Eigen::MatrixXd::Zero(6, 1);
 
-    engine::TradeParams base;  // lam 0.02, BASE cost: capital 100 M$, median of 20 days, linear impact
+    engine::TradeParams base;  // lam 0.02, earlier base: capital 100 M$, impact on the spread, linear
+    base.cost = engine::earlier_cost();
     base.cost.volume_days = 2;
     const engine::Backtest bt = engine::backtest(c.signals, c.inputs, 0, base);
 

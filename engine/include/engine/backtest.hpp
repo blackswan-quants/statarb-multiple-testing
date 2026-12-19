@@ -7,24 +7,39 @@
 
 namespace engine {
 
-// Trading costs (person C's model, statarb/costs.py and docs/costs.md). The defaults are its BASE: half the
-// estimated spread plus the Almgren-Chriss (2000) impact, one spread for each 1% of the daily volume traded.
+// Trading costs (statarb/costs.py and docs/costs.md). The defaults are its BASE (ADR 0001): 3 bps half spread
+// per trade, the concave impact of Almgren et al. (2005) on the daily volatility, 1 bp on each dollar of factor
+// traded by the hedge, 25 bps a year of borrow fee.
 struct CostModel {
-    double spread_bps = -1.0;    // < 0: half the Abdi-Ranaldo spread of inputs.spread; >= 0: fixed bps per trade
-    double impact_eta = 1.0;     // multiple of the impact rule; 0 = no impact (the week 2 cost)
-    double impact_exp = 1.0;     // exponent of the participation; 1 = linear (Almgren-Chriss eq. 7)
-    bool impact_on_vol = false;  // scale of the impact: the stock's spread (false) or its daily volatility (true)
-    int vol_days = 60;           // days of the volatility, if impact_on_vol
+    double spread_bps = 3.0;     // < 0: half the Abdi-Ranaldo spread of inputs.spread; >= 0: fixed bps per trade
+    double impact_eta = 0.036;   // multiple of the impact rule; 0 = no impact (the week 2 cost)
+    double impact_exp = 0.6;     // exponent of the participation; 1 = linear (Almgren-Chriss eq. 7)
+    bool impact_on_vol = true;   // scale of the impact: the stock's spread (false) or its daily volatility (true)
+    int vol_days = 20;           // days of the volatility, if impact_on_vol
     double capital = 1e8;        // reference capital in dollars: a position is lam * capital dollars
     bool volume_median = true;   // daily dollar volume: median (true) or mean (false) of the previous days
     int volume_days = 20;        // days before the trade for the daily volume
-    double etf_bps = 0.0;        // hedge trading cost, bps of each dollar of factor traded
-    double borrow_bps = 0.0;     // borrow fee, bps a year of the stocks and ETFs held short
+    double etf_bps = 1.0;        // hedge trading cost, bps of each dollar of factor traded
+    double borrow_bps = 25.0;    // borrow fee, bps a year of the stocks and ETFs held short
 };
 
-// The week 2 cost: half the spread, no impact.
-inline CostModel half_spread_cost() {
+// The base before #17 (costs.EARLIER): half the Abdi-Ranaldo spread plus the Almgren-Chriss (2000) linear impact,
+// one spread for each 1% of the daily volume traded, no hedge or borrow cost.
+inline CostModel earlier_cost() {
     CostModel c;
+    c.spread_bps = -1.0;
+    c.impact_eta = 1.0;
+    c.impact_exp = 1.0;
+    c.impact_on_vol = false;
+    c.vol_days = 60;
+    c.etf_bps = 0.0;
+    c.borrow_bps = 0.0;
+    return c;
+}
+
+// The week 2 cost: half the estimated spread, no impact.
+inline CostModel half_spread_cost() {
+    CostModel c = earlier_cost();
     c.impact_eta = 0.0;
     return c;
 }
@@ -74,11 +89,19 @@ Eigen::MatrixXd rolling_volatility(const Eigen::MatrixXd& returns, int days);
 // A trade of |change| positions in a stock costs, per dollar traded,
 //   spread / 2 + impact_eta * scale * (lam * capital * |change| / volume / 1%) ^ impact_exp,
 // with spread, scale (spread or volatility) and volume of day t; a trade with no value takes the median of
-// that day. Same rules as person C's Python baseline (statarb/portfolio.py and statarb/costs.py).
+// that day. Same rules as the Python reference (statarb/portfolio.py and statarb/costs.py).
+//
+// The hedge trading cost is etf_bps on each dollar of factor traded (ADR 0001):
+//   sector ETF (ETF, two_stage): the change of the net ETF position, -sum_i held_i beta_i over its stocks;
+//   eigenportfolio (PCA, two_stage): |sum_i change_i * factor_dollars_ik| on the factors of the decision row,
+//     only the exposure the stock trades change (an eigenvector has no sign); a stock closed on a NaN s-score
+//     counts alone with its loadings of the row before.
+// The borrow fee is borrow_bps a year, / 252 a day, on the stocks held short and the net short ETFs;
+// eigenportfolios pay none.
 //
 // Throws
-//   InputError if inputs.spread is empty, dollar_volume is needed and empty, etf_bps or borrow_bps are not
-//   0, or a trade happens on a day without any value of what it needs.
+//   InputError if inputs.spread is empty, dollar_volume is needed and empty, or a trade happens on a day
+//   without any value of what it needs (spread, volume, volatility, factor loadings).
 Backtest backtest(const Signals& signals, const Inputs& inputs, int delay = 0,
                   const TradeParams& trade = TradeParams{});
 

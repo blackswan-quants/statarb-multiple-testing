@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from statarb.costs import BASE, HALF_SPREAD, daily_costs, daily_volume, execution_time, volatility
+from statarb.costs import EARLIER, HALF_SPREAD, daily_costs, daily_volume, execution_time, volatility
 from statarb.signals import EngineData
 
 
@@ -30,18 +30,19 @@ def test_almgren_chriss_cost_by_hand() -> None:
     etf = np.zeros((80, 1))
     etf[70:75, 0] = 1.6  # their hedge: long 0.8 $ of the ETF per $ of stock
     lam = 0.02
-    c = daily_costs(held, etf, data, lam, BASE)
+    c = daily_costs(held, etf, data, lam, EARLIER)
     # 0.02 * 100 M$ = 2 M$ traded against 50 M$ a day: 4% of the daily volume costs 4 spreads (linear)
     assert np.allclose(c["impact"].iloc[[70, 75]], lam * 4 * 0.002)
     assert np.allclose(c["spread"].iloc[[70, 75]], lam * 0.001)
     assert c["impact"].drop(c.index[[70, 75]]).eq(0).all() and c[["etf", "borrow"]].eq(0).all().all()
     # impact grows with the size of the trade: linear, or less than linear with the concave exponent
-    big = daily_costs(held, etf, data, lam, {**BASE, "capital": 10 * BASE["capital"]})
+    big = daily_costs(held, etf, data, lam, {**EARLIER, "capital": 10 * EARLIER["capital"]})
     assert np.isclose(big["impact"].iloc[70] / c["impact"].iloc[70], 10)
-    concave = daily_costs(held, etf, data, lam, {**BASE, "impact_exp": 0.6})
+    concave = daily_costs(held, etf, data, lam, {**EARLIER, "impact_exp": 0.6})
     assert np.isclose(concave["impact"].iloc[70], lam * 4**0.6 * 0.002)
     # scaled on volatility instead: 0.1 sigma at 1% of the daily volume
-    on_vol = daily_costs(held, etf, data, lam, {**BASE, "impact": "vol", "impact_eta": 0.1, "vol_days": 60})
+    on_vol_model = {**EARLIER, "impact": "vol", "impact_eta": 0.1, "vol_days": 60}
+    on_vol = daily_costs(held, etf, data, lam, on_vol_model)
     vol = volatility(data.returns, 60).iloc[70, 0]
     assert np.isclose(vol, 0.01, rtol=0.01) and np.isclose(on_vol["impact"].iloc[70], 2 * lam * 0.1 * vol * 4)
     assert daily_costs(held, etf, data, lam, HALF_SPREAD)["impact"].eq(0).all()
@@ -67,8 +68,8 @@ def test_trade_without_volume_uses_the_median_of_the_day() -> None:
     held = np.zeros((80, 3))
     held[70:, 0] = 1
     gaps = EngineData(**{**data.__dict__, "dollar_volume": volume})
-    c = daily_costs(held, np.zeros((80, 1)), gaps, 0.02, BASE)
-    ref = daily_costs(held, np.zeros((80, 1)), data, 0.02, BASE)  # every stock 50 M$
+    c = daily_costs(held, np.zeros((80, 1)), gaps, 0.02, EARLIER)
+    ref = daily_costs(held, np.zeros((80, 1)), data, 0.02, EARLIER)  # every stock 50 M$
     assert np.isclose(c["impact"].iloc[70] / ref["impact"].iloc[70], 5e7 / np.median([2e7, 5e7]))
 
 

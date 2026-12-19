@@ -13,8 +13,7 @@ from statarb.config import DATA, HOLDOUT_START, setup_logging
 from statarb.costs import (
     BASE,
     CAPITALS,
-    FIXED,
-    OPEN,
+    EARLIER,
     SCENARIOS,
     CostModel,
     daily_costs,
@@ -116,33 +115,20 @@ def report_costs(bt: Backtest, data: EngineData, lam: float, first: pd.Timestamp
     volume = daily_volume(data.dollar_volume, BASE["volume_days"], BASE["volume"]).to_numpy()[traded]
     spread = data.spread.to_numpy()[traded]
     log.info(
-        "trades with an estimated spread of zero, which pay neither spread nor impact: %.1f%%",
+        "trades with an Abdi-Ranaldo spread of zero, free of spread and impact in the earlier base: %.1f%%",
         100 * np.mean(spread == 0),
     )
     curve = {}
     for capital in CAPITALS:
         row = {"median trade, % of daily volume": 100 * float(np.nanmedian(lam * capital / volume))}
-        for name in ("base", "base, concave impact"):
+        for name in ("base", "earlier base"):
             pnl = net_of(bt, data, lam, {**SCENARIOS[name], "capital": capital})[0]
             row[f"Sharpe, {name}"] = stats(pnl.loc[first:]).sharpe
         curve[f"{capital / 1e6:,.0f} M$"] = row
     log.info("capacity: net Sharpe by reference capital\n%s", pd.DataFrame(curve).T.round(2).to_string())
 
-    open_rows = []
-    for name, levels in OPEN.items():
-        for changes in levels:
-            value = changes[name]
-            current = " (current)" if value == BASE[name] else ""
-            sharpes = {
-                label: stats(net_of(bt, data, lam, {**model, **changes})[0].loc[first:]).sharpe
-                for label, model in (("Sharpe, base", BASE), ("Sharpe, 5 bps", FIXED))
-            }
-            open_rows.append({"decision": name, "value": f"{value}{current}", **sharpes})
-    open_table = pd.DataFrame(open_rows).round(2).to_string(index=False)
-    log.info("open decisions: net Sharpe of the base and of the paper's 5 bps\n%s", open_table)
-
     vol = volatility(data.returns, 60).to_numpy()[traded]
-    theta = execution_time(volume, vol, BASE["impact_eta"] * spread)
+    theta = execution_time(volume, vol, EARLIER["impact_eta"] * spread)  # linear impact in spread units
     kappa = rolling_signals(data).kappa.to_numpy()
     opened = (held != 0) & (np.vstack([np.zeros((1, held.shape[1])), held[:-1]]) == 0)
     log.info(
@@ -179,7 +165,8 @@ def main() -> None:
     assert np.allclose(rows["net, base"], bt.pnl_net), "the logged net is not the base scenario"
     rows = {name: pnl.loc[first:] for name, pnl in rows.items()}
     table = pd.DataFrame({name: vars(stats(pnl)) for name, pnl in rows.items()}).T
-    shown = list(rows)[:2] + list(rows)[4:7]  # gross, paper cost, no impact, impact x 0.5, base
+    shown = ["gross", f"net, {PAPER_SCENARIO}", "net, half spread, no impact (week 2)", "net, earlier base"]
+    shown.append("net, base")
     yearly = pd.DataFrame({name: sharpe_by_year(rows[name]) for name in shown})
     yearly = yearly.join(PAPER_BY_YEAR.rename("paper"))
     log.info(

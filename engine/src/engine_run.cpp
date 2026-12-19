@@ -13,7 +13,8 @@
 //   --signal picks the s-score: the OU fit (paper, default) or the zscore / naked ablations, which skip the
 //   kappa filter and the centring.
 //   --out runs the backtest and writes the daily PnL: date,pnl_gross,pnl_net. Thresholds, lam and the cost
-//   default to the paper and person C's BASE (half spread + Almgren-Chriss impact, needs dollar_volume.csv);
+//   default to the paper and costs.BASE (ADR 0001: 3 bps half spread, Almgren et al. 2005 impact, hedge and
+//   borrow cost; needs dollar_volume.csv);
 //   each flag is named after a key of the config of statarb/grid.py (--corr-window is pca_window, factors
 //   is --pca / --two-stage).
 //   The line "effective {json}" echoes every parameter used, with the keys of that config and the first and
