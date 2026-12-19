@@ -17,7 +17,8 @@ trials/
 ```
 
 - `trials/` is committed to git: the full log is part of the published results.
-- Files are never edited or deleted. A failed or wrong run stays in the log.
+- Files are never edited or deleted. A failed or wrong run stays in the log. The one exception, the logger
+  test removed before any grid run, is recorded in ADR 0007.
 
 ## Trial id
 
@@ -28,10 +29,11 @@ as `YYYYMMDDTHHMMSSffffffZ`. Sorting ids alphabetically sorts trials by time.
 
 | Field | Type | Description |
 |---|---|---|
-| `schema_version` | int | Version of this schema, currently `1` |
+| `schema_version` | int | Version of this schema, currently `2` (2 adds `data_hash`) |
 | `trial_id` | string | See *Trial id* |
 | `config` | object | Full configuration of the run, in canonical JSON |
 | `config_hash` | string | SHA-256 of the canonical JSON, 64 hex characters |
+| `data_hash` | string | SHA-256 of the lines `<file name> <sha256>` of the engine inputs (`trials.data_hash`): the same config on changed data is a different trial |
 | `commit` | string | `git rev-parse HEAD` when the run started |
 | `dirty` | bool | `true` if tracked files had uncommitted changes |
 | `timestamp_utc` | string | ISO 8601 in UTC, e.g. `2026-11-30T10:02:13.123456Z` |
@@ -41,10 +43,11 @@ Example:
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "trial_id": "20261130T100213123456Z_a3f9c1d2e4b5",
   "config": {"factors": "etf", "s_entry": 1.25, "s_exit": 0.5, "window": 60},
   "config_hash": "a3f9c1d2e4b5...",
+  "data_hash": "47b90bc4551a...",
   "commit": "e6e2ff4...",
   "dirty": false,
   "timestamp_utc": "2026-11-30T10:02:13.123456Z",
@@ -156,8 +159,9 @@ Runs that only check the infrastructure (not attempts at the strategy) set
 {"kind": "dummy", "note": "end-to-end check of the trial logger", "seed": 0}
 ```
 
-They stay in the log like every other run, but analyses that count trials
-(N, DSR, PBO) exclude them explicitly:
+Test runs log to a temporary `root` (as `tests/` and the notebooks do), never to
+`trials/`. If one reaches the log anyway, it stays there like every other run
+(ADR 0007), and analyses that count trials (N, DSR, PBO) exclude it explicitly:
 
 ```python
 index = load_index()
@@ -184,8 +188,9 @@ Strategy configs never use `kind = "dummy"`.
 - **Dirty runs are logged, not rejected**: every attempt counts in $N$.
   The `dirty` flag marks runs that the commit alone cannot reproduce.
 - **Dummy runs are labelled, not deleted**: the log is append-only, so test
-  runs are marked in their config and filtered out by the analyses. The filter
-  is explicit, so the trials excluded from $N$ are always visible.
+  runs are marked in their config and filtered out by the analyses. The only
+  deletion, the logger test of 2026-11-27, is the dated exception in ADR 0007.
+  The filter is explicit, so the trials excluded from $N$ are always visible.
 - **Counting $N$**: repeated runs of the same config stay in the log.
   By default all runs count; the reader can keep only the latest per
   `config_hash`. The choice used for the DSR is stated in the report.

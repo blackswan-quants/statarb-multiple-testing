@@ -88,21 +88,62 @@ def apply_delistings(r: pd.DataFrame, delistings: pd.DataFrame) -> pd.DataFrame:
     return r
 
 
+def apply_return_fixes(r: pd.DataFrame, fixes: pd.DataFrame) -> pd.DataFrame:
+    """Overwrite the returns that the QA review proved wrong.
+
+    Parameters
+    ----------
+    r : pd.DataFrame
+        Returns with ``date, ticker, ret, source, no_trade``.
+    fixes : pd.DataFrame
+        ``ticker, date, ret, action`` from ``reference/return_fixes.csv``; ``action`` is ``replace`` (``ret``
+        is the reliable value) or ``nan`` (error proven, no reliable value).
+
+    Returns
+    -------
+    pd.DataFrame
+        ``r`` with the fixed rows marked ``source = "fix"``.
+
+    Notes
+    -----
+    A replaced row also loses its ``no_trade`` flag: Tiingo's flat bar was the error, the stock traded.
+    The review rule and the evidence for each row are in issue #16 and ``reference/qa_review.csv``.
+    """
+    rows = fixes[["ticker", "date", "ret", "action"]].itertuples(index=False)
+    for ticker, day, ret, action in rows:
+        hit = (r["ticker"] == ticker) & (r["date"] == day)
+        assert hit.sum() == 1, f"{ticker} has no row on {day:%Y-%m-%d}"
+        assert action in ("replace", "nan") and (action == "nan") == pd.isna(ret), f"{ticker} {day:%Y-%m-%d}"
+        r.loc[hit, ["ret", "source"]] = [ret, "fix"]
+        if action == "replace":
+            r.loc[hit, "no_trade"] = False
+    return r
+
+
 def main() -> None:
-    """Save ``returns.parquet``: total returns with delisting returns and the no-trade flag."""
+    """Save ``returns.parquet``: total returns with delisting returns, QA fixes and the no-trade flag."""
     setup_logging()
     p = load("prices")
     p["no_trade"] = no_trade(p)
     dl = pd.read_csv(ROOT / "reference" / "delistings.csv", parse_dates=["date"])
     r = apply_delistings(p[["date", "ticker", "ret", "source", "in_index", "no_trade"]].copy(), dl)
+    fixes = pd.read_csv(ROOT / "reference" / "return_fixes.csv", parse_dates=["date"])
+    review = pd.read_csv(ROOT / "reference" / "qa_review.csv", parse_dates=["date"])
+    fixed = (
+        review.loc[review["decision"] != "keep"].set_index(["ticker", "date"]).index.unique()
+    )  # day on 2 lists
+    fix_days = fixes.set_index(["ticker", "date"]).index
+    assert fixed.sort_values().equals(fix_days.sort_values()), "qa_review non-keep days != return_fixes rows"
+    r = apply_return_fixes(r, fixes)
     save(r, "returns")
     idx = r[r["in_index"]]
     log.info(
-        "%d rows; index days with a return %.2f%%, no-trade index days %d, delistings booked %d",
+        "%d rows; index days with a return %.2f%%, no-trade index days %d, delistings booked %d, fixes %d",
         len(r),
         100 * idx["ret"].notna().mean(),
         idx["no_trade"].sum(),
         (r["source"] == "delisting").sum(),
+        (r["source"] == "fix").sum(),
     )
 
 

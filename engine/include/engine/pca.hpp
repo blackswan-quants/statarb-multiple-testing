@@ -19,6 +19,11 @@ struct DailyPca {
     Eigen::MatrixXd eigenvectors;       // N x N, column j is the eigenvector of eigenvalues(j), unit norm
 };
 
+// PCA of the correlation matrix of the columns of X (days x series, no NaN, at least 2 days).
+// Columns are standardised, Y = (X - mean) / sigma with sigma over days - 1, and rho = Y'Y / (days - 1).
+// Returns DailyPca with members empty (the caller knows which series the columns are).
+DailyPca correlation_pca(const Eigen::MatrixXd& X);
+
 // PCA of the correlation matrix of the returns of days t-window .. t-1 (paper, eq. 8).
 //
 // A stock enters if it is in the index on day t, has a return on every day of the window and no

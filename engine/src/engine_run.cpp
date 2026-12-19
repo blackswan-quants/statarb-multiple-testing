@@ -1,13 +1,23 @@
 // engine_run: read the engine inputs, compute the rolling signals and print timings and checks.
 //
-// Usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] [--delay D]
-//                   [--pca [mp | fixed K | variance X]] [--out pnl.csv]
+// Usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] [--delay D] [--corr-window N]
+//                   [--pca [mp | fixed K | variance X]] [--two-stage [mp | fixed K | variance X]]
+//                   [--signal ou | zscore | naked] [--s-bo X] [--s-so X] [--s-bc X] [--s-sc X] [--lam X]
+//                   [--spread abdi_ranaldo | BPS] [--impact spread | vol] [--impact-eta X] [--impact-exp X]
+//                   [--vol-days N] [--capital X] [--volume median | mean] [--volume-days N] [--etf-bps X]
+//                   [--borrow-bps X] [--out pnl.csv]
 //   data_dir defaults to data/engine (run it from the repository root).
-//   --pca uses PCA factors instead of the sector ETFs; the number of factors is the Marchenko-Pastur
+//   --pca uses eigenportfolios instead of the sector ETFs; the number of factors is the Marchenko-Pastur
 //   edge by default, or K fixed factors, or the fewest explaining a share X of the variance.
-//   --out runs the backtest (paper thresholds, lam 0.02) and writes the daily PnL: date,pnl_gross,pnl_net.
-//   The cost is person C's BASE (half spread + Almgren-Chriss impact, needs dollar_volume.csv) unless
-//   --cost half-spread (week 2) or --cost fixed BPS (BPS per trade, no impact; the paper is 5).
+//   --two-stage regresses on the sector ETF, then on the eigenportfolios of the ETF residuals (same rules).
+//   --signal picks the s-score: the OU fit (paper, default) or the zscore / naked ablations, which skip the
+//   kappa filter and the centring.
+//   --out runs the backtest and writes the daily PnL: date,pnl_gross,pnl_net. Thresholds, lam and the cost
+//   default to the paper and person C's BASE (half spread + Almgren-Chriss impact, needs dollar_volume.csv);
+//   each flag is named after a key of the config of statarb/grid.py (--corr-window is pca_window, factors
+//   is --pca / --two-stage).
+//   The line "effective {json}" echoes every parameter used, with the keys of that config and the first and
+//   last date as start and end: the trial wrapper (grid.cpp_engine) refuses a run whose echo differs.
 
 #include <algorithm>
 #include <chrono>
@@ -67,13 +77,56 @@ void print_quantiles(const char* name, const std::vector<double>& v) {
                 quantile(v, 0.95), v.size());
 }
 
+// Name of the factor model in the grid config: etf, pca_mp, pca_15, pca_var55, two_stage (docs/grid.md).
+std::string factors_name(const engine::Params& p) {
+    if (p.factors == engine::FactorModel::Etf) {
+        return "etf";
+    }
+    const engine::FactorChoice& c = p.pca.factors;
+    const std::string rule = c.rule == engine::FactorRule::MarchenkoPastur ? "mp"
+                             : c.rule == engine::FactorRule::Fixed
+                                 ? std::to_string(c.fixed)
+                                 : "var" + std::to_string(std::lround(100 * c.variance));
+    if (p.factors == engine::FactorModel::Pca) {
+        return "pca_" + rule;
+    }
+    return rule == "mp" ? "two_stage" : "two_stage_" + rule;
+}
+
+// One line of JSON with every parameter the run used, keys as the config of statarb/grid.py.
+void print_effective(const engine::Params& p, const engine::TradeParams& trade, const engine::Inputs& in) {
+    const char* signal = p.signal == engine::SignalRule::Ou       ? "ou"
+                         : p.signal == engine::SignalRule::Zscore ? "zscore"
+                                                                  : "naked";
+    const engine::CostModel& c = trade.cost;
+    std::string spread = "\"abdi_ranaldo\"";
+    if (c.spread_bps >= 0) {
+        char buf[32];
+        std::snprintf(buf, sizeof buf, "%.17g", c.spread_bps);
+        spread = buf;
+    }
+    char vol_days[32] = "";
+    if (c.impact_on_vol) {
+        std::snprintf(vol_days, sizeof vol_days, ",\"vol_days\":%d", c.vol_days);
+    }
+    std::printf("effective {\"factors\":\"%s\",\"pca_window\":%d,\"signal\":\"%s\",\"window\":%d,\"b_max\":%.17g,"
+                "\"center_m\":%s,\"s_bo\":%.17g,\"s_so\":%.17g,\"s_bc\":%.17g,\"s_sc\":%.17g,\"lam\":%.17g,"
+                "\"delay\":%d,\"cost\":{\"spread\":%s,\"impact\":\"%s\",\"impact_eta\":%.17g,\"impact_exp\":%.17g,"
+                "\"capital\":%.17g,\"volume\":\"%s\",\"volume_days\":%d,\"etf_bps\":%.17g,\"borrow_bps\":%.17g%s},"
+                "\"start\":\"%s\",\"end\":\"%s\"}\n",
+                factors_name(p).c_str(), p.pca.corr_window, signal, p.window, p.b_max, p.center_m ? "true" : "false",
+                trade.s_bo, trade.s_so, trade.s_bc, trade.s_sc, trade.lam, p.delay, spread.c_str(),
+                c.impact_on_vol ? "vol" : "spread", c.impact_eta, c.impact_exp, c.capital,
+                c.volume_median ? "median" : "mean", c.volume_days, c.etf_bps, c.borrow_bps, vol_days,
+                in.returns.dates.front().c_str(), in.returns.dates.back().c_str());
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     std::string dir = "data/engine";
     engine::Params params;
-    engine::PcaParams pca;
-    bool use_pca = false;
+    engine::PcaParams& pca = params.pca;
     std::string out_path;
     engine::TradeParams trade;
     for (int k = 1; k < argc; ++k) {
@@ -84,23 +137,55 @@ int main(int argc, char** argv) {
             params.b_max = std::stod(argv[++k]);
         } else if (arg == "--delay" && k + 1 < argc) {
             params.delay = std::stoi(argv[++k]);
-        } else if (arg == "--cost" && k + 1 < argc) {
-            const std::string model = argv[++k];
-            if (model == "half-spread") {
-                trade.cost = engine::half_spread_cost();
-            } else if (model == "fixed" && k + 1 < argc) {
-                trade.cost = engine::half_spread_cost();
-                trade.cost.spread_bps = std::stod(argv[++k]);
-            } else if (model != "base") {
-                std::fprintf(stderr, "engine_run: unknown cost model %s\n", model.c_str());
+        } else if (arg == "--corr-window" && k + 1 < argc) {
+            pca.corr_window = std::stoi(argv[++k]);
+        } else if (arg == "--s-bo" && k + 1 < argc) {
+            trade.s_bo = std::stod(argv[++k]);
+        } else if (arg == "--s-so" && k + 1 < argc) {
+            trade.s_so = std::stod(argv[++k]);
+        } else if (arg == "--s-bc" && k + 1 < argc) {
+            trade.s_bc = std::stod(argv[++k]);
+        } else if (arg == "--s-sc" && k + 1 < argc) {
+            trade.s_sc = std::stod(argv[++k]);
+        } else if (arg == "--lam" && k + 1 < argc) {
+            trade.lam = std::stod(argv[++k]);
+        } else if (arg == "--spread" && k + 1 < argc) {
+            const std::string spread = argv[++k];
+            trade.cost.spread_bps = spread == "abdi_ranaldo" ? -1.0 : std::stod(spread);
+        } else if (arg == "--impact" && k + 1 < argc) {
+            const std::string scale = argv[++k];
+            if (scale != "spread" && scale != "vol") {
+                std::fprintf(stderr, "engine_run: unknown impact scale %s\n", scale.c_str());
                 return 2;
             }
+            trade.cost.impact_on_vol = scale == "vol";
+        } else if (arg == "--impact-eta" && k + 1 < argc) {
+            trade.cost.impact_eta = std::stod(argv[++k]);
+        } else if (arg == "--impact-exp" && k + 1 < argc) {
+            trade.cost.impact_exp = std::stod(argv[++k]);
+        } else if (arg == "--vol-days" && k + 1 < argc) {
+            trade.cost.vol_days = std::stoi(argv[++k]);
+        } else if (arg == "--capital" && k + 1 < argc) {
+            trade.cost.capital = std::stod(argv[++k]);
+        } else if (arg == "--volume" && k + 1 < argc) {
+            const std::string stat = argv[++k];
+            if (stat != "median" && stat != "mean") {
+                std::fprintf(stderr, "engine_run: unknown volume statistic %s\n", stat.c_str());
+                return 2;
+            }
+            trade.cost.volume_median = stat == "median";
+        } else if (arg == "--volume-days" && k + 1 < argc) {
+            trade.cost.volume_days = std::stoi(argv[++k]);
+        } else if (arg == "--etf-bps" && k + 1 < argc) {
+            trade.cost.etf_bps = std::stod(argv[++k]);
+        } else if (arg == "--borrow-bps" && k + 1 < argc) {
+            trade.cost.borrow_bps = std::stod(argv[++k]);
         } else if (arg == "--out" && k + 1 < argc) {
             out_path = argv[++k];
         } else if (arg == "--no-center") {
             params.center_m = false;
-        } else if (arg == "--pca") {
-            use_pca = true;
+        } else if (arg == "--pca" || arg == "--two-stage") {
+            params.factors = arg == "--pca" ? engine::FactorModel::Pca : engine::FactorModel::TwoStage;
             if (k + 2 < argc && std::string(argv[k + 1]) == "fixed") {
                 pca.factors = {engine::FactorRule::Fixed, std::stoi(argv[k + 2]), 0.0};
                 k += 2;
@@ -110,12 +195,28 @@ int main(int argc, char** argv) {
             } else if (k + 1 < argc && std::string(argv[k + 1]) == "mp") {
                 ++k;
             }
+        } else if (arg == "--signal" && k + 1 < argc) {
+            const std::string rule = argv[++k];
+            if (rule == "ou") {
+                params.signal = engine::SignalRule::Ou;
+            } else if (rule == "zscore") {
+                params.signal = engine::SignalRule::Zscore;
+            } else if (rule == "naked") {
+                params.signal = engine::SignalRule::Naked;
+            } else {
+                std::fprintf(stderr, "engine_run: unknown signal %s\n", rule.c_str());
+                return 2;
+            }
         } else if (!arg.empty() && arg[0] != '-') {
             dir = arg;
         } else {
             std::fprintf(stderr,
-                         "usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] "
-                         "[--delay D] [--pca [mp | fixed K | variance X]] [--cost base | half-spread | fixed BPS] "
+                         "usage: engine_run [data_dir] [--window N] [--b-max X] [--no-center] [--delay D] "
+                         "[--corr-window N] [--pca [mp | fixed K | variance X]] "
+                         "[--two-stage [mp | fixed K | variance X]] [--signal ou | zscore | naked] "
+                         "[--s-bo X] [--s-so X] [--s-bc X] [--s-sc X] [--lam X] [--spread abdi_ranaldo | BPS] "
+                         "[--impact spread | vol] [--impact-eta X] [--impact-exp X] [--vol-days N] [--capital X] "
+                         "[--volume median | mean] [--volume-days N] [--etf-bps X] [--borrow-bps X] "
                          "[--out pnl.csv]\n");
             return 2;
         }
@@ -125,32 +226,37 @@ int main(int argc, char** argv) {
         const auto t_read = Clock::now();
         const engine::Inputs in = engine::read_inputs(dir);
         const double read_s = seconds_since(t_read);
+        print_effective(params, trade, in);
 
         const auto t_signals = Clock::now();
-        const engine::Signals s =
-            use_pca ? engine::compute_pca_signals(in, params, pca) : engine::compute_signals(in, params);
+        const engine::Signals s = engine::compute_signals(in, params);
         const double signals_s = seconds_since(t_signals);
 
         // earlier rows have no estimate by construction
-        const Eigen::Index first = use_pca ? std::max(params.window, pca.corr_window) : params.window;
+        const bool common = params.factors != engine::FactorModel::Etf;  // common factors of the day (PCA, two_stage)
+        const Eigen::Index first = common ? std::max(params.window, pca.corr_window) : params.window;
         std::printf("data      %td days x %td tickers, %td ETFs, %s .. %s\n", in.returns.values.rows(),
                     in.returns.values.cols(), in.etf_returns.values.cols(), in.returns.dates.front().c_str(),
                     in.returns.dates.back().c_str());
         std::printf("files     returns, in_index, no_trade, sector, etf_returns, spread, rf%s\n",
                     in.dollar_volume.dates.empty() ? " (no dollar_volume.csv)" : ", dollar_volume");
-        std::printf("params    window %d, b_max %.4f, center_m %s, delay %d\n", params.window, params.b_max,
-                    params.center_m ? "yes" : "no", params.delay);
-        if (use_pca) {
+        const char* signal = params.signal == engine::SignalRule::Ou       ? "ou"
+                             : params.signal == engine::SignalRule::Zscore ? "zscore"
+                                                                           : "naked";
+        std::printf("params    window %d, b_max %.4f, center_m %s, delay %d, signal %s\n", params.window,
+                    params.b_max, params.center_m ? "yes" : "no", params.delay, signal);
+        if (common) {
             const char* rule = pca.factors.rule == engine::FactorRule::MarchenkoPastur ? "Marchenko-Pastur"
                                : pca.factors.rule == engine::FactorRule::Fixed         ? "fixed"
                                                                                        : "variance share";
-            std::printf("factors   PCA on %d days, %s (fixed %d, variance %.2f)\n", pca.corr_window, rule,
+            std::printf("factors   %sPCA on %d days, %s (fixed %d, variance %.2f)\n",
+                        params.factors == engine::FactorModel::TwoStage ? "sector ETF, then " : "", pca.corr_window, rule,
                         pca.factors.fixed, pca.factors.variance);
         } else {
             std::printf("factors   sector ETF\n");
         }
         std::printf("time      read %.2f s, signals %.2f s\n\n", read_s, signals_s);
-        if (use_pca) {
+        if (common) {
             std::vector<double> k;
             for (Eigen::Index t = first; t < s.n_factors.size(); ++t) {
                 k.push_back(s.n_factors(t));
@@ -173,7 +279,7 @@ int main(int argc, char** argv) {
         const std::vector<double> score = defined(s.s_score, first);
         std::printf("\npass filter: %.1f%% of estimated stock-days\n",
                     100.0 * static_cast<double>(score.size()) / static_cast<double>(estimated.size()));
-        if (!use_pca) {
+        if (params.factors != engine::FactorModel::Pca) {  // ETF loading of ETF and two_stage
             print_quantiles("beta", defined(s.beta, first));
         }
         print_quantiles("kappa (defined)", kappa);

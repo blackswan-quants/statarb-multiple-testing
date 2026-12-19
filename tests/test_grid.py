@@ -1,24 +1,46 @@
 from collections.abc import Callable
 from pathlib import Path
 
+import numpy as np
 import pytest
+from conftest import write_engine_folder
 
+from statarb.costs import BASE, FIXED
+from statarb.errors import EngineError
 from statarb.grid import (
     AXES,
     B_NOISE,
     DEFAULTS,
     EXTRA,
+    Config,
     b_max_for,
     b_noise,
+    cpp_engine,
+    engine_binary,
     expand,
     grid_hash,
     grid_markdown,
     make_config,
     planned,
+    python_engine,
     run_grid,
 )
 from statarb.signals import EngineData
-from statarb.trials import config_hash, load_index
+from statarb.trials import config_hash, data_hash, load_index
+
+needs_engine = pytest.mark.skipif(
+    engine_binary() is None, reason="engine_run not built: set STATARB_ENGINE_RUN or build it into build/"
+)
+
+
+@pytest.fixture
+def folder(make_data: Callable[..., EngineData], tmp_path: Path) -> Path:
+    return write_engine_folder(make_data(n_days=200, n_stocks=6), tmp_path)
+
+
+def period(**changes: object) -> Config:
+    """Config over the synthetic dates of ``make_data(n_days=200)``."""
+    return make_config(start="2020-01-01", end="2020-10-06", **changes)
 
 
 def test_grid_size_and_identity() -> None:
@@ -40,8 +62,58 @@ def test_unknown_parameter_is_refused() -> None:
         make_config(windw=60)
 
 
-def test_run_grid_logs_every_trial(make_data: Callable[..., EngineData], tmp_path: Path) -> None:
-    configs = expand({"center_m": AXES["center_m"], "thresholds": AXES["thresholds"][:2]})
-    ids = run_grid(make_data(n_days=200), configs, root=tmp_path)
-    index = load_index(tmp_path)
+def test_run_grid_logs_every_trial(folder: Path, tmp_path: Path) -> None:
+    levels = expand({"center_m": AXES["center_m"], "thresholds": AXES["thresholds"][:2]})
+    configs = [period(**{k: v for k, v in c.items() if k not in ("start", "end")}) for c in levels]
+    ids = run_grid(configs, folder, engine=python_engine, root=tmp_path / "trials")
+    index = load_index(tmp_path / "trials")
     assert len(ids) == len(index) == 4 and index["config.window"].eq(60).all()
+    assert index["data_hash"].eq(data_hash(folder)).all()
+
+
+@needs_engine
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {},  # the paper's ETF baseline
+        {  # every key off its default, so a flag lost in translation shows
+            "window": 50,
+            "b_max": b_max_for(50),
+            "center_m": False,
+            "s_bo": 1.0,
+            "s_so": 1.1,
+            "s_bc": 0.5,
+            "s_sc": 0.25,
+            "lam": 0.03,
+            "delay": 1,
+            "cost": {
+                **BASE,
+                "impact_eta": 0.5,
+                "impact_exp": 0.6,
+                "capital": 30_000_000,
+                "volume": "mean",
+                "volume_days": 10,
+            },
+        },
+        {"cost": FIXED},
+        {"cost": {**BASE, "impact": "vol", "impact_eta": 0.1, "vol_days": 60}},
+    ],
+)
+def test_cpp_engine_matches_the_python_reference(folder: Path, changes: Config) -> None:
+    config = period(**changes)
+    gross_py, net_py = python_engine(folder)(config)
+    gross, net = cpp_engine(folder)(config)
+    assert gross.index.equals(gross_py.index)
+    assert (gross_py != 0).sum() > 50  # the strategy trades
+    assert np.abs(gross - gross_py).max() < 1e-8
+    assert np.abs(net - net_py).max() < 1e-8
+
+
+@needs_engine
+@pytest.mark.parametrize(
+    "cost",
+    [{**BASE, "etf_bps": 5}, {**BASE, "borrow_fee": 25}],  # a value the engine lacks, a key it does not know
+)
+def test_cpp_engine_refuses_a_config_it_cannot_honour(folder: Path, cost: Config) -> None:
+    with pytest.raises(EngineError):
+        cpp_engine(folder)(period(cost=cost))

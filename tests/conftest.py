@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -38,3 +39,18 @@ def _make_data(n_days: int = 130, n_stocks: int = 4, kappa: float = 40.0, seed: 
 @pytest.fixture
 def make_data() -> Callable[..., EngineData]:
     return _make_data
+
+
+def write_engine_folder(data: EngineData, folder: Path) -> Path:
+    """Write the inputs as the CSV files of ``statarb.export``, plus a zero ``rf.csv``, for the C++ engine."""
+    tables = {name: getattr(data, name) for name in EngineData.__dataclass_fields__}
+    tables["rf"] = pd.DataFrame({"rf": 0.0}, index=data.returns.index)
+    for name, df in tables.items():
+        df.to_csv(
+            folder / f"{name}.csv",
+            index_label="date",
+            date_format="%Y-%m-%d",
+            float_format="%.10g",
+            na_rep="nan",
+        )
+    return folder

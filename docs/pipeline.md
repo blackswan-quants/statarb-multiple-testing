@@ -1,0 +1,132 @@
+# Pipeline: from raw files to the DSR
+
+How a price on a vendor's server becomes one number in the deflated Sharpe ratio. Terms follow `GLOSSARY.md`;
+decisions are in `docs/adr/`. Written after the phase 3 review of 2026-12-19.
+
+```
+download          process (python -m statarb)                      engine                 testing
+universe ─┐
+tiingo   ─┤  symbols → reconcile → returns → sector → spread → qa → export ─→ C++ engine ─→ log_trial ─→ load_matrix
+wiki     ─┤                          ↑ delistings                (≤ 2022)   (Python ETF    (trials/)    → DSR, PBO
+sp500data┘                                                                    = parity)
+macro ───────────────────────────────────────────────── rf ──┘
+```
+
+## 1. Data
+
+| Step | Module | Output | Notes |
+|---|---|---|---|
+| Universe | `universe` | index members by date | pinned commit of fja05680/sp500 |
+| Symbol map | `symbols` | index symbol → Tiingo / WIKI symbol by date | hand overrides in `reference/ticker_overrides.csv` |
+| Prices | `tiingo`, `wiki`, `sp500data` | raw prices per source | raw files immutable, logged in `data/raw/manifest.csv` |
+| Reconcile | `reconcile` | `prices`: one row per (date, ticker) | source priority Tiingo > WIKI > sp500-data |
+| Returns | `returns` | `returns` with `in_index`, `no_trade` | total return inside one source (ADR 0006), delistings (ADR 0005) |
+| Sector | `sector` | max-R² sector ETF per stock and day | 252 days up to t-1 (ADR 0004) |
+| Spread | `spread` | Abdi-Ranaldo spread per stock and day | feeds the cost model |
+| Macro | `macro` | T-bill, VIX, French factors | only `rf` reaches the engine |
+| QA | `qa` | review lists in `data/qa.sqlite` | jumps, stale runs, names per day |
+| Export | `export` | `data/engine/*.csv`, date × ticker | development period only |
+
+**Universe.** In the engine the universe is the daily mask `in_index`, not a list of tickers. The export keeps
+every name that was in the index on at least one day up to 2022, with its whole return history: history before
+entry is used only for estimation (PCA windows, regressions), never to open a position. Names that join after
+2022 are left out, since their history would reveal a future entry.
+
+**Reconcile and QA select and flag, they never correct.** Cross-source gaps above 1% and QA findings go to
+review lists; no price is changed automatically. Corrections, once reviewed, are hand-made files in `reference/`,
+like `delistings.csv`, so every change is versioned and visible.
+
+**What removes a stock's s-score.** Each of these makes the 60-day window invalid, so the stock has no s-score
+and an open position is closed:
+
+| Cause | Example |
+|---|---|
+| NaN return | a switch of price source (ADR 0006), a gap in the data |
+| `no_trade` day | zero volume, or a flat bar at the previous close (a halt, e.g. SVB in March 2023) |
+| exit from the index | `in_index` = 0 |
+
+**Macro.** `rf` is the only macro series in the backtest. VIX and the Fama-French factors are downloaded for the
+report (exposure of the PnL to factors, regimes of VIX) and are not on the path of a trial.
+
+**Holdout seal.** Everything upstream of the export (`data/processed`) also holds 2023-2025. The seal is in two
+places: `export.py` writes up to 2022-12-30 and asserts it, and `grid.run_config` asserts the config ends before
+the holdout. No analysis reads `data/processed` after 2022 (ADR 0003).
+
+**Data freeze (issue #16).** Every review list of the development period was classified by the rule posted on
+#16: an independent third source or a primary/reference-press document is evidence, without evidence Tiingo
+stays. `reference/qa_review.csv` holds one row per reviewed day (list, decision, evidence, no returns);
+`reference/return_fixes.csv` holds the 194 replaced returns, applied by `returns.apply_return_fixes`.
+`python -m statarb.review` (after `python -m statarb`) rebuilds the witnesses behind the evidence:
+`review_tiingo_vs_wiki` (the independent sp500-data row for each gap) and `review_jumps` (WIKI and sp500-data
+for each jump), in `data/interim`.
+
+One extension of the rule, agreed during the review: when a stale Tiingo close is replaced, the next day's
+Tiingo return starts from that wrong close and books the move twice. That day takes the WIKI return when
+Tiingo and WIKI agree on its close (44 days equal to the cent, RTN 2014-10-30 within 0.2%).
+
+| List | Days | Replaced |
+|---|---|---|
+| Tiingo vs WIKI over 1% | 769 | 191 (stale Tiingo closes and the day after them) |
+| jumps over 40% | 137 | 6 (SOV 2008-09-29/30; RF, ZION, XL, FITB already fixed above) |
+| out-of-index jumps | 7 | 0 |
+| stale runs not flagged `no_trade` | 11 | 0 |
+| missing returns at the end of a series | 33 | 1 (ACS 2010-02-05, source switch) |
+| 2008 failures (Lehman, WaMu, Wachovia) | 3 | 0, the crash is in the crsp prices |
+
+Known limits, accepted at the freeze:
+
+- Gaps between Tiingo and sp500-data were not reviewed.
+- The seeded sample of kept rows was not drawn: the owner checked the corrections and approved the lists.
+- Spin-off ex-dates keep Tiingo's return, which values the spinco at its when-issued price (#22).
+- A missing return after a stock's last trade stays missing, so a held position earns 0 on those days
+  (right for cash deals, off by the acquirer's move for stock deals).
+- The holdout lists (2023-2025) get the same review before M4.
+
+`python -m statarb` rebuilds `data/engine` byte for byte from the raw files. Its `data_hash` is the SHA-256 of
+the lines `<file name> <sha256 of the file>`, sorted by name and joined by newlines:
+
+`data_hash` at the freeze: `47b90bc4551a60bf6e055f39989e45d30f3ad847c7a2f2d1c3f67eee57a94806`
+
+## 2. Strategy
+
+- **Factors**: sector ETF (`etf`), PCA eigenportfolios (`pca_mp`, `pca_15`, `pca_var55`), or ETF then PCA of
+  the residuals (`two_stage`).
+- **Signal**: OU fit of the cumulated residual on 60 days, kappa filter (`b_max` 0.9672), s-score centred on the
+  cross-sectional mean of m. The paper's filter keeps 98.5% of pure-noise windows: kept for pure replication
+  and stated as a limit (ADR 0002).
+- **Trading**: paper thresholds with hysteresis, position of `lam` × capital per stock, hedges netted per factor.
+- **Costs**: the base cost model (ADR 0001), half spread plus Almgren-Chriss impact on participation.
+
+**Two engines.** The C++ engine (`engine/`) runs every config of the grid. The Python reference
+(`signals`, `portfolio`, `costs`) covers only `etf` with the OU signal and exists for one reason: a parity test
+on that config (daily `pnl_gross` and `pnl_net` equal within 1e-8). Trials that run only in C++ (PCA,
+`two_stage`, ablations) are trusted because the shared part matches.
+
+## 3. Testing
+
+**One writer.** A Python wrapper runs `engine_run --out`, reads the daily PnL and calls `log_trial`, the only way
+into the trial log (ADR 0007). The wrapper refuses a config it cannot pass to the C++ engine (a key that is
+neither a flag nor equal to the engine's built-in value), so a trial's config always matches its PnL. Each trial
+records a `data_hash` of `data/engine`: the same config on changed data is a different trial.
+
+**From log to DSR.** `load_matrix` builds the T × N matrix of daily net returns (gross is reporting). From it:
+PSR, SR0 and DSR with the raw number of trials, ONC clusters and `dsr_clustered` with the effective number of
+trials, PBO with CSCV. Duplicates (the ETF baseline and the grid's `etf` trial share a config) add to raw N but
+fall in one cluster, so the effective N does not move.
+
+## 4. Order to M2
+
+1. Review lists: write the correction rule first, classify every flagged day, sample check, corrections in
+   `reference/`, then freeze `data/engine` (`data_hash`). Done in #16, see "Data freeze" above.
+2. Final base cost model: pending `etf_bps`, `borrow_bps`, `volume_days`, and the Abdi-Ranaldo spread that is 0
+   on about 45% of stock-days (ADR 0001).
+3. `two_stage` and the ablation signals in the C++ engine. Done in #18.
+4. Wrapper to `log_trial` with `data_hash`, and the parity test. Done in #19.
+5. Remove the dummy trial, the one exception to ADR 0007, before anything runs. Done in #20.
+6. ADR 0002 agreed by person B, `grid.py` and `docs/grid.md` updated to 9 trials, commit and tag
+   (pre-registration).
+7. Run the grid, then DSR (raw and clustered) and PBO.
+8. M4: one run on the holdout.
+
+Steps 1-5 can run in parallel; step 6 needs all of them closed. Changing data or costs after step 6 means
+rerunning the whole grid.
