@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <string>
 
@@ -11,7 +12,7 @@ namespace {
 
 // Write `content` to a file in the system temporary folder and return its path.
 std::string write_temp(const std::string& name, const std::string& content) {
-    const std::string path = std::string(P_tmpdir) + "/" + name;
+    const std::string path = (std::filesystem::temp_directory_path() / name).string();
     std::ofstream(path) << content;
     return path;
 }

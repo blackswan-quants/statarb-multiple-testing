@@ -56,11 +56,19 @@ engine::Inputs make_inputs() {
 
 bool same(double a, double b) { return (std::isnan(a) && std::isnan(b)) || std::abs(a - b) < 1e-12; }
 
+// params with common factors of the day (PCA by default, or two_stage)
+engine::Params with_pca(engine::Params params, const engine::PcaParams& pca,
+                        engine::FactorModel factors = engine::FactorModel::Pca) {
+    params.factors = factors;
+    params.pca = pca;
+    return params;
+}
+
 }  // namespace
 
 TEST_CASE("PCA signals of row t follow the paper step by step", "[pca_signals]") {
     const engine::Inputs in = make_inputs();
-    const engine::Signals s = engine::compute_pca_signals(in, kParams, kPca);
+    const engine::Signals s = engine::compute_signals(in, with_pca(kParams, kPca));
 
     REQUIRE(s.s_score.topRows(kCorr).array().isNaN().all());
     for (int t : {kCorr, 250, kDays - 1}) {
@@ -83,24 +91,29 @@ TEST_CASE("PCA signals of row t follow the paper step by step", "[pca_signals]")
 }
 
 TEST_CASE("Marchenko-Pastur keeps the three planted factors", "[pca_signals]") {
-    const engine::Signals s = engine::compute_pca_signals(make_inputs(), kParams, kPca);
+    const engine::Signals s = engine::compute_signals(make_inputs(), with_pca(kParams, kPca));
     for (int t = kCorr; t < kDays; ++t) {
         REQUIRE(s.n_factors(t) == 3);
     }
 }
 
-TEST_CASE("no look-ahead in the PCA signals", "[pca_signals]") {
-    engine::Inputs in = make_inputs();
-    const engine::Signals before = engine::compute_pca_signals(in, kParams, kPca);
-    const int t = 260;
-    for (int d = t; d < kDays; ++d) {
-        in.returns.values.row(d).array() += 0.2;
-    }
-    const engine::Signals after = engine::compute_pca_signals(in, kParams, kPca);
-    for (int d = kCorr; d <= t; ++d) {
-        REQUIRE(after.n_factors(d) == before.n_factors(d));
-        for (int i = 0; i < kStocks; ++i) {
-            REQUIRE(same(after.s_score(d, i), before.s_score(d, i)));
+TEST_CASE("no look-ahead in the PCA and two_stage signals", "[pca_signals]") {
+    for (const auto factors : {engine::FactorModel::Pca, engine::FactorModel::TwoStage}) {
+        engine::Inputs in = make_inputs();
+        const engine::Params params = with_pca(kParams, kPca, factors);
+        const engine::Signals before = engine::compute_signals(in, params);
+        const int t = 260;
+        for (int d = t; d < kDays; ++d) {
+            in.returns.values.row(d).array() += 0.2;
+            in.etf_returns.values.row(d).array() += 0.2;
+        }
+        const engine::Signals after = engine::compute_signals(in, params);
+        for (int d = kCorr; d <= t; ++d) {
+            REQUIRE(after.n_factors(d) == before.n_factors(d));
+            for (int i = 0; i < kStocks; ++i) {
+                REQUIRE(same(after.s_score(d, i), before.s_score(d, i)));
+                REQUIRE(same(after.beta(d, i), before.beta(d, i)));
+            }
         }
     }
 }
@@ -110,13 +123,13 @@ TEST_CASE("other factor choices and the ETF hedged return", "[pca_signals]") {
 
     // 0 factors: regression on the intercept only, still a valid run
     const engine::PcaParams none{kCorr, engine::FactorChoice{engine::FactorRule::Fixed, 0, 0.0}};
-    const engine::Signals s0 = engine::compute_pca_signals(in, kParams, none);
+    const engine::Signals s0 = engine::compute_signals(in, with_pca(kParams, none));
     REQUIRE(s0.n_factors(kCorr) == 0);
     REQUIRE_THAT(s0.hedged_return(kCorr, 3), WithinAbs(in.returns.values(kCorr, 3), 1e-15));
 
     // 15 fixed factors (paper)
     const engine::PcaParams fifteen{kCorr, engine::FactorChoice{engine::FactorRule::Fixed, 15, 0.0}};
-    REQUIRE(engine::compute_pca_signals(in, kParams, fifteen).n_factors(kCorr) == 15);
+    REQUIRE(engine::compute_signals(in, with_pca(kParams, fifteen)).n_factors(kCorr) == 15);
 
     // ETF version: hedged return = r - beta r_ETF of the same day, with the beta of row t
     const engine::Signals etf = engine::compute_signals(in, kParams);
@@ -136,7 +149,35 @@ TEST_CASE("delay moves the hedged return to the day the position is held", "[pca
                  WithinAbs(in.returns.values(t + 1, 2) - etf.beta(t, 2) * in.etf_returns.values(t + 1, 0), 1e-15));
     REQUIRE(std::isnan(etf.hedged_return(kDays - 1, 2)));  // no day after the last row
 
-    const engine::Signals pca = engine::compute_pca_signals(in, later, kPca);
+    const engine::Signals pca = engine::compute_signals(in, with_pca(later, kPca));
     REQUIRE(std::isnan(pca.hedged_return(kDays - 1, 2)));
     REQUIRE_FALSE(std::isnan(pca.hedged_return(kDays - 2, 2)));
+}
+
+TEST_CASE("two_stage removes the factors the sector ETF leaves in the residuals", "[pca_signals][two_stage]") {
+    // make_inputs: the ETF is factor 1 of 3, so the ETF residuals still hold factors 2 and 3
+    const engine::Inputs in = make_inputs();
+    const engine::Signals s = engine::compute_signals(in, with_pca(kParams, kPca, engine::FactorModel::TwoStage));
+    const engine::Signals etf = engine::compute_signals(in, kParams);
+
+    REQUIRE(s.s_score.topRows(kCorr).array().isNaN().all());
+    double mean_sq_two_stage = 0.0;
+    double mean_sq_etf = 0.0;
+    for (int t = kCorr; t < kDays; ++t) {
+        REQUIRE(s.n_factors(t) == 2);
+        mean_sq_two_stage += s.hedged_return.row(t).squaredNorm();
+        mean_sq_etf += etf.hedged_return.row(t).squaredNorm();
+    }
+    const double n = static_cast<double>((kDays - kCorr) * kStocks);
+    mean_sq_two_stage /= n;
+    mean_sq_etf /= n;
+    // idiosyncratic noise has variance 0.01^2; the ETF residuals keep two unit-loading factors on top
+    REQUIRE(mean_sq_two_stage < 1.3e-4);
+    REQUIRE(mean_sq_etf > 2.0e-4);
+}
+
+TEST_CASE("two_stage needs a regression window inside the correlation window", "[pca_signals][two_stage]") {
+    const engine::PcaParams short_corr{kWindow - 1, engine::FactorChoice{}};
+    const engine::Params params = with_pca(kParams, short_corr, engine::FactorModel::TwoStage);
+    REQUIRE_THROWS_AS(engine::compute_signals(make_inputs(), params), engine::InputError);
 }

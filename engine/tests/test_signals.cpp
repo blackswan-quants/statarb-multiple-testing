@@ -177,3 +177,37 @@ TEST_CASE("parameters change the estimates as expected", "[signals]") {
 
     REQUIRE_THROWS_AS(engine::compute_signals(in, engine::Params{4, engine::kBMax, false}), engine::InputError);
 }
+
+TEST_CASE("zscore: last cumulated residual in standard units of the window", "[signals][ablation]") {
+    // residuals 1 -2 3 0 -1 2 -> X = 1 -1 2 2 1 3, mean 4/3, variance 28/15 (n - 1)
+    const Eigen::VectorXd residuals = (Eigen::VectorXd(6) << 1, -2, 3, 0, -1, 2).finished();
+    REQUIRE_THAT(engine::zscore_score(residuals), WithinAbs((3.0 - 4.0 / 3.0) / std::sqrt(28.0 / 15.0), 1e-12));
+}
+
+TEST_CASE("naked: sum of the last 5 residuals over std of the residuals x sqrt 5", "[signals][ablation]") {
+    // residuals 1 -2 3 0 -1 2: last five sum to 2, mean 1/2, variance 7/2 (n - 1)
+    const Eigen::VectorXd residuals = (Eigen::VectorXd(6) << 1, -2, 3, 0, -1, 2).finished();
+    REQUIRE_THAT(engine::naked_score(residuals), WithinAbs(2.0 / (std::sqrt(3.5) * std::sqrt(5.0)), 1e-12));
+}
+
+TEST_CASE("ablation signals skip the OU fit, its filter and the centring", "[signals][ablation]") {
+    const engine::Inputs in = make_inputs();
+    engine::Params zscore{kWindow, 0.0, true};  // b_max 0 would reject every OU window; center_m on
+    zscore.signal = engine::SignalRule::Zscore;
+    engine::Params naked = zscore;
+    naked.signal = engine::SignalRule::Naked;
+    const engine::Signals z = engine::compute_signals(in, zscore);
+    const engine::Signals n = engine::compute_signals(in, naked);
+    for (int t : {kWindow, kDays - 1}) {
+        for (int i = 0; i < kStocks; ++i) {
+            const int etf = i < 2 ? 0 : 1;
+            const auto fit = engine::regress_on_factor(in.returns.values.col(i).segment(t - kWindow, kWindow),
+                                                       in.etf_returns.values.col(etf).segment(t - kWindow, kWindow));
+            REQUIRE_THAT(z.s_score(t, i), WithinAbs(engine::zscore_score(fit.residuals), 1e-12));
+            REQUIRE_THAT(n.s_score(t, i), WithinAbs(engine::naked_score(fit.residuals), 1e-12));
+            REQUIRE(std::isnan(z.kappa(t, i)));
+            REQUIRE(std::isnan(z.m(t, i)));
+            REQUIRE(z.beta(t, i) == fit.beta);
+        }
+    }
+}
