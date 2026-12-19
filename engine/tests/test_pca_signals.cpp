@@ -147,3 +147,28 @@ TEST_CASE("delay moves the hedged return to the day the position is held", "[pca
     REQUIRE(std::isnan(pca.hedged_return(kDays - 1, 2)));
     REQUIRE_FALSE(std::isnan(pca.hedged_return(kDays - 2, 2)));
 }
+
+TEST_CASE("two_stage removes the factors the sector ETF leaves in the residuals", "[pca_signals][two_stage]") {
+    // make_inputs: the ETF is factor 1 of 3, so the ETF residuals still hold factors 2 and 3
+    const engine::Inputs in = make_inputs();
+    engine::Params two_stage = kParams;
+    two_stage.factors = engine::FactorModel::TwoStage;
+    two_stage.pca = kPca;
+    const engine::Signals s = engine::compute_signals(in, two_stage);
+    const engine::Signals etf = engine::compute_signals(in, kParams);
+
+    REQUIRE(s.s_score.topRows(kCorr).array().isNaN().all());
+    double mean_sq_two_stage = 0.0;
+    double mean_sq_etf = 0.0;
+    for (int t = kCorr; t < kDays; ++t) {
+        REQUIRE(s.n_factors(t) == 2);
+        mean_sq_two_stage += s.hedged_return.row(t).squaredNorm();
+        mean_sq_etf += etf.hedged_return.row(t).squaredNorm();
+    }
+    const double n = static_cast<double>((kDays - kCorr) * kStocks);
+    mean_sq_two_stage /= n;
+    mean_sq_etf /= n;
+    // idiosyncratic noise has variance 0.01^2; the ETF residuals keep two unit-loading factors on top
+    REQUIRE(mean_sq_two_stage < 1.3e-4);
+    REQUIRE(mean_sq_etf > 2.0e-4);
+}

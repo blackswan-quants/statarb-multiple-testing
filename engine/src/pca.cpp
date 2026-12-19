@@ -2,6 +2,24 @@
 
 namespace engine {
 
+DailyPca correlation_pca(const Eigen::MatrixXd& X) {
+    const auto days = static_cast<double>(X.rows());
+    DailyPca out;
+
+    // Standardise: Y = (X - mean) / sigma, sigma with days - 1 degrees of freedom
+    const Eigen::RowVectorXd mean = X.colwise().mean();
+    Eigen::MatrixXd Y = X.rowwise() - mean;
+    out.sigma = (Y.colwise().squaredNorm() / (days - 1)).array().sqrt().transpose();
+    Y = Y.array().rowwise() / out.sigma.transpose().array();
+
+    // Correlation matrix and its eigen decomposition (Eigen returns increasing eigenvalues)
+    const Eigen::MatrixXd rho = (Y.transpose() * Y) / (days - 1);
+    const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> solver(rho);
+    out.eigenvalues = solver.eigenvalues().reverse();
+    out.eigenvectors = solver.eigenvectors().rowwise().reverse();
+    return out;
+}
+
 DailyPca pca_on_day(const Inputs& in, Eigen::Index t, int window) {
     if (window < 2 || t < window || t >= in.returns.values.rows()) {
         throw InputError("pca_on_day: need window >= 2 and window <= t < number of days");
@@ -29,17 +47,10 @@ DailyPca pca_on_day(const Inputs& in, Eigen::Index t, int window) {
         R.col(j) = in.returns.values.col(out.members[static_cast<std::size_t>(j)]).segment(first, window);
     }
 
-    // Standardise: Y = (R - mean) / sigma, sigma with window - 1 degrees of freedom
-    const Eigen::RowVectorXd mean = R.colwise().mean();
-    Eigen::MatrixXd Y = R.rowwise() - mean;
-    out.sigma = (Y.colwise().squaredNorm() / static_cast<double>(window - 1)).array().sqrt().transpose();
-    Y = Y.array().rowwise() / out.sigma.transpose().array();
-
-    // Correlation matrix and its eigen decomposition (Eigen returns increasing eigenvalues)
-    const Eigen::MatrixXd rho = (Y.transpose() * Y) / static_cast<double>(window - 1);
-    const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> solver(rho);
-    out.eigenvalues = solver.eigenvalues().reverse();
-    out.eigenvectors = solver.eigenvectors().rowwise().reverse();
+    const DailyPca pca = correlation_pca(R);
+    out.sigma = pca.sigma;
+    out.eigenvalues = pca.eigenvalues;
+    out.eigenvectors = pca.eigenvectors;
     return out;
 }
 

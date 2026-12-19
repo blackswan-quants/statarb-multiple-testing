@@ -16,8 +16,9 @@ struct PcaParams {
 
 // Factor model whose residuals feed the signal.
 enum class FactorModel {
-    Etf,  // one sector ETF per stock (the paper's baseline)
-    Pca,  // eigenportfolios of the correlation of the stock returns (paper, section 2)
+    Etf,       // one sector ETF per stock (the paper's baseline)
+    Pca,       // eigenportfolios of the correlation of the stock returns (paper, section 2)
+    TwoStage,  // sector ETF, then eigenportfolios of the correlation of the ETF residuals
 };
 
 // Rule that turns the residuals of a window into the s-score.
@@ -34,19 +35,19 @@ struct Params {
     bool center_m = true;     // subtract the cross-sectional mean of m before the s-score (paper, eq. 18)
     int delay = 0;            // days between the decision row and the first day held (0 = paper, 1 = t+1 check)
     FactorModel factors = FactorModel::Etf;
-    PcaParams pca;            // used by FactorModel::Pca
+    PcaParams pca;            // used by FactorModel::Pca and FactorModel::TwoStage
     SignalRule signal = SignalRule::Ou;
 };
 
 // Rolling estimates, one row per day and one column per ticker; NaN where the stock is not estimated.
 struct Signals {
-    Eigen::MatrixXd beta;           // loading on the sector ETF (ETF only; NaN for PCA, which has k loadings)
+    Eigen::MatrixXd beta;           // loading on the sector ETF (ETF, two_stage; NaN for PCA)
     Eigen::MatrixXd kappa;          // mean-reversion speed (NaN unless 0 < b < 1)
     Eigen::MatrixXd m;              // equilibrium level, not centred (NaN unless 0 < b < 1)
     Eigen::MatrixXd sigma_eq;       // equilibrium std (NaN unless 0 < b < 1)
     Eigen::MatrixXd s_score;        // s-score, centred if params.center_m (NaN unless the window passes the filter)
     Eigen::MatrixXd hedged_return;  // return on day t + delay of 1 $ of stock hedged with the loadings of row t
-    Eigen::VectorXi n_factors;      // PCA only: factors kept on each day (0 before the first full window)
+    Eigen::VectorXi n_factors;      // PCA, two_stage: factors kept on each day (0 before the first full window)
 };
 
 // Ablation signal `zscore` (docs/grid.md): cumulate the residuals of one window, X_k = sum_{j<=k} eps_j,
@@ -64,7 +65,7 @@ double naked_score(const Eigen::VectorXd& residuals);
 // person C's prototype), so nothing from day t or later enters the estimate of row t.
 //
 // A stock is estimated on day t only if
-//   1. it is in the index on day t (and, with ETF factors, has a sector on day t);
+//   1. it is in the index on day t (and, with ETF or two_stage factors, has a sector on day t);
 //   2. the stock (and its sector ETF) have a return on all `window` days;
 //   3. none of those days is a no-trade day for the stock (its 0 return is not a real price).
 // Otherwise its row t is NaN. The first `window` rows are always NaN.
@@ -75,6 +76,11 @@ double naked_score(const Eigen::VectorXd& residuals);
 //        eigenportfolios Q_j = v_j / sigma, factor returns F_j(s) = sum_i Q_ij R_i(s); each stock is
 //        regressed on the k factors and hedged_return(t, i) = r_i(d) - sum_j beta_ij F_j(d), where a member
 //        with no return on day d counts as 0 in F_j(d). Rows before max(window, corr_window) are NaN.
+//   TwoStage: on day t, each stock with a full corr_window and a sector is regressed on its ETF over days
+//        t-corr_window .. t-1; PCA of the correlation of those residuals, k factors (n_factors), G_j(s) =
+//        sum_i Q_ij e_i(s). Each stock is regressed on its ETF and the k factors G together over the window:
+//        hedged_return(t, i) = r_i(d) - beta_i r_ETF(d) - sum_j b_ij G_j(d), with e_i(d) = r_i(d) - b_i r_ETF(d)
+//        on the beta of the correlation window (0 if missing). Needs window <= corr_window.
 // The loadings are those of row t; hedged_return is NaN if a return of day d is missing or d is past the
 // last row.
 //
@@ -88,7 +94,7 @@ double naked_score(const Eigen::VectorXd& residuals);
 //
 // Throws
 //   InputError if the tables do not have the same dates, the stock tables the same
-//   tickers, or the window is shorter than 5 days.
+//   tickers, the window is shorter than 5 days, or two_stage has window > corr_window.
 Signals compute_signals(const Inputs& in, const Params& params = Params{});
 
 }  // namespace engine

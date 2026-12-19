@@ -65,7 +65,8 @@ void check_window(int window, int min) {
     }
 }
 
-// Common factors of day t (PCA only): window x k returns over the regression window and their returns on day d.
+// Common factors of day t (PCA, two_stage): window x k returns over the regression window and their returns
+// on day d.
 struct DayFactors {
     Eigen::MatrixXd F;
     Eigen::VectorXd F_held;
@@ -101,14 +102,65 @@ bool pca_factors(const Inputs& in, Eigen::Index t, const Params& params, DayFact
     return true;
 }
 
+// Sector ETF of stock i on day t (rule 1 of the ETF model). False if the stock has no sector on day t or its
+// ETF misses a return on rows first .. first + len - 1.
+bool sector_etf(const Inputs& in, Eigen::Index t, Eigen::Index i, Eigen::Index first, int len, Eigen::Index& etf) {
+    const double sec = in.sector.values(t, i);
+    if (std::isnan(sec)) {
+        return false;
+    }
+    etf = static_cast<Eigen::Index>(sec);
+    if (etf < 0 || etf >= in.etf_returns.values.cols()) {
+        throw InputError("compute_signals: sector index out of range");
+    }
+    return !in.etf_returns.values.col(etf).segment(first, len).hasNaN();
+}
+
+// two_stage factors of day t: regress every stock on its sector ETF over days t-corr_window .. t-1, then
+// eigenportfolios of the correlation of those residuals. G_j(s) = sum_i Q_ij e_i(s) over the regression
+// window; on day d, e_i(d) = r_i(d) - b_i r_ETF(d) with the beta of the correlation window, a member with no
+// return on day d counting as 0. False if fewer than two stocks qualify.
+bool two_stage_factors(const Inputs& in, Eigen::Index t, const Params& params, DayFactors& day) {
+    const int corr = params.pca.corr_window;
+    const Eigen::Index first = t - corr;
+    const Eigen::Index n_days = in.returns.values.rows();
+    const Eigen::Index d = t + params.delay;
+
+    Eigen::MatrixXd E(corr, in.returns.values.cols());  // residuals of the members, filled from the left
+    Eigen::VectorXd e_held(in.returns.values.cols());
+    Eigen::Index n = 0;
+    for (Eigen::Index i = 0; i < in.returns.values.cols(); ++i) {
+        Eigen::Index etf = 0;
+        if (!stock_window_ok(in, t, i, first, corr) || !sector_etf(in, t, i, first, corr, etf)) {
+            continue;
+        }
+        const FactorRegression reg = regress_on_factor(in.returns.values.col(i).segment(first, corr),
+                                                       in.etf_returns.values.col(etf).segment(first, corr));
+        E.col(n) = reg.residuals;
+        const double e = d < n_days ? in.returns.values(d, i) - reg.beta * in.etf_returns.values(d, etf) : 0.0;
+        e_held(n) = std::isnan(e) ? 0.0 : e;
+        ++n;
+    }
+    if (n < 2) {
+        return false;
+    }
+    const DailyPca p = correlation_pca(E.leftCols(n));
+    const int k = std::min(n_factors(p.eigenvalues, corr, params.pca.factors), static_cast<int>(n));
+    const Eigen::MatrixXd Q = p.eigenvectors.leftCols(k).array().colwise() / p.sigma.array();
+    day.F = E.leftCols(n).bottomRows(params.window) * Q;
+    day.F_held = Q.transpose() * e_held.head(n);
+    return true;
+}
+
 // Regression of stock i over the window of row t: its residuals, ETF beta and hedged return on day d.
 struct StockFit {
     Eigen::VectorXd residuals;
-    double beta = kNaN;    // ETF only
+    double beta = kNaN;    // loading on the sector ETF (ETF, two_stage)
     double hedged = kNaN;  // NaN if d is past the last row or a return of day d is missing
 };
 
-// False if the stock cannot be estimated with these factors (ETF: no sector or a missing ETF return).
+// False if the stock cannot be estimated with these factors (ETF, two_stage: no sector or a missing ETF
+// return).
 bool fit_stock(const Inputs& in, Eigen::Index t, Eigen::Index i, const Params& params, const DayFactors& day,
                StockFit& fit) {
     const Eigen::Index first = t - params.window;
@@ -125,18 +177,26 @@ bool fit_stock(const Inputs& in, Eigen::Index t, Eigen::Index i, const Params& p
         return true;
     }
 
-    // Rule 1 (ETF): a sector on day t
-    const double sec = in.sector.values(t, i);
-    if (std::isnan(sec)) {
+    // Rule 1 (ETF, two_stage): a sector on day t
+    Eigen::Index etf = 0;
+    if (!sector_etf(in, t, i, first, params.window, etf)) {
         return false;
-    }
-    const auto etf = static_cast<Eigen::Index>(sec);
-    if (etf < 0 || etf >= in.etf_returns.values.cols()) {
-        throw InputError("compute_signals: sector index out of range");
     }
     const Eigen::VectorXd factor = in.etf_returns.values.col(etf).segment(first, params.window);
-    if (factor.hasNaN()) {
-        return false;
+
+    if (params.factors == FactorModel::TwoStage) {
+        const auto k = day.F.cols();
+        Eigen::MatrixXd X(params.window, 1 + k);
+        X.col(0) = factor;
+        X.rightCols(k) = day.F;
+        const MultiFactorRegression reg = regress_on_factors(stock, X);
+        fit.residuals = reg.residuals;
+        fit.beta = reg.beta(0);
+        if (held) {
+            fit.hedged = in.returns.values(d, i) - reg.beta(0) * in.etf_returns.values(d, etf) -
+                         reg.beta.tail(k).dot(day.F_held);
+        }
+        return true;
     }
     const FactorRegression reg = regress_on_factor(stock, factor);
     fit.residuals = reg.residuals;
@@ -161,10 +221,13 @@ double naked_score(const Eigen::VectorXd& residuals) {
 
 Signals compute_signals(const Inputs& in, const Params& params) {
     const int window = params.window;
-    const bool pca = params.factors == FactorModel::Pca;
+    const bool common = params.factors != FactorModel::Etf;  // common factors of the day (PCA, two_stage)
     check_window(window, 5);
-    if (pca) {
+    if (common) {
         check_window(params.pca.corr_window, 2);
+    }
+    if (params.factors == FactorModel::TwoStage && window > params.pca.corr_window) {
+        throw InputError("signals: two_stage needs window <= corr_window");
     }
     check_delay(params.delay);
     check_inputs(in);
@@ -172,14 +235,16 @@ Signals compute_signals(const Inputs& in, const Params& params) {
     const Eigen::Index n_days = in.returns.values.rows();
     const Eigen::Index n_stocks = in.returns.values.cols();
     Signals out = empty_signals(n_days, n_stocks);
-    if (pca) {
+    if (common) {
         out.n_factors = Eigen::VectorXi::Zero(n_days);
     }
 
-    for (Eigen::Index t = pca ? std::max(window, params.pca.corr_window) : window; t < n_days; ++t) {
+    for (Eigen::Index t = common ? std::max(window, params.pca.corr_window) : window; t < n_days; ++t) {
         DayFactors day;
-        if (pca) {
-            if (!pca_factors(in, t, params, day)) {
+        if (common) {
+            const bool ok = params.factors == FactorModel::Pca ? pca_factors(in, t, params, day)
+                                                                : two_stage_factors(in, t, params, day);
+            if (!ok) {
                 continue;
             }
             out.n_factors(t) = static_cast<int>(day.F.cols());
