@@ -89,7 +89,8 @@ Eigen::MatrixXd rolling_volatility(const Eigen::MatrixXd& returns, int days);
 // A trade of |change| positions in a stock costs, per dollar traded,
 //   spread / 2 + impact_eta * scale * (lam * capital * |change| / volume / 1%) ^ impact_exp,
 // with spread, scale (spread or volatility) and volume of day t; a trade with no value takes the median of
-// that day. Same rules as the Python reference (statarb/portfolio.py and statarb/costs.py).
+// that day. Same rules as the Python reference (statarb/portfolio.py and statarb/costs.py), which has the
+// ETF model only: the eigenportfolio hedge cost below has no Python counterpart.
 //
 // The hedge trading cost is etf_bps on each dollar of factor traded (ADR 0001):
 //   sector ETF (ETF, two_stage): the change of the net ETF position, -sum_i held_i beta_i over its stocks;

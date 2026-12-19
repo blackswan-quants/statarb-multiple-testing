@@ -165,8 +165,13 @@ def main() -> None:
     assert np.allclose(rows["net, base"], bt.pnl_net), "the logged net is not the base scenario"
     rows = {name: pnl.loc[first:] for name, pnl in rows.items()}
     table = pd.DataFrame({name: vars(stats(pnl)) for name, pnl in rows.items()}).T
-    shown = ["gross", f"net, {PAPER_SCENARIO}", "net, half spread, no impact (week 2)", "net, earlier base"]
-    shown.append("net, base")
+    shown = [
+        "gross",
+        f"net, {PAPER_SCENARIO}",
+        "net, half spread, no impact (week 2)",
+        "net, earlier base",
+        "net, base",
+    ]
     yearly = pd.DataFrame({name: sharpe_by_year(rows[name]) for name in shown})
     yearly = yearly.join(PAPER_BY_YEAR.rename("paper"))
     log.info(

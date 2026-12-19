@@ -19,8 +19,9 @@ borrow      cost_t = lam × (dollars held short, stocks and ETFs) × borrow_bps 
 
 For a sector ETF, `Δf_k` is the change of the net ETF position. An eigenportfolio is re-estimated every day and
 its sign is arbitrary, so only the exposure change made by that day's stock trades counts,
-`Δf_k = Σ_i Δpos_i β_ik × Σ_l |Q_lk|` (dollars of the eigenportfolio), and it pays no borrow fee. Both are lower
-bounds (ADR 0001).
+`Δf_k = Σ_i Δpos_i β_ik × Σ_l |Q_lk|` (dollars of the eigenportfolio), and it pays no borrow fee. It misses the
+rebalancing from drifting loadings and rotating factors (too low) and sums the factors in gross without netting
+shared stocks (too high); see ADR 0001.
 
 The impact is the temporary impact of Almgren et al. (2005): an order of X shares executed over a fraction T
 of the day pays `η σ (X / V T)^(3/5)` of the price, with η = 0.142 ± 0.006 and the exponent 0.600 ± 0.038,
@@ -38,7 +39,7 @@ Decisions and reasons: [ADR 0001](adr/0001-base-cost-model-fixed-before-the-grid
 | `vol_days` | 20 | **Not in the papers**: Almgren et al. use an intraday estimator; ours is the std of the daily returns t-20 .. t-1 |
 | `volume`, `volume_days` | median, 20 | **Not standard**: Almgren et al. use a 10-day average (p. 11), Frazzini, Israel and Moskowitz (2012) one year (p. 18). The median is robust to index rebalancing and expiry days |
 | `capital` | 100 M$ | **Not in the papers**: chosen on participation (below) |
-| `etf_bps` | 1 | One-tick spread of a sector SPDR: XLF has a 30-day median spread of 2 bps (State Street, December 2026). Liquid US equity ETFs, 2016-2020: effective spread p25 1.61, median 2.64 bps (Khomyn, Putnins and Zoican, 2024, Table 1 p. 3112). Paid by every factor model; a lower bound for PCA eigenportfolios |
+| `etf_bps` | 1 | One-tick spread of a sector SPDR: XLF has a 30-day median spread of 2 bps (State Street, December 2026). Liquid US equity ETFs, 2016-2020: effective spread p25 1.61, median 2.64 bps (Khomyn, Putnins and Zoican, 2024, Table 1 p. 3112). Paid by every factor model; a low rate for PCA eigenportfolios |
 | `borrow_bps` | 25 a year | S&P 500 stocks "are almost always general collateral", value-weighted mean fee 17 bps, baseline fee about 15 bps (D'Avolio, 2002, pp. 272, 276, 285). Markit: median 11 bps 2006-2011 (Engelberg, Reed and Ringgenberg, 2018), median stock 39 bps 2006-2021, SPY below the cost of its basket (Bhojraj et al., 2024). No source for sector SPDRs: same rate |
 
 - **Capital.** Neither paper gives one. At 100 M$ the median trade is 1.5% of the daily volume and 99% of the

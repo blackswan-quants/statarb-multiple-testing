@@ -5,7 +5,7 @@ status: accepted
 # Base cost model fixed before the grid
 
 Selection uses PnL net of one cost model, `costs.BASE`, the same for every trial. Every value in it must be fixed
-and committed before the grid is run, and chosen without looking at `costs.OPEN` or at any trial: a value picked
+and committed before the grid is run, and chosen without looking at any trial: a value picked
 after seeing results is a hidden selection step that the effective number of trials does not count, and it can
 change which config wins (high-turnover configs suffer more from impact).
 
@@ -30,16 +30,17 @@ All values settled in #17 from sources only, before any trial and without the `c
 Scope:
 
 - `etf_bps` is the hedge trading cost of every factor model: it is paid on the change of the net position in each
-  factor, a sector ETF or a PCA eigenportfolio, in dollars of factor. For PCA it is a lower bound: an
+  factor, a sector ETF or a PCA eigenportfolio, in dollars of factor. For PCA the rate is a lower bound: an
   eigenportfolio is a basket of stocks and costs more to trade than an ETF. Without it the ETF hedge would pay and
   the PCA hedge would not, a hidden tilt of the selection towards PCA.
 - Eigenportfolios are re-estimated every day and an eigenvector has no sign, so the change of the net position in
   one of them from day to day is not defined. For eigenportfolios the cost counts only the exposure change made by
   the stock trades, on that day's factors: `Δf_k = Σ_i Δpos_i β_ik`, in dollars through the gross weight
-  `Σ_l |Q_lk|` of the eigenportfolio. It ignores the rebalancing from drifting loadings and rotating factors, so it
-  stays a lower bound. Sector ETFs keep the full change of the net position.
+  `Σ_l |Q_lk|` of the eigenportfolio. It is an approximation with errors both ways: it ignores the rebalancing from
+  drifting loadings and rotating factors (too low), and it sums the factors in gross without netting the stocks they
+  share (too high). For two_stage, whose factors are low-variance ETF residuals, the second error dominates. Sector ETFs keep the full change of the net position.
 - `borrow_bps` is one rate for the stocks held short and the net short ETF positions. A short eigenportfolio has no
-  meaning (the sign is arbitrary), so eigenportfolio hedges pay no borrow fee: another lower bound.
+  meaning (the sign is arbitrary), so eigenportfolio hedges pay no borrow fee (too low).
 - Half the permanent impact, part of the realized cost in Almgren et al. (2005), is left out: it needs the shares
   outstanding, which the data does not have.
 - The Abdi-Ranaldo estimate leaves the base: on S&P 500 stocks its noise is about a thousand times the signal (a
