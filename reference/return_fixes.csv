@@ -39,6 +39,7 @@ BCR,2010-01-20,-0.01705833234,replace,sp500data:crsp-patch close agrees with WIK
 BCR,2010-01-21,-0.01711165049,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 BCR,2010-04-28,0.02398676592,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
 BCR,2010-04-29,0.01223171013,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+BHGE,2017-07-03,0.0581544671,replace,special dividend booked twice; price return (#22)
 CB,2007-02-23,-0.01200892091,replace,sp500data:yahoo agrees with WIKI; WIKI return
 CB,2007-02-26,-0.006598367772,replace,sp500data:yahoo agrees with WIKI; WIKI return
 CB,2007-11-21,0.01046207498,replace,sp500data:yahoo agrees with WIKI; WIKI return
@@ -71,6 +72,8 @@ FLR,2009-09-01,-0.02684310019,replace,sp500data:yahoo agrees with WIKI; WIKI ret
 FLR,2009-09-02,-0.009615384615,replace,sp500data:yahoo agrees with WIKI; WIKI return
 FLR,2014-10-30,0.0135815657,replace,sp500data:yahoo agrees with WIKI; WIKI return
 FLR,2014-10-31,-0.001204456489,replace,sp500data:yahoo agrees with WIKI; WIKI return
+FMC,2019-02-22,0.0035147392,replace,no payout that day; price return (#22)
+FOXA,2013-07-01,0.0158839779,replace,distribution in kind on a when-issued previous close; WIKI previous close and NWSA close (#22)
 FRX,2006-01-18,-0.02870813397,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
 FRX,2006-01-19,0.01477832512,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 GAS,2013-02-06,-0.04435483871,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
@@ -190,6 +193,3 @@ XL,2014-10-30,0.007185628743,replace,sp500data:archive-patch close agrees with W
 XL,2014-10-31,0.007134363853,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 ZION,2008-09-18,0.2564601278,replace,sp500data:yahoo agrees with WIKI; WIKI return
 ZION,2008-09-19,0.168288368,replace,sp500data:yahoo agrees with WIKI; WIKI return
-FOXA,2013-07-01,0.0158839779,replace,distribution in kind on a when-issued previous close; WIKI previous close and NWSA close (#22)
-BHGE,2017-07-03,0.0581544671,replace,special dividend booked twice; price return (#22)
-FMC,2019-02-22,0.0035147392,replace,no payout that day; price return (#22)

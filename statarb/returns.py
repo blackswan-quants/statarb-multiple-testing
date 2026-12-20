@@ -116,8 +116,11 @@ def apply_distributions(r: pd.DataFrame, prices: pd.DataFrame, events: pd.DataFr
     for key, ev in events.groupby(["ticker", "date"]):
         ticker, day = cast(tuple[str, pd.Timestamp], key)
         hit = (r["ticker"] == ticker) & (r["date"] == day)
-        assert hit.sum() == 1, f"{ticker} has no row on {day:%Y-%m-%d}"
-        parent = close.xs(ticker)
+        tag = f"{ticker} {day:%Y-%m-%d}"
+        assert hit.sum() == 1, f"{tag}: {hit.sum()} rows in the returns, expected 1"
+        assert ev[["k", "cash"]].nunique(dropna=False).max() == 1, f"{tag}: the rows disagree on k or cash"
+        parent = close.xs(ticker) if ticker in close.index.get_level_values(0) else close.iloc[:0]
+        assert day in parent.index and (parent.index < day).any(), f"{tag}: no close on the day or before it"
         prev = parent[parent.index < day].iloc[-1]
         k, cash = ev["k"].iloc[0], ev["cash"].iloc[0]
         spun = ev.dropna(subset=["spinco"])  # a merger leg (k, cash) has no distributed stock
@@ -170,7 +173,8 @@ def main() -> None:
     # a spinco often joins the index later: its ex-date close is in Tiingo's full history, not in `p`
     tiingo = load("tiingo_prices", stage="interim").rename(columns={"symbol": "ticker"})
     tiingo = tiingo[["date", "ticker", "close"]]
-    closes = pd.concat([p[["date", "ticker", "close"]], tiingo]).drop_duplicates(["ticker", "date"])
+    closes = pd.concat([p[["date", "ticker", "close"]], tiingo]).dropna(subset=["close"])
+    closes = closes.drop_duplicates(["ticker", "date"])  # p first, then a valid Tiingo close
     r = apply_distributions(r, closes, events)
     fixes = pd.read_csv(ROOT / "reference" / "return_fixes.csv", parse_dates=["date"])
     review = pd.read_csv(ROOT / "reference" / "qa_review.csv", parse_dates=["date"])
