@@ -46,6 +46,11 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy statarb && uv
 
 Issues live in GitHub Issues (blackswan-quants/statarb-multiple-testing), via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
+### Current work
+
+M3 (W4 plan) decisions live in the wayfinder map "M3 tasks for A, B and C (W4 plan)", issue #31; the implementation
+tickets link back to it. Read its Decisions so far before touching the trial log, the judge, the grid or the costs.
+
 ### Triage labels
 
 Default vocabulary: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
