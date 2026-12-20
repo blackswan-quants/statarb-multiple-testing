@@ -49,5 +49,9 @@ jobs:
       - name: Type check
         run: uv run mypy statarb
 
+      # engine_run in build/ un-skips the tests that use it, the C++ vs Python parity test included
+      - name: Build the C++ engine
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j --target engine_run
+
       - name: Test
         run: uv run pytest -q
