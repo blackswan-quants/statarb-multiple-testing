@@ -56,6 +56,9 @@ How fast a stock's cumulated residual returns to its equilibrium level, as an an
 an OU fit on the window.
 _Avoid_: mean-reversion time (that is its inverse)
 
+**Holding period**:
+How many trading days a position stays open on average.
+
 **Mean-reversion time**:
 The typical time the cumulated residual takes to return to equilibrium: 252 / kappa trading days.
 
@@ -126,8 +129,20 @@ _Avoid_: stress test (as a noun for the run itself)
 
 **Trial**:
 One backtest that is a candidate for selection, recorded once in the trial log. Every trial counts, duplicates
-and runs later found to contain a bug included.
+and runs later found to contain a bug included, and so does a failed run. A replay is not a new trial.
 _Avoid_: run, test, experiment
+
+**Replay**:
+A rerun of a config already in the trial log, on the same data, that gives the same PnL. Logged, but not a new attempt.
+_Avoid_: duplicate (a duplicate with a different PnL is a new trial)
+
+**Failed run**:
+A trial whose backtest stopped on an error, so it has no PnL. It counts in the number of trials but cannot be judged.
+
+**Placebo run**:
+The same pipeline run on returns whose day-to-day dependence was destroyed on purpose (each day's returns flipped in
+sign at random). It shows what the strategy earns with no mean reversion to find. Never a candidate, so never a trial.
+_Avoid_: placebo trial
 
 **Config**:
 The full set of choices that determines a trial's PnL. Two trials can share a config.
