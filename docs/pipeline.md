@@ -156,6 +156,11 @@ from the same run), `n_open` (positions open at the close) and `n_entries` (posi
 period = mean `n_open` / mean `n_entries`). The record has `kind` (`trial`, `replay`, `placebo`) and `status`
 (`ok`, `failed`); trials of schema 1 and 2 read as `trial` and `ok`, and have only the two PnL columns.
 
+**Matrix check.** Before judging, `judge.check_matrix` checks the trials of the judged `data_hash`: every trial
+with status ok has its PnL, all columns share the same dates and none has a gap; otherwise a `MatrixError` names
+the trials. It reports N from the log (distinct configs, failed runs included, replays and placebo runs excluded,
+#32) next to the columns of the matrix, so a trial missing from the matrix shows. On the M2 log: 9 and 9, 4279 days.
+
 **From log to DSR.** `load_matrix` builds the T × N matrix of daily net returns (gross and the cost scenarios
 `net_low`, `net_high` are reporting). From it:
 PSR, SR0 and DSR with the raw number of trials, ONC clusters and `dsr_clustered` with the effective number of
