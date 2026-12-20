@@ -207,7 +207,7 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
 
     const Eigen::VectorXd zeros = Eigen::VectorXd::Zero(n_days);
     const Eigen::VectorXi izeros = Eigen::VectorXi::Zero(n_days);
-    Backtest out{zeros, zeros, zeros, zeros, zeros, zeros, zeros, izeros, izeros, izeros};
+    Backtest out{zeros, zeros, zeros, zeros, zeros, zeros, zeros, izeros, izeros, izeros, zeros, izeros};
     Eigen::VectorXd held_before = Eigen::VectorXd::Zero(n_stocks);
     const Eigen::Index n_etfs = inputs.etf_returns.values.cols();
     Eigen::VectorXd etf_before = Eigen::VectorXd::Zero(n_etfs);
@@ -288,6 +288,8 @@ Backtest backtest(const Signals& signals, const Inputs& inputs, int delay, const
         out.n_long(t) = static_cast<int>((held.array() == 1.0).count());
         out.n_short(t) = static_cast<int>((held.array() == -1.0).count());
         out.trades(t) = trades;
+        out.turnover(t) = trade.lam * trades;
+        out.n_entries(t) = static_cast<int>((held.array() != 0.0 && held_before.array() == 0.0).count());
         held_before = held;
         etf_before = etf;
     }

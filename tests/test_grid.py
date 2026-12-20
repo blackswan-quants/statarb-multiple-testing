@@ -118,12 +118,12 @@ def test_run_grid_logs_every_trial(folder: Path, tmp_path: Path) -> None:
 )
 def test_cpp_engine_matches_the_python_reference(folder: Path, changes: Config) -> None:
     config = period(**changes)
-    gross_py, net_py = python_engine(folder)(config)
-    gross, net = cpp_engine(folder)(config)
-    assert gross.index.equals(gross_py.index)
-    assert (gross_py != 0).sum() > 50  # the strategy trades
-    assert np.abs(gross - gross_py).max() < 1e-8
-    assert np.abs(net - net_py).max() < 1e-8
+    py = python_engine(folder)(config)
+    cpp = cpp_engine(folder)(config)
+    assert cpp.index.equals(py.index) and list(cpp.columns) == list(py.columns)
+    assert (py["pnl_gross"] != 0).sum() > 50  # the strategy trades
+    assert py["n_entries"].sum() > 5 and py["turnover"].sum() > 0
+    assert (np.abs(cpp - py).max() < 1e-8).all(), np.abs(cpp - py).max()
 
 
 @needs_engine

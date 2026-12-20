@@ -25,13 +25,13 @@ from statarb.costs import BASE, SCENARIOS
 from statarb.errors import EngineError
 from statarb.portfolio import Backtest, run
 from statarb.signals import EngineData, load_engine_inputs, ou_fit
-from statarb.trials import TRIALS, config_hash, data_hash, log_trial
+from statarb.trials import DAILY_COLUMNS, TRIALS, config_hash, data_hash, log_trial
 
 log = logging.getLogger(__name__)
 
 Config = dict[str, Any]
-Pnl = tuple[pd.Series, pd.Series]  # daily pnl_gross, pnl_net
-Engine = Callable[[Config], Pnl]  # runs one config on the inputs it was built for
+Daily = pd.DataFrame  # daily columns of the trial log, trials.DAILY_COLUMNS
+Engine = Callable[[Config], Daily]  # runs one config on the inputs it was built for
 
 # Everything that can change the PnL (docs/trials.md): a missing parameter makes two runs look identical.
 DEFAULTS: Config = {
@@ -145,9 +145,8 @@ def python_engine(folder: Path) -> Engine:
     """Build the Python reference on the inputs in ``folder``: ETF + OU only, kept for the parity test."""
     data = load_engine_inputs(folder)
 
-    def run_one(config: Config) -> Pnl:
-        bt = run_config(data, config)
-        return bt.pnl_gross, bt.pnl_net
+    def run_one(config: Config) -> Daily:
+        return run_config(data, config).daily()
 
     return run_one
 
@@ -199,7 +198,7 @@ def engine_flags(config: Config) -> list[str]:
 
 
 def cpp_engine(folder: Path = DATA / "engine", binary: Path | None = None) -> Engine:
-    """Build the C++ engine on the inputs in ``folder``: runs ``engine_run --out``, reads the daily PnL.
+    """Build the C++ engine on the inputs in ``folder``: runs ``engine_run --out``, reads its daily columns.
 
     Raises
     ------
@@ -212,7 +211,7 @@ def cpp_engine(folder: Path = DATA / "engine", binary: Path | None = None) -> En
     if exe is None:
         raise EngineError("engine_run not built: set STATARB_ENGINE_RUN or build it into build/")
 
-    def run_one(config: Config) -> Pnl:
+    def run_one(config: Config) -> Daily:
         assert config["end"] < HOLDOUT_START, "the holdout is sealed (docs/protocol.md)"
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "pnl.csv"
@@ -231,8 +230,10 @@ def cpp_engine(folder: Path = DATA / "engine", binary: Path | None = None) -> En
                     if config.get(k) != effective.get(k)
                 }
                 raise EngineError(f"engine_run ran another config (asked, used): {diff}")
-            pnl = pd.read_csv(out, index_col="date", parse_dates=True)
-        return pnl["pnl_gross"], pnl["pnl_net"]
+            daily = pd.read_csv(out, index_col="date", parse_dates=True)
+        if tuple(daily.columns) != DAILY_COLUMNS:
+            raise EngineError(f"engine_run wrote columns {tuple(daily.columns)}, expected {DAILY_COLUMNS}")
+        return daily
 
     return run_one
 
@@ -251,8 +252,7 @@ def run_grid(
     run_one, dhash = engine(folder), data_hash(folder)
     ids = []
     for i, config in enumerate(configs, 1):
-        gross, net = run_one(config)
-        ids.append(log_trial(config, gross, net, dhash, root))
+        ids.append(log_trial(config, run_one(config), dhash, root))
         log.info("trial %d/%d logged: %s", i, len(configs), ids[-1])
     return ids
 

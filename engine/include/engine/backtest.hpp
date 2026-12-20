@@ -66,6 +66,8 @@ struct Backtest {
     Eigen::VectorXi n_long;       // positions held long that day
     Eigen::VectorXi n_short;      // positions held short that day
     Eigen::VectorXi trades;       // stock trades that day (open or close = 1, flip = 2)
+    Eigen::VectorXd turnover;     // stock dollars traded over the reference capital, lam * trades (hedge excluded)
+    Eigen::VectorXi n_entries;    // positions opened that day (flat -> long or short)
 };
 
 // Position decided on each row from the s-scores, as a state machine per stock:

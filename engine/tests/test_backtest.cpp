@@ -78,6 +78,10 @@ TEST_CASE("backtest PnL and cost on a hand-made case", "[backtest]") {
     REQUIRE(bt.n_long(2) == 1);
     REQUIRE(bt.n_short(2) == 0);
     REQUIRE_THAT(bt.pnl_net(1), WithinAbs(bt.pnl_gross(1) - bt.cost(1), 1e-15));
+    REQUIRE_THAT(bt.turnover(1), WithinAbs(0.02, 1e-15));  // one position of lam opened
+    REQUIRE_THAT(bt.turnover(2), WithinAbs(0.0, 1e-15));
+    REQUIRE_THAT(bt.turnover(3), WithinAbs(0.02, 1e-15));  // and closed
+    REQUIRE((bt.n_entries.array() == Eigen::Array<int, 5, 1>(0, 1, 0, 0, 0)).all());
 }
 
 TEST_CASE("delay holds the positions later and a missing hedged return counts as 0", "[backtest]") {

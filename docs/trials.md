@@ -1,7 +1,8 @@
 # Trial log schema
 
 Every backtest run ("trial"), including test runs, is recorded with
-`log_trial(config, pnl_gross, pnl_net)`. The log is the source of the number
+`log_trial(config, daily, data_hash, kind="trial", status="ok")`, where `daily`
+holds the daily columns below. The log is the source of the number
 of trials $N$ used by the Deflated Sharpe Ratio and of the $T \times N$
 return matrix used by PBO.
 
@@ -29,8 +30,10 @@ as `YYYYMMDDTHHMMSSffffffZ`. Sorting ids alphabetically sorts trials by time.
 
 | Field | Type | Description |
 |---|---|---|
-| `schema_version` | int | Version of this schema, currently `2` (2 adds `data_hash`) |
+| `schema_version` | int | Version of this schema, currently `3` (2 adds `data_hash`; 3 adds `kind`, `status` and the daily columns after `pnl_net`) |
 | `trial_id` | string | See *Trial id* |
+| `kind` | string | `trial` (a candidate, counted in $N$), `replay` (a rerun of a logged config that gives the same PnL) or `placebo` (a run on placebo returns); see `GLOSSARY.md` |
+| `status` | string | `ok`, or `failed` for a run that did not finish |
 | `config` | object | Full configuration of the run, in canonical JSON |
 | `config_hash` | string | SHA-256 of the canonical JSON, 64 hex characters |
 | `data_hash` | string | SHA-256 of the lines `<file name> <sha256>` of the engine inputs (`trials.data_hash`): the same config on changed data is a different trial |
@@ -43,8 +46,10 @@ Example:
 
 ```json
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "trial_id": "20261130T100213123456Z_a3f9c1d2e4b5",
+  "kind": "trial",
+  "status": "ok",
   "config": {"factors": "etf", "s_entry": 1.25, "s_exit": 0.5, "window": 60},
   "config_hash": "a3f9c1d2e4b5...",
   "data_hash": "47b90bc4551a...",
@@ -70,7 +75,19 @@ One row per trading day, dates sorted and unique, no missing values
 |---|---|---|
 | `date` | date | Trading day |
 | `pnl_gross` | float64 | Daily portfolio return before costs |
-| `pnl_net` | float64 | Daily portfolio return after costs |
+| `pnl_net` | float64 | Daily portfolio return after the base cost model |
+| `turnover` | float64 | Stock dollars traded over the reference capital, $\lambda \sum_i \lvert\Delta h_{t,i}\rvert$ (hedge excluded) |
+| `cost` | float64 | Total base cost of the day, as a return: `pnl_gross - pnl_net` |
+| `pnl_net_low` | float64 | Net PnL with the impact at eta × 0.5 |
+| `pnl_net_high` | float64 | Net PnL with the impact at eta × 2 |
+| `n_open` | int64 | Positions open at the close |
+| `n_entries` | int64 | Positions opened that day (flat → long or short) |
+
+The impact is linear in eta, so the two cost scenarios come from the same run:
+$r^{\text{low}}_t = r^{\text{net}}_t + \tfrac12 c^{\text{impact}}_t$ and
+$r^{\text{high}}_t = r^{\text{net}}_t - c^{\text{impact}}_t$. The holding period
+in days is $\overline{\texttt{n\_open}} / \overline{\texttt{n\_entries}}$.
+Trials of schema 1 and 2 have only `date`, `pnl_gross` and `pnl_net`.
 
 PnL is a **return** on the portfolio's reference capital, not dollars, so
 Sharpe ratios are comparable across trials:
@@ -143,9 +160,11 @@ identifies *each run*.
 ## Reading the log
 
 - `load_index()`: one row per trial (metadata, config and summary expanded
-  into columns, e.g. `config.window`, `summary.sharpe_net`).
-- `load_matrix(kind="net" | "gross")`: $T \times N$ matrix of daily returns,
-  dates as rows, `trial_id` as columns.
+  into columns, e.g. `config.window`, `summary.sharpe_net`). Trials of schema
+  1 and 2 read as `kind = "trial"`, `status = "ok"`.
+- `load_matrix(pnl="net" | "gross" | "net_low" | "net_high")`: $T \times N$
+  matrix of daily returns, dates as rows, `trial_id` as columns. A trial of
+  schema 1 or 2 asked for a cost scenario gives a column of NaN.
 
 Further views (e.g. a local SQLite file for queries) are built from these
 files and are not committed.
@@ -168,7 +187,8 @@ index = load_index()
 trials = index[index["config.kind"] != "dummy"]
 ```
 
-Strategy configs never use `kind = "dummy"`.
+Strategy configs never use `kind = "dummy"`. This `config.kind` is a label inside the
+config; the record's own `kind` (`trial`, `replay`, `placebo`) is a separate field.
 
 ## Notes
 
