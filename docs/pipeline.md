@@ -66,18 +66,18 @@ Tiingo and WIKI agree on its close (44 days equal to the cent, RTN 2014-10-30 wi
 
 | List | Days | Replaced |
 |---|---|---|
-| Tiingo vs WIKI over 1% | 769 | 191 (stale Tiingo closes and the day after them) |
+| Tiingo vs WIKI over 1% | 769 | 189 (stale Tiingo closes and the day after them; FOXA 2013-07-01 by #22) |
 | jumps over 40% | 137 | 6 (SOV 2008-09-29/30; RF, ZION, XL, FITB already fixed above) |
 | out-of-index jumps | 7 | 0 |
 | stale runs not flagged `no_trade` | 11 | 0 |
 | missing returns at the end of a series | 33 | 1 (ACS 2010-02-05, source switch) |
 | 2008 failures (Lehman, WaMu, Wachovia) | 3 | 0, the crash is in the crsp prices |
+| distributions census (#22) | 2 | 2 (BHGE 2017-07-03, FMC 2019-02-22: Tiingo cash with no payout that day) |
 
 Known limits, accepted at the freeze:
 
 - Gaps between Tiingo and sp500-data were not reviewed.
 - The seeded sample of kept rows was not drawn: the owner checked the corrections and approved the lists.
-- Spin-off ex-dates keep Tiingo's return, which values the spinco at its when-issued price (#22).
 - A missing return after a stock's last trade stays missing, so a held position earns 0 on those days
   (right for cash deals, off by the acquirer's move for stock deals).
 - The holdout lists (2023-2025) get the same review before M4.
@@ -86,6 +86,45 @@ Known limits, accepted at the freeze:
 the lines `<file name> <sha256 of the file>`, sorted by name and joined by newlines:
 
 `data_hash` at the freeze: `47b90bc4551a60bf6e055f39989e45d30f3ad847c7a2f2d1c3f67eee57a94806`
+
+The distributions of issue #22 change the returns, so `data/engine` is frozen again before the grid (#15):
+`data_hash` after #22: `2cba9bd23b35f73e206b957bce896ec995f01282fefe2b9b0f9909acb57039df`.
+
+**Distributions in kind (issue #22).** Tiingo books shares of another company or class as a cash dividend
+worth the when-issued price of the day before (or nothing, for a merger leg), and WIKI and Yahoo do the same, so
+the parent's ex-date return misses the distributed stock's first regular-way move. `reference/spinoffs.csv`
+holds one row per distributed stock (`ticker, date, k, cash, spinco, ratio, evidence`, an 8-K or company
+release), and `returns.apply_distributions` recomputes the ex-date return as
+
+```
+r = (P_t × k + cash + Σ_j ratio_j × S_j,t) / P_{t-1} − 1
+```
+
+with `k` parent shares (a reverse split or an exchange), `cash` dollars and `ratio_j` shares of stock j per
+share held the day before, all at the ex-date close. `S_j,t` comes from the processed prices or, for a stock
+that joins the index later, from Tiingo's full history. A stock with no price in our data gives NaN: the error
+is proven, there is no reliable value. The distributions are applied before `return_fixes`, and no day may be
+in both files.
+
+Census rule, three channels, each candidate classified by hand on a primary source: every index day where
+Tiingo's `div_cash` is over 3% of the previous close (221 days), the eight #16 days that pointed here, and every
+index day with `split_factor` ≠ 1 (251 days). 110 days are distributions in kind (53 computed, 57 NaN).
+From the first two channels (222 candidates): 77 days, FMC 2019-03-04 and BHGE 2017-07-05 included, found from
+their census days. BAX 2015-07-01, HPQ 2015-11-02 and JCI 2016-10-31 leave `return_fixes`: the WIKI return taken in
+#16 values the spinco at its when-issued price (or ignores it). FOXA 2013-07-01 goes to `return_fixes`, since
+Tiingo's previous close is the when-issued price; BHGE 2017-07-03 and FMC 2019-02-22 are Tiingo cash with no
+payout that day. The rest are cash. Rows from a source other than Tiingo keep their source when the distributed
+stock has no price (KMG 2006, BTUUQ 2007, CVC 2011, BEAM 2011, SUN 2012, NE 2014).
+From the split channel: 33 more days, where Tiingo books the distributed stock as a split factor (GE 2023 and
+2024, T 2022, PFE 2020, MRK 2021, IBM 2021, HON 2018 and 2025, ...). TWX 2009-03-30 is the TWC spin plus a 1-for-3
+reverse split: `k` = 1/3 new share per old one, and since the whole ex-date return is recomputed, Tiingo's split
+factor is not applied again. Spinco ARNC 2020 is written `ARNC-2020`, because ticker ARNC in our prices is the
+parent's own series (Howmet). The other 206 days are real splits (AIG 2009 1-for-20 included), plus three share
+exchanges the split factor already prices right (DWDP 2017-09-01 at 1.282, EVHC 2016-12-02 at 0.334, JCI
+2016-09-06 at 0.955). Left as Tiingo books them, open: stock special dividends offset by a reverse split (AIV
+2019-02-21, AIV 2020-12-01, SLG 2021-01-21), and LEN 2025-01-21 (Millrose, ex-date unclear, no price either way).
+In `reference/qa_review.csv`, "keep" means "not in `return_fixes`": a kept day may still be recomputed from
+`spinoffs.csv`.
 
 ## 2. Strategy
 

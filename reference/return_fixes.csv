@@ -35,11 +35,11 @@ AVP,2010-02-19,-0.01324717286,replace,day after a replaced Tiingo close; same cl
 AVP,2014-10-30,-0.09032846715,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
 AVP,2014-10-31,0.04312938816,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 BAC,2008-10-06,-0.06554524362,replace,sp500data:yahoo agrees with WIKI; WIKI return
-BAX,2015-07-01,0.02778334736,replace,sp500data:yahoo agrees with WIKI; WIKI return
 BCR,2010-01-20,-0.01705833234,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
 BCR,2010-01-21,-0.01711165049,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 BCR,2010-04-28,0.02398676592,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
 BCR,2010-04-29,0.01223171013,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
+BHGE,2017-07-03,0.0581544671,replace,special dividend booked twice; price return (#22)
 CB,2007-02-23,-0.01200892091,replace,sp500data:yahoo agrees with WIKI; WIKI return
 CB,2007-02-26,-0.006598367772,replace,sp500data:yahoo agrees with WIKI; WIKI return
 CB,2007-11-21,0.01046207498,replace,sp500data:yahoo agrees with WIKI; WIKI return
@@ -72,6 +72,8 @@ FLR,2009-09-01,-0.02684310019,replace,sp500data:yahoo agrees with WIKI; WIKI ret
 FLR,2009-09-02,-0.009615384615,replace,sp500data:yahoo agrees with WIKI; WIKI return
 FLR,2014-10-30,0.0135815657,replace,sp500data:yahoo agrees with WIKI; WIKI return
 FLR,2014-10-31,-0.001204456489,replace,sp500data:yahoo agrees with WIKI; WIKI return
+FMC,2019-02-22,0.0035147392,replace,no payout that day; price return (#22)
+FOXA,2013-07-01,0.0158839779,replace,distribution in kind on a when-issued previous close; WIKI previous close and NWSA close (#22)
 FRX,2006-01-18,-0.02870813397,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
 FRX,2006-01-19,0.01477832512,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 GAS,2013-02-06,-0.04435483871,replace,sp500data:archive-patch close agrees with WIKI; WIKI return
@@ -81,7 +83,6 @@ GLW,2013-10-24,-0.002283105023,replace,sp500data:yahoo agrees with WIKI; WIKI re
 GRMN,2011-12-13,0.02160168599,replace,sp500data:yahoo agrees with WIKI; WIKI return
 GRMN,2012-03-13,0.01074589128,replace,sp500data:yahoo agrees with WIKI; WIKI return
 GRMN,2013-03-13,-0.01596638655,replace,sp500data:yahoo agrees with WIKI; WIKI return
-HPQ,2015-11-02,0.1296304008,replace,sp500data:yahoo agrees with WIKI; WIKI return
 HSH,2010-02-24,0.02130786187,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
 HSH,2010-02-25,-0.002253956835,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 HSH,2011-10-27,0.02668938103,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
@@ -91,7 +92,6 @@ INTC,2014-06-13,0.06831187411,replace,sp500data:yahoo agrees with WIKI; WIKI ret
 INTC,2014-06-16,0.0046869769,replace,sp500data:yahoo agrees with WIKI; WIKI return
 ISRG,2013-02-28,-0.110946436,replace,sp500data:yahoo agrees with WIKI; WIKI return
 ISRG,2013-03-01,0.08533213046,replace,sp500data:yahoo agrees with WIKI; WIKI return
-JCI,2016-10-31,-0.07861060329,replace,sp500data:yahoo agrees with WIKI; WIKI return
 JNS,2010-05-11,-0.01155624037,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
 JNS,2010-05-12,0.03039750585,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
 KEY,2008-09-18,0.09733777038,replace,sp500data:yahoo agrees with WIKI; WIKI return

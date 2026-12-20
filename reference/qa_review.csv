@@ -75,7 +75,7 @@ tiingo_vs_wiki,AYI,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,AZO,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,BAC,2008-10-06,replace,sp500data:yahoo agrees with WIKI; WIKI return
 tiingo_vs_wiki,BAC,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,BAX,2015-07-01,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,BAX,2015-07-01,keep,"distribution in kind (1 BXLT per share): WIKI and Yahoo value Baxalta at its when-issued price; recomputed from reference/spinoffs.csv, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
 tiingo_vs_wiki,BAX,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,BBT,2014-07-17,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,BBT,2014-07-18,keep,no independent third source; Tiingo kept
@@ -278,7 +278,7 @@ tiingo_vs_wiki,FLS,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,FOX,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,FOXA,2013-06-19,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,FOXA,2013-06-26,keep,no independent third source; Tiingo kept
-tiingo_vs_wiki,FOXA,2013-07-01,keep,no independent third source; Tiingo kept
+tiingo_vs_wiki,FOXA,2013-07-01,replace,"News Corp separation, 1 NWSA per 4 (8-K https://www.sec.gov/Archives/edgar/data/1308161/000119312513281456/d562317d8k.htm); Tiingo's 06-28 close 28.99 is the when-issued FOXA price, WIKI 32.58 is the old share: (29.40 + 14.79/4) / 32.58 - 1, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
 tiingo_vs_wiki,FOXA,2017-11-09,keep,no independent third source; Tiingo kept
 tiingo_vs_wiki,FRX,2006-01-18,replace,sp500data:crsp-patch close agrees with WIKI; WIKI return
 tiingo_vs_wiki,FRX,2006-01-19,replace,day after a replaced Tiingo close; same close in Tiingo and WIKI; WIKI return
@@ -320,7 +320,7 @@ tiingo_vs_wiki,HPE,2017-04-03,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,HPE,2017-09-01,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,HPQ,2014-07-17,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,HPQ,2014-07-18,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,HPQ,2015-11-02,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,HPQ,2015-11-02,keep,"distribution in kind (1 HPE per share): WIKI and Yahoo value HPE at its when-issued price; recomputed from reference/spinoffs.csv, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
 tiingo_vs_wiki,HRB,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,HRL,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,HRS,2017-11-09,keep,no independent third source; Tiingo kept
@@ -367,7 +367,7 @@ tiingo_vs_wiki,IVZ,2014-08-01,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,IVZ,2014-08-04,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,JBHT,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,JCI,2016-09-06,keep,sp500data:yahoo agrees with Tiingo
-tiingo_vs_wiki,JCI,2016-10-31,replace,sp500data:yahoo agrees with WIKI; WIKI return
+tiingo_vs_wiki,JCI,2016-10-31,keep,"distribution in kind (1 ADNT per 10): WIKI ignores the Adient shares; recomputed from reference/spinoffs.csv, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
 tiingo_vs_wiki,JKHY,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,JNJ,2017-11-09,keep,sp500data:yahoo agrees with Tiingo
 tiingo_vs_wiki,JNPR,2017-11-09,keep,no independent third source; Tiingo kept
@@ -959,3 +959,5 @@ missing_end,WCG,2020-01-27,keep,after the last trade; no source has a price; ret
 failures_2008,LEHMQ,2008-09-15,keep,crash in sp500data:crsp (-94.3%); no delistings.csv row needed
 failures_2008,WAMUQ,2008-09-26,keep,crash in sp500data:crsp (-90.5%); no delistings.csv row needed
 failures_2008,WB,2008-12-31,keep,sp500data:crsp covers Wachovia to its index exit; no delistings.csv row needed
+distributions,BHGE,2017-07-03,replace,"Tiingo books the $17.50 special dividend twice; BHI traded with it attached through 07-03, paid with the BHGE share on 07-05 (8-K https://www.sec.gov/Archives/edgar/data/0001701605/000119312517220852/d343521d8k12b.htm): 57.68 / 54.51 - 1, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
+distributions,FMC,2019-02-22,replace,"no payout on 02-22: Tiingo books the Livent distribution of 03-01 (8-K https://www.sec.gov/Archives/edgar/data/37785/000003778519000033/fmcex991liventdistribution.htm) as cash here; 88.51 / 88.20 - 1, see #22 https://github.com/blackswan-quants/statarb-multiple-testing/issues/22"
