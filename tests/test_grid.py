@@ -8,7 +8,6 @@ from conftest import write_engine_folder
 from statarb.costs import BASE, FIXED
 from statarb.errors import EngineError
 from statarb.grid import (
-    AXES,
     B_NOISE,
     DEFAULTS,
     EXTRA,
@@ -45,7 +44,7 @@ def period(**changes: object) -> Config:
 
 def test_grid_size_and_identity() -> None:
     configs = planned()
-    assert len(expand()) == 3 * 4 * 3 * 2 and len(configs) == len(expand()) + len(EXTRA)
+    assert len(expand()) == 3 and len(configs) == len(expand()) + len(EXTRA) == 9  # ADR 0002
     assert len({config_hash(c) for c in configs}) == len(configs)  # no duplicate trial
     assert make_config() in configs  # the paper's baseline is one of the trials
     assert grid_hash(configs) == grid_hash(configs[::-1])  # the order of the trials does not matter
@@ -63,7 +62,9 @@ def test_unknown_parameter_is_refused() -> None:
 
 
 def test_run_grid_logs_every_trial(folder: Path, tmp_path: Path) -> None:
-    levels = expand({"center_m": AXES["center_m"], "thresholds": AXES["thresholds"][:2]})
+    levels = expand(
+        {"center_m": [{"center_m": True}, {"center_m": False}], "s_bo": [{"s_bo": 1.25}, {"s_bo": 1.0}]}
+    )
     configs = [period(**{k: v for k, v in c.items() if k not in ("start", "end")}) for c in levels]
     ids = run_grid(configs, folder, engine=python_engine, root=tmp_path / "trials")
     index = load_index(tmp_path / "trials")
