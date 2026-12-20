@@ -29,6 +29,8 @@ class Backtest:
     n_long: pd.Series
     n_short: pd.Series
     trades: pd.Series  # stock trades per day (open or close = 1)
+    turnover: pd.Series  # stock dollars traded over the reference capital, lam * trades (hedge excluded)
+    n_entries: pd.Series  # positions opened per day (flat -> long or short)
     held: pd.DataFrame  # position held on each day, after the delay: +1, -1, 0
     etf: pd.DataFrame  # net position in each ETF, dollars per lam of capital (negative = short)
 
@@ -36,6 +38,26 @@ class Backtest:
     def cost(self) -> pd.Series:
         """Total daily cost, ``pnl_gross - pnl_net``."""
         return self.costs.sum(axis=1).rename("cost")
+
+    def daily(self) -> pd.DataFrame:
+        """Daily columns of the trial log (``trials.DAILY_COLUMNS``), as the C++ engine writes them.
+
+        The impact is linear in ``impact_eta``, so the net PnL of the low (eta x 0.5) and high (eta x 2) cost
+        scenarios follows from the impact of this run.
+        """
+        impact = self.costs["impact"]
+        return pd.DataFrame(
+            {
+                "pnl_gross": self.pnl_gross,
+                "pnl_net": self.pnl_net,
+                "turnover": self.turnover,
+                "cost": self.cost,
+                "pnl_net_low": self.pnl_net + 0.5 * impact,
+                "pnl_net_high": self.pnl_net - impact,
+                "n_open": self.n_long + self.n_short,
+                "n_entries": self.n_entries,
+            }
+        )
 
 
 def positions(
@@ -143,6 +165,7 @@ def backtest(
     costs = daily_costs(held, etf, data, lam, cost)
     index = data.returns.index
     trades = np.abs(np.diff(held, axis=0, prepend=0.0))
+    opened = (held != 0) & (np.vstack([np.zeros((1, held.shape[1])), held[:-1]]) == 0)
     return Backtest(
         pnl_gross=pd.Series(gross, index, name="pnl_gross"),
         pnl_net=pd.Series(gross - costs.sum(axis=1).to_numpy(), index, name="pnl_net"),
@@ -150,6 +173,8 @@ def backtest(
         n_long=pd.Series((held == 1).sum(axis=1), index, name="n_long"),
         n_short=pd.Series((held == -1).sum(axis=1), index, name="n_short"),
         trades=pd.Series(trades.sum(axis=1), index, name="trades"),
+        turnover=pd.Series(lam * trades.sum(axis=1), index, name="turnover"),
+        n_entries=pd.Series(opened.sum(axis=1), index, name="n_entries"),
         held=pd.DataFrame(held, index, data.returns.columns),
         etf=pd.DataFrame(etf, index, data.etf_returns.columns),
     )

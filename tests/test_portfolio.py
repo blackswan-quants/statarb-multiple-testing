@@ -52,6 +52,20 @@ def test_pnl_and_cost_by_hand() -> None:
     assert np.allclose(short.pnl_gross, -bt.pnl_gross)
 
 
+def test_turnover_and_positions_by_hand() -> None:
+    zero = frame([0.0] * 6, [0.0] * 6, [0.0] * 6)
+    #   stock 0: long on days 1-3;  stock 1: short on days 2-4;  stock 2: long on day 4 only
+    pos = frame([0, 1, 1, 1, 0, 0], [0, 0, -1, -1, -1, 0], [0, 0, 0, 0, 1, 0])
+    bt = backtest(pos, zero, inputs(zero, frame([0.0] * 6), zero + 0.001), lam=0.02, cost=HALF_SPREAD)
+    daily = bt.daily()
+    assert daily["n_open"].tolist() == [0, 1, 2, 2, 2, 0]
+    assert daily["n_entries"].tolist() == [0, 1, 1, 0, 1, 0]
+    # day 4: stock 0 closes and stock 2 opens, two positions of 2% each; day 5: two closes
+    assert np.allclose(daily["turnover"], [0, 0.02, 0.02, 0, 0.04, 0.04])
+    # holding period of the issue, mean n_open / mean n_entries: 7 position-days over 3 entries
+    assert np.isclose(daily["n_open"].mean() / daily["n_entries"].mean(), 7 / 3)
+
+
 def test_hedge_and_delay() -> None:
     e = frame([0.01, -0.02, 0.015, 0.0, 0.01, -0.01])
     one = frame([1.0] * 6)

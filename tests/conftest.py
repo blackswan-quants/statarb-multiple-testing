@@ -54,3 +54,21 @@ def write_engine_folder(data: EngineData, folder: Path) -> Path:
             na_rep="nan",
         )
     return folder
+
+
+def pnl_daily(gross: pd.Series, net: pd.Series | None = None) -> pd.DataFrame:
+    """Daily columns of the trial log for a synthetic PnL: no trading, so no cost and no positions."""
+    net = gross if net is None else net
+    zero = 0 * gross
+    return pd.DataFrame(
+        {
+            "pnl_gross": gross,
+            "pnl_net": net,
+            "turnover": zero,
+            "cost": gross - net,
+            "pnl_net_low": net,
+            "pnl_net_high": net,
+            "n_open": zero.astype(int),
+            "n_entries": zero.astype(int),
+        }
+    )

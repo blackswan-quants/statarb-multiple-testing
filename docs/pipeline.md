@@ -139,7 +139,7 @@ In `reference/qa_review.csv`, "keep" means "not in `return_fixes`": a kept day m
 
 **Two engines.** The C++ engine (`engine/`) runs every config of the grid. The Python reference
 (`signals`, `portfolio`, `costs`) covers only `etf` with the OU signal and exists for one reason: a parity test
-on that config (daily `pnl_gross` and `pnl_net` equal within 1e-8). Trials that run only in C++ (PCA,
+on that config (every daily column of the trial log equal within 1e-8). Trials that run only in C++ (PCA,
 `two_stage`, ablations) are trusted because the shared part matches.
 
 ## 3. Testing
@@ -149,7 +149,15 @@ into the trial log (ADR 0007). The wrapper refuses a config it cannot pass to th
 neither a flag nor equal to the engine's built-in value), so a trial's config always matches its PnL. Each trial
 records a `data_hash` of `data/engine`: the same config on changed data is a different trial.
 
-**From log to DSR.** `load_matrix` builds the T × N matrix of daily net returns (gross is reporting). From it:
+**What a trial stores (schema 3, #40).** Each day: `pnl_gross` and `pnl_net` (base cost), `turnover` (stock
+dollars traded over the reference capital, hedge excluded), `cost` (total base cost, as a return), `pnl_net_low`
+and `pnl_net_high` (net PnL with the impact at eta × 0.5 and eta × 2: the impact is linear in eta, so both come
+from the same run), `n_open` (positions open at the close) and `n_entries` (positions opened that day; holding
+period = mean `n_open` / mean `n_entries`). The record has `kind` (`trial`, `replay`, `placebo`) and `status`
+(`ok`, `failed`); trials of schema 1 and 2 read as `trial` and `ok`, and have only the two PnL columns.
+
+**From log to DSR.** `load_matrix` builds the T × N matrix of daily net returns (gross and the cost scenarios
+`net_low`, `net_high` are reporting). From it:
 PSR, SR0 and DSR with the raw number of trials, ONC clusters and `dsr_clustered` with the effective number of
 trials, PBO with CSCV (`statarb.judge`). Only the trials on the judged `data_hash` enter the matrix; a trial on
 other data (the dirty ETF run of 2026-12-06, an earlier freeze and cost model) still counts in the raw N. The

@@ -12,7 +12,8 @@
 //   --two-stage regresses on the sector ETF, then on the eigenportfolios of the ETF residuals (same rules).
 //   --signal picks the s-score: the OU fit (paper, default) or the zscore / naked ablations, which skip the
 //   kappa filter and the centring.
-//   --out runs the backtest and writes the daily PnL: date,pnl_gross,pnl_net. Thresholds, lam and the cost
+//   --out runs the backtest and writes the daily columns of the trial log (docs/trials.md): date, pnl_gross,
+//   pnl_net, turnover, cost, pnl_net_low, pnl_net_high, n_open, n_entries. Thresholds, lam and the cost
 //   default to the paper and costs.BASE (ADR 0001: 3 bps half spread, Almgren et al. 2005 impact, hedge and
 //   borrow cost; needs dollar_volume.csv);
 //   each flag is named after a key of the config of statarb/grid.py (--corr-window is pca_window, factors
@@ -295,10 +296,14 @@ int main(int argc, char** argv) {
             if (f == nullptr) {
                 throw std::runtime_error("cannot write " + out_path);
             }
-            std::fprintf(f, "date,pnl_gross,pnl_net\n");
+            // The impact is linear in impact_eta, so the low (eta x 0.5) and high (eta x 2) cost scenarios
+            // follow from the impact of this run without a second backtest
+            std::fprintf(f, "date,pnl_gross,pnl_net,turnover,cost,pnl_net_low,pnl_net_high,n_open,n_entries\n");
             for (Eigen::Index t = 0; t < bt.pnl_gross.size(); ++t) {
-                std::fprintf(f, "%s,%.17g,%.17g\n", in.returns.dates[static_cast<std::size_t>(t)].c_str(),
-                             bt.pnl_gross(t), bt.pnl_net(t));
+                std::fprintf(f, "%s,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%d,%d\n",
+                             in.returns.dates[static_cast<std::size_t>(t)].c_str(), bt.pnl_gross(t), bt.pnl_net(t),
+                             bt.turnover(t), bt.cost(t), bt.pnl_net(t) + 0.5 * bt.impact_cost(t),
+                             bt.pnl_net(t) - bt.impact_cost(t), bt.n_long(t) + bt.n_short(t), bt.n_entries(t));
             }
             std::fclose(f);
             const auto sharpe = [](const Eigen::VectorXd& r) {

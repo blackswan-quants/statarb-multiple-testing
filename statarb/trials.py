@@ -10,6 +10,7 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from statarb.config import ROOT
@@ -18,7 +19,21 @@ from statarb.errors import InvalidPnLError
 log = logging.getLogger(__name__)
 
 TRIALS = ROOT / "trials"
-SCHEMA_VERSION = 2  # 2 adds data_hash
+SCHEMA_VERSION = 3  # 2 adds data_hash; 3 adds kind, status and the daily columns after pnl_net
+
+# Daily columns of every trial's parquet besides the date (docs/trials.md)
+DAILY_COLUMNS = (
+    "pnl_gross",
+    "pnl_net",
+    "turnover",
+    "cost",
+    "pnl_net_low",
+    "pnl_net_high",
+    "n_open",
+    "n_entries",
+)
+KINDS = ("trial", "replay", "placebo")  # only "trial" is a candidate counted in N (GLOSSARY.md)
+STATUSES = ("ok", "failed")
 
 
 def canonical_json(config: dict[str, object]) -> str:
@@ -84,21 +99,32 @@ def _git(*args: str) -> str:
 
 
 def log_trial(
-    config: dict[str, object], pnl_gross: pd.Series, pnl_net: pd.Series, data_hash: str, root: Path = TRIALS
+    config: dict[str, object],
+    daily: pd.DataFrame,
+    data_hash: str,
+    root: Path = TRIALS,
+    kind: str = "trial",
+    status: str = "ok",
 ) -> str:
-    """Record one backtest run as ``<trial_id>.json`` (metadata) and ``<trial_id>.parquet`` (daily PnL).
+    """Record one backtest run as ``<trial_id>.json`` (metadata) and ``<trial_id>.parquet`` (daily columns).
 
     Parameters
     ----------
     config : dict[str, object]
         Everything that can change the PnL (period, universe, windows, thresholds, cost model, seed).
-    pnl_gross, pnl_net : pd.Series
-        Daily portfolio returns before and after costs, indexed by the same sorted, unique trading dates.
+    daily : pd.DataFrame
+        One row per trading day, indexed by sorted, unique dates, with exactly the columns `DAILY_COLUMNS`:
+        PnL gross and net of the base cost, turnover, cost, net PnL of the low and high cost scenarios,
+        positions open and opened (``docs/trials.md``).
     data_hash : str
         `data_hash` of the engine inputs the run read; kept apart from the config, which identifies the
         strategy, so the analysis can assert that all trials share one.
     root : Path
         Folder of the log, ``trials/`` by default (tests pass a temporary folder).
+    kind : str
+        ``"trial"`` (a candidate, counted in N), ``"replay"`` or ``"placebo"``.
+    status : str
+        ``"ok"`` or ``"failed"``.
 
     Returns
     -------
@@ -108,21 +134,24 @@ def log_trial(
     Raises
     ------
     InvalidPnLError
-        If the two series do not share the same sorted, unique dates or contain missing values.
+        If the columns are not `DAILY_COLUMNS`, the dates are not sorted and unique, or a value is missing.
 
     Notes
     -----
     Every run is logged, also with uncommitted changes: it still counts in N. Such runs get ``dirty: true``
     and a warning, since the commit alone cannot reproduce them. The parquet is written before the JSON, so a
-    JSON on disk always has its PnL.
+    JSON on disk always has its PnL. This ticket only records ``kind`` and ``status``: replay detection,
+    failed runs and placebo runs come later.
     """
-    if not pnl_gross.index.equals(pnl_net.index):
-        raise InvalidPnLError("pnl_gross and pnl_net must have the same dates")
-    dates = pd.DatetimeIndex(pnl_gross.index)
+    assert kind in KINDS, f"unknown kind {kind}"
+    assert status in STATUSES, f"unknown status {status}"
+    if tuple(daily.columns) != DAILY_COLUMNS:
+        raise InvalidPnLError(f"daily columns must be {DAILY_COLUMNS}, got {tuple(daily.columns)}")
+    dates = pd.DatetimeIndex(daily.index)
     if not (dates.is_monotonic_increasing and dates.is_unique):
         raise InvalidPnLError("dates must be sorted and unique")
-    if pnl_gross.isna().any() or pnl_net.isna().any():
-        raise InvalidPnLError("PnL has missing values: a day without positions has PnL 0")
+    if daily.isna().any().any():
+        raise InvalidPnLError("daily columns have missing values: a day without positions has PnL 0")
 
     h = config_hash(config)
     now = datetime.now(UTC)
@@ -131,10 +160,13 @@ def log_trial(
     if dirty:
         log.warning("Trial %s logged with uncommitted changes (dirty=true)", trial_id)
 
-    pnl = pd.DataFrame({"date": dates, "pnl_gross": pnl_gross.to_numpy(), "pnl_net": pnl_net.to_numpy()})
+    pnl = daily.reset_index(drop=True).assign(date=dates)[["date", *DAILY_COLUMNS]]
+    pnl[["n_open", "n_entries"]] = pnl[["n_open", "n_entries"]].astype("int64")
     record = {
         "schema_version": SCHEMA_VERSION,
         "trial_id": trial_id,
+        "kind": kind,
+        "status": status,
         "config": json.loads(canonical_json(config)),
         "config_hash": h,
         "data_hash": data_hash,
@@ -159,29 +191,36 @@ def log_trial(
 def load_index(root: Path = TRIALS) -> pd.DataFrame:
     """Read every ``<trial_id>.json`` into one row per trial, sorted by time.
 
-    Nested fields become columns: ``config.window``, ``summary.sharpe_net``, ...
+    Nested fields become columns: ``config.window``, ``summary.sharpe_net``, ... Trials of schema 1 and 2,
+    logged before ``kind`` and ``status`` existed, read as ``kind="trial"``, ``status="ok"``.
     """
     records = [json.loads(p.read_text()) for p in sorted(root.glob("*.json"))]
+    for r in records:
+        r.setdefault("kind", "trial")
+        r.setdefault("status", "ok")
     return pd.json_normalize(records)
 
 
-def load_matrix(kind: str = "net", root: Path = TRIALS) -> pd.DataFrame:
+def load_matrix(pnl: str = "net", root: Path = TRIALS) -> pd.DataFrame:
     """Daily returns of every trial as a T x N matrix: dates as rows, ``trial_id`` as columns.
 
     Parameters
     ----------
-    kind : str
-        ``"net"`` or ``"gross"``.
+    pnl : str
+        Which PnL: ``"gross"``, ``"net"`` (base cost), ``"net_low"`` or ``"net_high"`` (cost scenarios).
     root : Path
         Folder of the log, ``trials/`` by default.
 
     Returns
     -------
     pd.DataFrame
-        One column per trial in time order; NaN where a trial does not cover a date.
+        One column per trial in time order; NaN where a trial does not cover a date, and over all dates for
+        a trial of schema 1 or 2 asked for a cost scenario it did not record.
     """
-    cols = {
-        p.stem: pd.read_parquet(p, columns=["date", f"pnl_{kind}"]).set_index("date")[f"pnl_{kind}"]
-        for p in sorted(root.glob("*.parquet"))
-    }
+    column = f"pnl_{pnl}"
+    assert column in DAILY_COLUMNS, f"unknown PnL column {column}"
+    cols = {}
+    for p in sorted(root.glob("*.parquet")):
+        frame = pd.read_parquet(p).set_index("date")
+        cols[p.stem] = frame[column] if column in frame else pd.Series(np.nan, frame.index)
     return pd.DataFrame(cols)
