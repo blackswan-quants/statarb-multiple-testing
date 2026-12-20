@@ -30,6 +30,11 @@ _Avoid_: GICS sector, industry
 **Delisting return**:
 The return booked when a stock leaves the market while in the index, from its last real price.
 
+**Distribution in kind**:
+A payout to shareholders in shares of another company or of another share class, possibly with cash on the same day.
+The parent's return that day counts the distributed shares at their market price.
+_Avoid_: spin-off (only one kind), special dividend (cash only)
+
 ### Model
 
 **Factor**:
@@ -98,14 +103,17 @@ A trade's dollar size as a share of the stock's daily volume.
 **Capacity curve**:
 Net Sharpe ratio as a function of the reference capital, for reporting only.
 
+**Hedge trading cost**:
+The cost of changing the net position in each factor, whether the factor is an ETF or an eigenportfolio.
+
 **Borrow fee**:
-The daily cost of holding a short position, paid whether or not anything is traded that day.
+The daily cost of holding a short position, in a stock or in a factor, paid whether or not anything is traded that day.
 
 **Gross PnL**:
 A trial's daily return before any cost.
 
 **Net PnL**:
-A trial's daily return after half spread, impact, ETF trading cost and borrow fee.
+A trial's daily return after half spread, impact, hedge trading cost and borrow fee.
 
 **Base cost model**:
 The cost model fixed before the grid is run. Selection always uses PnL net of it.

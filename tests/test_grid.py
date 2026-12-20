@@ -93,9 +93,25 @@ def test_run_grid_logs_every_trial(folder: Path, tmp_path: Path) -> None:
                 "capital": 30_000_000,
                 "volume": "mean",
                 "volume_days": 10,
+                "etf_bps": 2,
+                "borrow_bps": 40,
             },
         },
         {"cost": FIXED},
+        {  # the base cost model of ADR 0001, written out
+            "cost": {
+                "spread": 3,
+                "impact": "vol",
+                "impact_eta": 0.036,
+                "impact_exp": 0.6,
+                "vol_days": 20,
+                "capital": 100_000_000,
+                "volume": "median",
+                "volume_days": 20,
+                "etf_bps": 1,
+                "borrow_bps": 25,
+            }
+        },
         {"cost": {**BASE, "impact": "vol", "impact_eta": 0.1, "vol_days": 60}},
     ],
 )
@@ -112,7 +128,7 @@ def test_cpp_engine_matches_the_python_reference(folder: Path, changes: Config) 
 @needs_engine
 @pytest.mark.parametrize(
     "cost",
-    [{**BASE, "etf_bps": 5}, {**BASE, "borrow_fee": 25}],  # a value the engine lacks, a key it does not know
+    [{**BASE, "spread": "corwin_schultz"}, {**BASE, "borrow_fee": 25}],  # a spread model it lacks, a new key
 )
 def test_cpp_engine_refuses_a_config_it_cannot_honour(folder: Path, cost: Config) -> None:
     with pytest.raises(EngineError):

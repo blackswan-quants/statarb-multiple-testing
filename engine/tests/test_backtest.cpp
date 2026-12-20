@@ -126,14 +126,15 @@ TEST_CASE("daily_volume and rolling_volatility use the previous days only", "[ba
                                      1e-12));
 }
 
-TEST_CASE("the base cost adds the Almgren-Chriss impact", "[backtest]") {
+TEST_CASE("the earlier base cost adds the Almgren-Chriss impact", "[backtest]") {
     // One stock opened on day 2 and closed on day 4; spread 0.4%, daily volume 50 M$ on every earlier day.
     Case c = make_case(column({0.0, 0.0, -1.5, -1.0, 0.0, 0.0}), column({0.0, 0.0, 0.01, 0.0, 0.0, 0.0}),
                        column({0.004, 0.004, 0.004, 0.004, 0.004, 0.004}));
     c.inputs.dollar_volume.values = Eigen::MatrixXd::Constant(6, 1, 5e7);
     c.inputs.returns.values = Eigen::MatrixXd::Zero(6, 1);
 
-    engine::TradeParams base;  // lam 0.02, BASE cost: capital 100 M$, median of 20 days, linear impact
+    engine::TradeParams base;  // lam 0.02, earlier base: capital 100 M$, impact on the spread, linear
+    base.cost = engine::earlier_cost();
     base.cost.volume_days = 2;
     const engine::Backtest bt = engine::backtest(c.signals, c.inputs, 0, base);
 
@@ -154,10 +155,81 @@ TEST_CASE("the base cost adds the Almgren-Chriss impact", "[backtest]") {
     REQUIRE_THAT(bt2.spread_cost(2), WithinAbs(0.02 * 5e-4, 1e-15));
     REQUIRE_THAT(bt2.impact_cost(2), WithinAbs(0.02 * 2.0 * 0.004 * std::sqrt(4.0), 1e-15));
 
-    // what the engine does not price yet is refused, not ignored
-    engine::TradeParams borrow = base;
-    borrow.cost.borrow_bps = 50.0;
-    REQUIRE_THROWS_AS(engine::backtest(c.signals, c.inputs, 0, borrow), engine::InputError);
     c.inputs.dollar_volume = engine::Table{};
     REQUIRE_THROWS_AS(engine::backtest(c.signals, c.inputs, 0, base), engine::InputError);
+}
+
+TEST_CASE("hedge trading cost and borrow fee of the ETF hedge on a hand-made case", "[backtest]") {
+    // Two stocks hedged with the same ETF (column 0 of two). Row 0: stock 0 long (beta 1.2), stock 1 short
+    // (beta 0.8): net ETF position -(1.2 - 0.8) = -0.4. Row 1: stock 1 closes, stock 0 holds with beta 1.5:
+    // net -1.5. Row 2: stock 0 closes: net 0.
+    Eigen::MatrixXd s(3, 2), beta(3, 2);
+    s << -1.5, 1.6, -1.0, 0.4, 0.0, 0.0;
+    beta << 1.2, 0.8, 1.5, 0.8, 1.5, 0.8;
+    Case c = make_case(s, Eigen::MatrixXd::Zero(3, 2), Eigen::MatrixXd::Constant(3, 2, 0.004));
+    c.signals.beta = beta;
+    c.inputs.sector.values = Eigen::MatrixXd::Zero(3, 2);
+    c.inputs.etf_returns.values = Eigen::MatrixXd::Zero(3, 2);
+
+    engine::TradeParams trade = half_spread();
+    trade.cost.spread_bps = 0.0;
+    trade.cost.etf_bps = 2.0;
+    trade.cost.borrow_bps = 25.0;
+    const engine::Backtest bt = engine::backtest(c.signals, c.inputs, 0, trade);
+
+    // hedge leg: lam x |change of the net ETF position| x 2 bps; the change is 0.4, 1.1, 1.5
+    REQUIRE_THAT(bt.etf_cost(0), WithinAbs(1.6e-6, 1e-15));
+    REQUIRE_THAT(bt.etf_cost(1), WithinAbs(4.4e-6, 1e-15));
+    REQUIRE_THAT(bt.etf_cost(2), WithinAbs(6.0e-6, 1e-15));
+    // borrow: lam x (short stocks + net short ETF) x 25 bps / 252; short 1 + 0.4, then 1.5, then nothing
+    REQUIRE_THAT(bt.borrow_cost(0), WithinAbs(0.02 * 1.4 * 25e-4 / 252, 1e-15));
+    REQUIRE_THAT(bt.borrow_cost(1), WithinAbs(0.02 * 1.5 * 25e-4 / 252, 1e-15));
+    REQUIRE_THAT(bt.borrow_cost(2), WithinAbs(0.0, 1e-15));
+    REQUIRE_THAT(bt.cost(1), WithinAbs(bt.etf_cost(1) + bt.borrow_cost(1), 1e-15));  // no stock-leg cost
+}
+
+namespace {
+
+// Dollar loadings of one row: stocks (with an s-score that row) and their dollars of each eigenportfolio.
+engine::FactorExposure exposure(std::vector<Eigen::Index> stocks, const Eigen::MatrixXd& dollars) {
+    return engine::FactorExposure{std::move(stocks), dollars};
+}
+
+}  // namespace
+
+TEST_CASE("hedge trading cost of the eigenportfolio hedge counts the exposure the trades change", "[backtest]") {
+    // One eigenportfolio, re-estimated every row: its sign flips on row 1. Row 0: stock 0 opens long, 2 $ of
+    // factor per $ of stock. Row 1: stock 1 opens long (3 $); stock 0 holds, its loading now -2.2 (flipped
+    // sign): no trade, no cost. Row 2: stock 0 closes on a NaN s-score (no loading that row: its row 1
+    // loading, 2.2, counts alone) and stock 1 closes on its threshold with the loading of row 2, 2.5.
+    Eigen::MatrixXd s(3, 2);
+    s << -1.5, 0.0, -1.0, -1.5, kNaN, 0.0;
+    Case c = make_case(s, Eigen::MatrixXd::Zero(3, 2), Eigen::MatrixXd::Constant(3, 2, 0.004));
+    c.signals.beta = Eigen::MatrixXd::Constant(3, 2, kNaN);  // PCA: no ETF
+    c.signals.factor_dollars = {exposure({0, 1}, column({2.0, 0.7})), exposure({0, 1}, column({-2.2, 3.0})),
+                                exposure({1}, column({2.5}))};
+
+    engine::TradeParams trade = half_spread();
+    trade.cost.spread_bps = 0.0;
+    trade.cost.etf_bps = 2.0;
+    trade.cost.borrow_bps = 25.0;
+    const engine::Backtest bt = engine::backtest(c.signals, c.inputs, 0, trade);
+    REQUIRE_THAT(bt.etf_cost(0), WithinAbs(0.02 * 2.0 * 2e-4, 1e-15));
+    REQUIRE_THAT(bt.etf_cost(1), WithinAbs(0.02 * 3.0 * 2e-4, 1e-15));
+    REQUIRE_THAT(bt.etf_cost(2), WithinAbs(0.02 * 4.7 * 2e-4, 1e-15));
+    REQUIRE_THAT(bt.borrow_cost.cwiseAbs().maxCoeff(), WithinAbs(0.0, 1e-15));  // eigenportfolios pay no borrow
+
+    // An eigenvector has no sign: flipping the factor on every row changes nothing
+    for (engine::FactorExposure& e : c.signals.factor_dollars) {
+        e.dollars = -e.dollars;
+    }
+    const engine::Backtest flipped = engine::backtest(c.signals, c.inputs, 0, trade);
+    REQUIRE(flipped.etf_cost.isApprox(bt.etf_cost));
+
+    // Trades with opposite exposures net out: two longs with loadings 1.5 and -1.5 trade no factor
+    Case net = make_case(column({-1.5}).replicate(1, 2), Eigen::MatrixXd::Zero(1, 2),
+                         Eigen::MatrixXd::Constant(1, 2, 0.004));
+    net.signals.beta = Eigen::MatrixXd::Constant(1, 2, kNaN);
+    net.signals.factor_dollars = {exposure({0, 1}, column({1.5, -1.5}))};
+    REQUIRE_THAT(engine::backtest(net.signals, net.inputs, 0, trade).etf_cost(0), WithinAbs(0.0, 1e-15));
 }

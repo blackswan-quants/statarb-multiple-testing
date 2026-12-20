@@ -157,8 +157,8 @@ fall in one cluster, so the effective N does not move.
 
 1. Review lists: write the correction rule first, classify every flagged day, sample check, corrections in
    `reference/`, then freeze `data/engine` (`data_hash`). Done in #16, see "Data freeze" above.
-2. Final base cost model: pending `etf_bps`, `borrow_bps`, `volume_days`, and the Abdi-Ranaldo spread that is 0
-   on about 45% of stock-days (ADR 0001).
+2. Final base cost model, values from sources only (ADR 0001), with the hedge trading cost and the borrow fee in
+   the C++ engine. Done in #17.
 3. `two_stage` and the ablation signals in the C++ engine. Done in #18.
 4. Wrapper to `log_trial` with `data_hash`, and the parity test. Done in #19.
 5. Remove the dummy trial, the one exception to ADR 0007, before anything runs. Done in #20.
