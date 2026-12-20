@@ -163,6 +163,70 @@ def sr0_bootstrap(m: pd.DataFrame, block: int = 20, n_boot: int = 500, seed: int
     return float(best.mean())
 
 
+def sharpe_ci(
+    r: pd.Series | np.ndarray, block: int = 20, n_boot: int = 1000, seed: int = 0, level: float = 0.95
+) -> tuple[float, float]:
+    """Confidence interval of the per-period Sharpe ratio, by moving block bootstrap (percentile method).
+
+    Parameters
+    ----------
+    r : pd.Series | np.ndarray
+        Returns of one strategy, without missing values.
+    block : int
+        Block length in days, as in `sr0_bootstrap`.
+    n_boot : int
+        Number of resamples.
+    seed : int
+        Seed of the generator.
+    level : float
+        Coverage of the interval.
+
+    Returns
+    -------
+    tuple[float, float]
+        Lower and upper bound; multiply by sqrt(252) to annualize daily returns.
+
+    Notes
+    -----
+    The returns are not demeaned (unlike `sr0_bootstrap`): the interval is around the trial's own Sharpe.
+    """
+    x = np.asarray(r, dtype=float)
+    assert not np.isnan(x).any(), "the returns must have no missing values"
+    t = len(x)
+    rng = np.random.default_rng(seed)
+    starts = rng.integers(0, t - block + 1, (n_boot, -(-t // block)))
+    s = x[(starts[:, :, None] + np.arange(block)).reshape(n_boot, -1)[:, :t]]
+    srs = s.mean(axis=1) / s.std(axis=1, ddof=1)
+    lo, hi = np.quantile(srs, [(1 - level) / 2, (1 + level) / 2])
+    return float(lo), float(hi)
+
+
+BLOCKS = (5, 10, 20, 40)
+
+
+def default_block(holding_period: float | None) -> int:
+    """Pick the bootstrap block: the smallest of `BLOCKS` not shorter than the median holding period.
+
+    Parameters
+    ----------
+    holding_period : float | None
+        Median holding period of the trials in days (mean n_open / mean n_entries of each trial); None while
+        the trials do not log positions.
+
+    Returns
+    -------
+    int
+        Block length in days; 20 without a holding period, the longest block above 40 days.
+
+    Notes
+    -----
+    A block shorter than a position would cut the autocorrelation that the position creates in the PnL.
+    """
+    if holding_period is None:
+        return 20
+    return next((b for b in BLOCKS if b >= holding_period), BLOCKS[-1])
+
+
 def n_eff_corr(corr: pd.DataFrame) -> float:
     """Estimate the independent trials from the average correlation, ``ρ̄ + (1 - ρ̄) M`` (App. A.3 eq. 9).
 

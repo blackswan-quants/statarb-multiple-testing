@@ -1,4 +1,4 @@
-"""M2 judgement of the trial log: DSR with the raw N and with ONC clusters, and PBO (CSCV), on the net PnL."""
+"""Judgement of the trial log: DSR (raw N, ONC clusters), PBO (CSCV), Sharpe intervals and SR0 by block."""
 
 from __future__ import annotations
 
@@ -10,7 +10,17 @@ from pathlib import Path
 import pandas as pd
 
 from statarb.config import DATA, setup_logging
-from statarb.dsr import dsr, dsr_clustered, onc, sharpe_moments
+from statarb.dsr import (
+    BLOCKS,
+    default_block,
+    dsr,
+    dsr_clustered,
+    onc,
+    sharpe_ci,
+    sharpe_moments,
+    sr0,
+    sr0_bootstrap,
+)
 from statarb.errors import MatrixError
 from statarb.pbo import pbo
 from statarb.trials import TRIALS, data_hash, load_index, load_matrix
@@ -142,6 +152,19 @@ def judge(dhash: str, root: Path = TRIALS) -> Judgement:
     )
 
 
+def sharpe_intervals(m: pd.DataFrame, block: int) -> pd.DataFrame:
+    """Annualized Sharpe ratio of each trial (column of ``m``) with its 95% block bootstrap interval."""
+    rows = {c: (sharpe_moments(m[c])[0], *sharpe_ci(m[c], block)) for c in m}
+    return pd.DataFrame.from_dict(rows, orient="index", columns=["sharpe", "lo", "hi"]).mul(252**0.5)
+
+
+def sr0_by_block(m: pd.DataFrame) -> pd.Series:
+    """Annualized SR0 of the trials in ``m``: the formula, then the bootstrap for each block of `BLOCKS`."""
+    srs = m.mean() / m.std()
+    out = {"formula": sr0(float(srs.var()), m.shape[1])} | {f"boot_{b}": sr0_bootstrap(m, b) for b in BLOCKS}
+    return pd.Series(out, name="sr0").mul(252**0.5)
+
+
 def main() -> None:
     """Check the matrix of the trials on the current ``data/engine``, judge them and print the result."""
     setup_logging()
@@ -157,10 +180,17 @@ def main() -> None:
     )
     j = judge(dhash)
     index = load_index().set_index("trial_id")
-    table = index.loc[load_matrix().columns, ["config.factors", "config.signal", "summary.sharpe_net"]]
-    log.info("trials:\n%s", table.to_string())
+    ids = check.trials
+    names = index.loc[ids, "config.factors"] + " " + index.loc[ids, "config.signal"]
+    block = default_block(None)  # trials do not log positions before schema 3
+    gross, net = (load_matrix(k)[ids].dropna().rename(columns=names.to_dict()) for k in ("gross", "net"))
+    ci = pd.concat({"gross": sharpe_intervals(gross, block), "net": sharpe_intervals(net, block)}, axis=1)
     log.info("%s", j)
-    log.info("best %s, annual net Sharpe %.2f", index.loc[j.best, "config.factors"], j.sr_best * 252**0.5)
+    print(f"\nAnnual Sharpe with 95% block bootstrap intervals (block {block}), {len(ids)} trials:")
+    print(ci.round(2).to_string())
+    print(f"\nAnnual SR0 on net PnL, formula and bootstrap by block (default {block}):")
+    print(sr0_by_block(net).round(2).to_string())
+    print(f"\nBest: {names[j.best]}, annual net Sharpe {j.sr_best * 252**0.5:.2f}")
 
 
 if __name__ == "__main__":

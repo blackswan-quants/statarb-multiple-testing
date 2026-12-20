@@ -6,6 +6,7 @@ import pytest
 from conftest import pnl_daily
 
 from statarb.dsr import (
+    default_block,
     dsr,
     dsr_clustered,
     expected_max,
@@ -13,6 +14,7 @@ from statarb.dsr import (
     n_eff_eigen,
     onc,
     psr,
+    sharpe_ci,
     sharpe_moments,
     sr0,
     sr0_bootstrap,
@@ -89,3 +91,16 @@ def test_effective_trials() -> None:
     assert n_eff_eigen(m.corr()) == pytest.approx(3, abs=1)
     assert n_eff_corr(m.corr()) > 15  # the average correlation misses the block structure
     assert dsr_clustered(m, labels) < 0.95
+
+
+def test_default_block_is_the_smallest_not_shorter_than_the_holding_period() -> None:
+    assert [default_block(h) for h in (12, 3, 50, 10, None)] == [20, 5, 40, 10, 20]
+
+
+def test_sharpe_ci_covers_the_true_sharpe_and_shrinks_with_t() -> None:
+    true_sr = 0.05  # daily, about 0.8 annualized
+    rng = np.random.default_rng(1)
+    cis = [sharpe_ci(rng.normal(true_sr * 0.01, 0.01, 1000), n_boot=500, seed=s) for s in range(40)]
+    assert sum(lo < true_sr < hi for lo, hi in cis) >= 34  # 95% coverage, 38 expected
+    short, long = (sharpe_ci(rng.normal(true_sr * 0.01, 0.01, t)) for t in (500, 4000))
+    assert long[1] - long[0] < 0.5 * (short[1] - short[0])  # width ~ 1 / sqrt(T)
