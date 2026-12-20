@@ -166,7 +166,7 @@ ETF baseline (`statarb.baseline`) is reporting only and never writes to the log.
 5. Remove the dummy trial, the one exception to ADR 0007, before anything runs. Done in #20.
 6. ADR 0002 accepted, `grid.py` and `docs/grid.md` updated to 9 trials, commit and tag `m2-grid`
    (pre-registration). Done in #15.
-7. Run the grid, then DSR (raw and clustered) and PBO.
+7. Run the grid, then DSR (raw and clustered) and PBO. Done in #15, see `docs/results.md`.
 8. M4: one run on the holdout.
 
 Steps 1-5 can run in parallel; step 6 needs all of them closed. Changing data or costs after step 6 means
