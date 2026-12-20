@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "trial_id": "20261220T003749797850Z_e4ec58ad9f41",
+  "config": {
+    "b_max": 0.9672,
+    "center_m": true,
+    "cost": {
+      "borrow_bps": 25,
+      "capital": 100000000,
+      "etf_bps": 1,
+      "impact": "vol",
+      "impact_eta": 0.036,
+      "impact_exp": 0.6,
+      "spread": 3,
+      "vol_days": 20,
+      "volume": "median",
+      "volume_days": 20
+    },
+    "delay": 0,
+    "end": "2022-12-30",
+    "factors": "etf",
+    "lam": 0.02,
+    "pca_window": 252,
+    "s_bc": 0.75,
+    "s_bo": 1.25,
+    "s_sc": 0.5,
+    "s_so": 1.25,
+    "signal": "zscore",
+    "start": "2006-01-03",
+    "window": 60
+  },
+  "config_hash": "e4ec58ad9f41f30c941b72d05c8882d56a2fb3d203aa5a426401c2d3548f0ec5",
+  "data_hash": "213beda0398b916d6feaa6f9b255f8cbfd530c46365674886bff482c7e2c3faf",
+  "commit": "b0224cbf5c52e1f5a6a5b568b8eb288743b5a8f9",
+  "dirty": false,
+  "timestamp_utc": "2026-12-20T00:37:49.797850Z",
+  "summary": {
+    "n_days": 4279,
+    "sharpe_gross": 0.6557209040338562,
+    "sharpe_net": -0.5385239002529484,
+    "max_drawdown_gross": -0.5616534349970789,
+    "max_drawdown_net": -0.9108789197320124
+  }
+}
