@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # The grid varies only the factors
@@ -14,7 +14,8 @@ The factor axis is the one place where the grid goes beyond the paper on purpose
 edge) and `two_stage` (sector ETF, then PCA of the residuals) are not in Avellaneda and Lee, whose PCA versions are
 the replication trials. Factor choice is the question the project wants to put through multiple testing.
 
-Person A agreed on 2026-12-19; needs the agreement of person B before M2, like any change to the grid.
+Person A agreed on 2026-12-19 and accepted it on 2026-12-20 as repo lead, without an explicit agreement of
+person B. Pre-registered with the tag `m2-grid`; any later change to the grid is logged and counts in N.
 
 ## Considered options
 

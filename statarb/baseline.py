@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import sys
 from dataclasses import dataclass
 
 import numpy as np
@@ -24,7 +23,7 @@ from statarb.costs import (
 from statarb.grid import make_config, run_config
 from statarb.portfolio import Backtest
 from statarb.signals import EngineData, load_engine_inputs, rolling_signals
-from statarb.trials import data_hash, log_trial, max_drawdown, sharpe
+from statarb.trials import max_drawdown, sharpe
 
 log = logging.getLogger(__name__)
 
@@ -142,27 +141,24 @@ def report_costs(bt: Backtest, data: EngineData, lam: float, first: pd.Timestamp
 
 
 def main() -> None:
-    """Run the ETF baseline on ``data/engine``, log it as a trial and report it against the paper.
+    """Run the ETF baseline on ``data/engine`` and report it against the paper.
 
     Notes
     -----
-    Running it logs a trial, which counts in N (``docs/trials.md``). ``--no-log`` re-prints a run that is
-    already in the log: the run is deterministic, so the numbers are the same. The logged net PnL uses the
-    base cost model; the other cost scenarios (``costs.SCENARIOS``) and the capacity curve are reporting
-    only, outside N, and never logged. The paper's 5 bps per trade is the one to compare with the paper.
+    Reporting only: it never writes to the trial log. The same config is the grid's `etf` trial, logged by
+    ``statarb.grid`` (one writer, ADR 0007). The other cost scenarios (``costs.SCENARIOS``) and the capacity
+    curve are outside N. The paper's 5 bps per trade is the one to compare with the paper.
     """
     setup_logging()
     data = load_engine_inputs(DATA / "engine")
     config = make_config()
     bt = run_config(data, config)
-    if "--no-log" not in sys.argv:
-        log.info("trial %s logged", log_trial(config, bt.pnl_gross, bt.pnl_net, data_hash(DATA / "engine")))
     active = ((bt.n_long + bt.n_short) != 0).to_numpy()
     first = pd.DatetimeIndex(bt.n_long.index)[int(active.argmax())]  # skip days before the first window
     rows = {"gross": bt.pnl_gross}
     for name, model in SCENARIOS.items():
         rows[f"net, {name}"] = net_of(bt, data, config["lam"], model)[0]
-    assert np.allclose(rows["net, base"], bt.pnl_net), "the logged net is not the base scenario"
+    assert np.allclose(rows["net, base"], bt.pnl_net), "the net PnL is not the base scenario"
     rows = {name: pnl.loc[first:] for name, pnl in rows.items()}
     table = pd.DataFrame({name: vars(stats(pnl)) for name, pnl in rows.items()}).T
     shown = [

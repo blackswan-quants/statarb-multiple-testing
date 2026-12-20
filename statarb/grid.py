@@ -1,6 +1,6 @@
 """Grid of configurations: every combination of the axes is a trial, counted in N (``docs/grid.md``).
 
-PROPOSAL for milestone M2: to be agreed with persons A and B, then committed and tagged (pre-registration).
+Pre-registered for milestone M2 (ADR 0002): 9 trials, one axis (the factors) plus the extra trials.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ import json
 import logging
 import os
 import subprocess
+import sys
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
@@ -83,16 +84,10 @@ def b_noise(window: int, q: float = 0.05, n: int = 100_000, seed: int = 0) -> fl
 
 B_NOISE = {60: 0.718, 100: 0.826}  # b_noise(60), b_noise(100): kappa > 84 and > 48
 
-# Each level is a set of parameter changes, so that parameters that go together (window and its filter)
-# move together. PROPOSAL, to be agreed with the team before M2.
+# Each level is a set of parameter changes. ADR 0002: the grid varies only the factors, every other parameter
+# stays at the paper's value; the window, filter, threshold and centring axes are an extension for later.
 AXES: dict[str, list[Config]] = {
     "factors": [{"factors": f} for f in ("etf", "pca_mp", "two_stage")],
-    "window_filter": [{"window": w, "b_max": b} for w in (60, 100) for b in (b_max_for(w), B_NOISE[w])],
-    "thresholds": [
-        {"s_bo": o, "s_so": o, "s_bc": bc, "s_sc": sc}
-        for o, bc, sc in ((1.25, 0.75, 0.50), (1.00, 0.50, 0.25), (1.50, 1.00, 0.75))
-    ],
-    "center_m": [{"center_m": True}, {"center_m": False}],
 }
 
 # Trials outside the product of the axes, at the paper's parameters, each with its reason.
@@ -281,10 +276,10 @@ def grid_markdown(configs: list[Config]) -> str:
         for c in configs
     )
     n_axes = len(expand())
-    return f"""# Grid of configurations (proposal for M2)
+    return f"""# Grid of configurations (M2, pre-registered)
 
-**Status: proposal, not pre-registered.** When persons A and B agree, commit it and tag the commit: the grid
-hash below identifies it. Every trial added later is logged with date and reason and counts in N.
+**Status: pre-registered** (ADR 0002, tag `m2-grid`). The grid hash below identifies it. Every trial added
+later is logged with date and reason and counts in N.
 
 The grid is the product of the axes ({n_axes} trials) plus {len(EXTRA)} extra trials at the paper's
 parameters, so **N = {len(configs)}**.
@@ -300,13 +295,9 @@ Grid hash: `{grid_hash(configs)}`
   previous {DEFAULTS["pca_window"]} days, factors above the Marchenko-Pastur edge (theory, not tuned);
   `two_stage` sector ETF first, then PCA of the residuals with the factors above the Marchenko-Pastur edge;
   each stock is regressed on its ETF and those factors together (one OLS).
-- **window_filter**: estimation window and filter on b. For each window two filters: the paper's rule,
-  reversion within half the window (`b_max_for`: kappa > 8.4 at 60 days, lets through 98.5% of pure-noise
-  windows, so it does almost nothing), and the filter calibrated on noise (`b_noise`: lets through 5% of
-  pure-noise windows, kappa > 84 at 60 days and > 48 at 100).
-- **thresholds** are `s_bo, s_so, s_bc, s_sc`: open long if s < -s_bo, open short if s > s_so, close a short
-  if s < s_bc, close a long if s > -s_sc (paper: 1.25, 1.25, 0.75, 0.50).
-- **center_m**: subtract the cross-sectional mean of m before the s-score (paper, eq. 18).
+- Every other parameter is the paper's: thresholds `s_bo, s_so, s_bc, s_sc` = 1.25, 1.25, 0.75, 0.50 (open
+  long if s < -s_bo, open short if s > s_so, close a short if s < s_bc, close a long if s > -s_sc), window
+  60, `b_max` 0.9672 (reversion within half the window), centring of m (paper, eq. 18).
 
 ## Extra trials
 
@@ -326,8 +317,10 @@ Same thresholds as the OU; no kappa filter and no centring of m, which belong to
   cost model ({cost}). Formulas and sources in `docs/costs.md`. The selection uses the net of this cost model.
 - **Reporting only, outside N:** the other cost scenarios ({scenarios}), the capacity curve (reference capital
   from 10 M$ to 1 B$) and execution at t+1 (`delay` = 1).
-- **Left out on purpose:** windows between 60 and 100 and other thresholds (near-duplicate trials that inflate
-  N); the paper's 45, 65 and 75% variance levels (we replicate its final choice, 55%, not its search).
+- **Left out on purpose:** the window, filter, threshold and centring axes of the earlier 78-trial proposal
+  (an extension of the paper, for after this phase: their trials will add to the same count); the filter
+  calibrated on noise (`b_noise`), since the paper's filter is kept for pure replication; the paper's 45, 65
+  and 75% variance levels (we replicate its final choice, 55%, not its search).
 
 ## Trials
 
@@ -338,11 +331,13 @@ Same thresholds as the OU; no kappa filter and no centring of m, which belong to
 
 
 def main() -> None:
-    """Write the proposed grid to ``docs/grid.md`` and log the number of trials."""
+    """Write the grid to ``docs/grid.md``; with ``--run``, run every trial in the C++ engine and log it."""
     setup_logging()
     configs = planned()
     (ROOT / "docs" / "grid.md").write_text(grid_markdown(configs), encoding="utf-8")
     log.info("docs/grid.md written: N = %d, grid hash %s", len(configs), grid_hash(configs)[:12])
+    if "--run" in sys.argv[1:]:
+        run_grid(configs)
 
 
 if __name__ == "__main__":

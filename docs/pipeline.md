@@ -87,8 +87,9 @@ the lines `<file name> <sha256 of the file>`, sorted by name and joined by newli
 
 `data_hash` at the freeze: `47b90bc4551a60bf6e055f39989e45d30f3ad847c7a2f2d1c3f67eee57a94806`
 
-The distributions of issue #22 change the returns, so `data/engine` is frozen again before the grid (#15):
-`data_hash` after #22: `2cba9bd23b35f73e206b957bce896ec995f01282fefe2b9b0f9909acb57039df`.
+The distributions of issue #22 change the returns, and through them the sector proxy and the spread estimate,
+so `data/engine` was frozen again before the grid (#15), rebuilt twice byte for byte:
+`data_hash` after #22: `213beda0398b916d6feaa6f9b255f8cbfd530c46365674886bff482c7e2c3faf`.
 
 **Distributions in kind (issue #22).** Tiingo books shares of another company or class as a cash dividend
 worth the when-issued price of the day before (or nothing, for a merger leg), and WIKI and Yahoo do the same, so
@@ -150,8 +151,9 @@ records a `data_hash` of `data/engine`: the same config on changed data is a dif
 
 **From log to DSR.** `load_matrix` builds the T × N matrix of daily net returns (gross is reporting). From it:
 PSR, SR0 and DSR with the raw number of trials, ONC clusters and `dsr_clustered` with the effective number of
-trials, PBO with CSCV. Duplicates (the ETF baseline and the grid's `etf` trial share a config) add to raw N but
-fall in one cluster, so the effective N does not move.
+trials, PBO with CSCV (`statarb.judge`). Only the trials on the judged `data_hash` enter the matrix; a trial on
+other data (the dirty ETF run of 2026-12-06, an earlier freeze and cost model) still counts in the raw N. The
+ETF baseline (`statarb.baseline`) is reporting only and never writes to the log.
 
 ## 4. Order to M2
 
@@ -162,8 +164,8 @@ fall in one cluster, so the effective N does not move.
 3. `two_stage` and the ablation signals in the C++ engine. Done in #18.
 4. Wrapper to `log_trial` with `data_hash`, and the parity test. Done in #19.
 5. Remove the dummy trial, the one exception to ADR 0007, before anything runs. Done in #20.
-6. ADR 0002 agreed by person B, `grid.py` and `docs/grid.md` updated to 9 trials, commit and tag
-   (pre-registration).
+6. ADR 0002 accepted, `grid.py` and `docs/grid.md` updated to 9 trials, commit and tag `m2-grid`
+   (pre-registration). Done in #15.
 7. Run the grid, then DSR (raw and clustered) and PBO.
 8. M4: one run on the holdout.
 
