@@ -11,3 +11,7 @@ class InvalidPnLError(ValueError):
 
 class EngineError(RuntimeError):
     """The C++ engine failed, or ran a config other than the one asked for."""
+
+
+class MatrixError(ValueError):
+    """The trial matrix of one data_hash has misaligned dates, gaps or trials without PnL."""
