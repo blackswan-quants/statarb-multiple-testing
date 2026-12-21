@@ -2,6 +2,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 from conftest import write_engine_folder
 
@@ -12,6 +13,8 @@ from statarb.grid import (
     DEFAULTS,
     EXTRA,
     Config,
+    Daily,
+    Engine,
     b_max_for,
     b_noise,
     cpp_engine,
@@ -24,8 +27,9 @@ from statarb.grid import (
     python_engine,
     run_grid,
 )
+from statarb.judge import check_matrix
 from statarb.signals import EngineData
-from statarb.trials import config_hash, data_hash, load_index
+from statarb.trials import config_hash, data_hash, load_index, load_matrix
 
 needs_engine = pytest.mark.skipif(
     engine_binary() is None, reason="engine_run not built: set STATARB_ENGINE_RUN or build it into build/"
@@ -61,15 +65,55 @@ def test_unknown_parameter_is_refused() -> None:
         make_config(windw=60)
 
 
-def test_run_grid_logs_every_trial(folder: Path, tmp_path: Path) -> None:
+def four_configs() -> list[Config]:
     levels = expand(
         {"center_m": [{"center_m": True}, {"center_m": False}], "s_bo": [{"s_bo": 1.25}, {"s_bo": 1.0}]}
     )
-    configs = [period(**{k: v for k, v in c.items() if k not in ("start", "end")}) for c in levels]
-    ids = run_grid(configs, folder, engine=python_engine, root=tmp_path / "trials")
+    return [period(**{k: v for k, v in c.items() if k not in ("start", "end")}) for c in levels]
+
+
+def test_run_grid_logs_every_trial(folder: Path, tmp_path: Path) -> None:
+    ids = run_grid(four_configs(), folder, engine=python_engine, root=tmp_path / "trials", workers=2)
     index = load_index(tmp_path / "trials")
     assert len(ids) == len(index) == 4 and index["config.window"].eq(60).all()
     assert index["data_hash"].eq(data_hash(folder)).all()
+
+
+def test_parallel_grid_gives_the_trials_of_the_sequential_one(folder: Path, tmp_path: Path) -> None:
+    def pnl_by_config(workers: int) -> pd.DataFrame:
+        root = tmp_path / f"trials_{workers}"
+        run_grid(four_configs(), folder, engine=python_engine, root=root, workers=workers)
+        names = load_index(root).set_index("trial_id")["config_hash"]
+        return load_matrix("net", root).rename(columns=names.to_dict()).sort_index(axis=1)
+
+    sequential, parallel = pnl_by_config(1), pnl_by_config(3)
+    assert sequential.shape == (200, 4)
+    assert sequential.equals(parallel)
+
+
+def flaky_engine(folder: Path) -> Engine:
+    """The Python engine, except that it fails on the configs with ``s_bo`` = 1.0."""
+    run_one = python_engine(folder)
+
+    def run(config: Config) -> Daily:
+        if config["s_bo"] == 1.0:
+            raise EngineError("engine_run failed: fake error")
+        return run_one(config)
+
+    return run
+
+
+def test_a_failed_run_is_logged_and_the_grid_goes_on(folder: Path, tmp_path: Path) -> None:
+    root = tmp_path / "trials"
+    ids = run_grid(four_configs(), folder, engine=flaky_engine, root=root, workers=2)
+    index = load_index(root).set_index("trial_id").loc[ids]
+    assert index["status"].tolist() == ["ok", "failed", "ok", "failed"]
+    failed = index[index["status"].eq("failed")]
+    assert failed["error"].eq("engine_run failed: fake error").all() and failed["config.s_bo"].eq(1.0).all()
+    assert not any((root / f"{t}.parquet").exists() for t in failed.index)
+    assert sorted(load_matrix("net", root).columns) == sorted(index[index["status"].eq("ok")].index)
+    check = check_matrix(data_hash(folder), root)
+    assert (check.n_log, check.n_matrix) == (4, 2)  # failed runs count in N, not in the matrix
 
 
 @needs_engine

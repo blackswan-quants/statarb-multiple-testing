@@ -25,7 +25,8 @@ cmake -S . -B build && cmake --build build --config Release
 ```
 
 `statarb.grid.run_grid` runs each config through `engine_run` (one flag per config key, see `engine/src/engine_run.cpp`) and logs
-the trial (`docs/trials.md`). The binary is `build/Release/engine_run.exe` or `build/engine_run`, or the path in
+the trial (`docs/trials.md`). `python -m statarb.grid --run --workers N` runs the grid in N processes (default: CPU count);
+an engine error does not stop it: the run is logged as failed and the failures are listed at the end. The binary is `build/Release/engine_run.exe` or `build/engine_run`, or the path in
 `STATARB_ENGINE_RUN`; without it the parity tests are skipped.
 
 ## Statistics

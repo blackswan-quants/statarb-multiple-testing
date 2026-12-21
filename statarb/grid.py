@@ -5,15 +5,17 @@ Pre-registered for milestone M2 (ADR 0002): 9 trials, one axis (the factors) plu
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import itertools
 import json
 import logging
+import multiprocessing
 import os
 import subprocess
-import sys
 import tempfile
 from collections.abc import Callable
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -238,22 +240,75 @@ def cpp_engine(folder: Path = DATA / "engine", binary: Path | None = None) -> En
     return run_one
 
 
+_engine: Engine | None = None  # the engine of a worker process, built once by _start_worker
+
+
+def _start_worker(engine: Callable[[Path], Engine], folder: Path) -> None:
+    """Build the engine of one worker process on the inputs in ``folder``."""
+    global _engine
+    _engine = engine(folder)
+
+
+def _run_in_worker(config: Config) -> Daily | str:
+    """Run one config in a worker: its daily columns, or the message of the engine error."""
+    assert _engine is not None, "worker started without an engine"
+    try:
+        return _engine(config)
+    except EngineError as e:
+        return str(e)
+
+
 def run_grid(
     configs: list[Config],
     folder: Path = DATA / "engine",
     engine: Callable[[Path], Engine] = cpp_engine,
     root: Path = TRIALS,
+    workers: int | None = None,
 ) -> list[str]:
-    """Run every config on the inputs in ``folder`` and log it as a trial; returns the trial ids.
+    """Run every config on the inputs in ``folder``, in parallel, and log each run; returns the trial ids.
 
-    The grid's way into the trial log (ADR 0007): each run counts in N and records the ``data_hash`` of
-    ``folder``. ``engine`` builds the engine on that folder, the C++ one by default.
+    Parameters
+    ----------
+    configs : list[Config]
+        Configs to run, one per process task.
+    folder : Path
+        Engine inputs; their ``data_hash`` goes into every record.
+    engine : Callable[[Path], Engine]
+        Builds the engine on ``folder``, once per worker process; the C++ one by default.
+    root : Path
+        Folder of the log, ``trials/`` by default.
+    workers : int or None
+        Number of worker processes; None for the CPU count.
+
+    Returns
+    -------
+    list[str]
+        One ``trial_id`` per config, in the order of ``configs``, failed runs included.
+
+    Notes
+    -----
+    The grid's way into the trial log (ADR 0007): each run counts in N. An engine error does not stop the
+    grid: the run is logged with ``status: failed`` and its error message, and the failures are reported once
+    every config has run. The records are written by this process as the results arrive, in config order, so
+    each finished run is logged even if a later one breaks the pool.
     """
-    run_one, dhash = engine(folder), data_hash(folder)
-    ids = []
-    for i, config in enumerate(configs, 1):
-        ids.append(log_trial(config, run_one(config), dhash, root))
-        log.info("trial %d/%d logged: %s", i, len(configs), ids[-1])
+    dhash = data_hash(folder)
+    ids, failed = [], []
+    # spawn, not fork: forking a process that already runs threads (pandas, pyarrow) can deadlock the child,
+    # and spawn is what macOS and Windows use anyway
+    spawn = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(workers, spawn, initializer=_start_worker, initargs=(engine, folder)) as pool:
+        for i, (config, result) in enumerate(zip(configs, pool.map(_run_in_worker, configs), strict=True), 1):
+            if isinstance(result, str):
+                ids.append(log_trial(config, None, dhash, root, status="failed", error=result))
+                failed.append((ids[-1], result))
+            else:
+                ids.append(log_trial(config, result, dhash, root))
+            log.info("trial %d/%d logged: %s", i, len(configs), ids[-1])
+    if failed:
+        log.warning(
+            "%d of %d runs failed:\n%s", len(failed), len(configs), "\n".join(f"{t}: {e}" for t, e in failed)
+        )
     return ids
 
 
@@ -332,12 +387,16 @@ Same thresholds as the OU; no kappa filter and no centring of m, which belong to
 
 def main() -> None:
     """Write the grid to ``docs/grid.md``; with ``--run``, run every trial in the C++ engine and log it."""
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--run", action="store_true", help="run the grid and log every trial")
+    parser.add_argument("--workers", type=int, default=None, help="worker processes (default: CPU count)")
+    args = parser.parse_args()
     setup_logging()
     configs = planned()
     (ROOT / "docs" / "grid.md").write_text(grid_markdown(configs), encoding="utf-8")
     log.info("docs/grid.md written: N = %d, grid hash %s", len(configs), grid_hash(configs)[:12])
-    if "--run" in sys.argv[1:]:
-        run_grid(configs)
+    if args.run:
+        run_grid(configs, workers=args.workers)
 
 
 if __name__ == "__main__":

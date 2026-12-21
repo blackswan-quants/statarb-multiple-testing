@@ -8,7 +8,7 @@ return matrix used by PBO.
 
 ## Storage
 
-Each trial writes two files with the same name, in `trials/`:
+Each trial writes two files with the same name, in `trials/`; a failed run writes the JSON only:
 
 ```
 trials/
@@ -40,7 +40,8 @@ as `YYYYMMDDTHHMMSSffffffZ`. Sorting ids alphabetically sorts trials by time.
 | `commit` | string | `git rev-parse HEAD` when the run started |
 | `dirty` | bool | `true` if tracked files had uncommitted changes |
 | `timestamp_utc` | string | ISO 8601 in UTC, e.g. `2026-11-30T10:02:13.123456Z` |
-| `summary` | object | Summary metrics computed from the daily PnL, see *Summary metrics* |
+| `summary` | object | Summary metrics computed from the daily PnL, see *Summary metrics*; absent for a failed run |
+| `error` | string | Only for a failed run: the engine's error message |
 
 Example:
 
@@ -156,6 +157,14 @@ $$
 
 Same config, same hash. The hash identifies *what* was tried; `trial_id`
 identifies *each run*.
+
+## Failed runs
+
+A run that stops on an engine error is logged with `status: "failed"`, its config, `data_hash`, commit and the
+`error` message, and no parquet: `log_trial(config, None, data_hash, status="failed", error=message)`. It
+counts in the raw number of trials and in N (the counting rule of #32 includes failed runs), but it has no PnL,
+so `load_matrix` and `judge.check_matrix` leave it out of the matrix. The grid (`run_grid`) logs failed runs
+this way and goes on with the other configs.
 
 ## Reading the log
 

@@ -100,20 +100,24 @@ def _git(*args: str) -> str:
 
 def log_trial(
     config: dict[str, object],
-    daily: pd.DataFrame,
+    daily: pd.DataFrame | None,
     data_hash: str,
     root: Path = TRIALS,
     kind: str = "trial",
     status: str = "ok",
+    error: str | None = None,
 ) -> str:
     """Record one backtest run as ``<trial_id>.json`` (metadata) and ``<trial_id>.parquet`` (daily columns).
+
+    A failed run is recorded too, as the JSON alone: it counts in the raw N but has no PnL to judge.
 
     Parameters
     ----------
     config : dict[str, object]
         Everything that can change the PnL (period, universe, windows, thresholds, cost model, seed).
-    daily : pd.DataFrame
-        One row per trading day, indexed by sorted, unique dates, with exactly the columns `DAILY_COLUMNS`:
+    daily : pd.DataFrame or None
+        None for a failed run. Otherwise one row per trading day,
+        indexed by sorted, unique dates, with exactly the columns `DAILY_COLUMNS`:
         PnL gross and net of the base cost, turnover, cost, net PnL of the low and high cost scenarios,
         positions open and opened (``docs/trials.md``).
     data_hash : str
@@ -125,6 +129,8 @@ def log_trial(
         ``"trial"`` (a candidate, counted in N), ``"replay"`` or ``"placebo"``.
     status : str
         ``"ok"`` or ``"failed"``.
+    error : str or None
+        Error message of a failed run (required then); None for a run that finished.
 
     Returns
     -------
@@ -139,12 +145,17 @@ def log_trial(
     Notes
     -----
     Every run is logged, also with uncommitted changes: it still counts in N. Such runs get ``dirty: true``
-    and a warning, since the commit alone cannot reproduce them. The parquet is written before the JSON, so a
-    JSON on disk always has its PnL. This ticket only records ``kind`` and ``status``: replay detection,
-    failed runs and placebo runs come later.
+    and a warning, since the commit alone cannot reproduce them. For a run that finished, the parquet is
+    written before the JSON, so its JSON on disk always has its PnL; a failed run has an ``error`` and no
+    ``summary``, and the readers of the log (``load_matrix``, ``judge.check_matrix``) leave it out of the
+    matrix. Each record has its own file with a unique name, so parallel runs do not collide (ADR 0007).
     """
     assert kind in KINDS, f"unknown kind {kind}"
     assert status in STATUSES, f"unknown status {status}"
+    if status == "failed":
+        assert daily is None and error, "a failed run has an error message and no PnL"
+        return _write_record(config, data_hash, root, kind, status, {"error": error})
+    assert daily is not None and error is None, "a finished run has its daily columns and no error"
     if tuple(daily.columns) != DAILY_COLUMNS:
         raise InvalidPnLError(f"daily columns must be {DAILY_COLUMNS}, got {tuple(daily.columns)}")
     dates = pd.DatetimeIndex(daily.index)
@@ -153,15 +164,34 @@ def log_trial(
     if daily.isna().any().any():
         raise InvalidPnLError("daily columns have missing values: a day without positions has PnL 0")
 
+    pnl = daily.reset_index(drop=True).assign(date=dates)[["date", *DAILY_COLUMNS]]
+    pnl[["n_open", "n_entries"]] = pnl[["n_open", "n_entries"]].astype("int64")
+    summary = {
+        "n_days": len(pnl),
+        "sharpe_gross": sharpe(pnl["pnl_gross"]),
+        "sharpe_net": sharpe(pnl["pnl_net"]),
+        "max_drawdown_gross": max_drawdown(pnl["pnl_gross"]),
+        "max_drawdown_net": max_drawdown(pnl["pnl_net"]),
+    }
+    return _write_record(config, data_hash, root, kind, status, {"summary": summary}, pnl)
+
+
+def _write_record(
+    config: dict[str, object],
+    data_hash: str,
+    root: Path,
+    kind: str,
+    status: str,
+    extra: dict[str, object],
+    pnl: pd.DataFrame | None = None,
+) -> str:
+    """Write the parquet (if any) and then the JSON of one record; returns its ``trial_id``."""
     h = config_hash(config)
     now = datetime.now(UTC)
     trial_id = f"{now:%Y%m%dT%H%M%S%fZ}_{h[:12]}"
     dirty = _git("status", "--porcelain", "--untracked-files=no") != ""
     if dirty:
         log.warning("Trial %s logged with uncommitted changes (dirty=true)", trial_id)
-
-    pnl = daily.reset_index(drop=True).assign(date=dates)[["date", *DAILY_COLUMNS]]
-    pnl[["n_open", "n_entries"]] = pnl[["n_open", "n_entries"]].astype("int64")
     record = {
         "schema_version": SCHEMA_VERSION,
         "trial_id": trial_id,
@@ -173,18 +203,13 @@ def log_trial(
         "commit": _git("rev-parse", "HEAD"),
         "dirty": dirty,
         "timestamp_utc": now.isoformat().replace("+00:00", "Z"),
-        "summary": {
-            "n_days": len(pnl),
-            "sharpe_gross": sharpe(pnl["pnl_gross"]),
-            "sharpe_net": sharpe(pnl["pnl_net"]),
-            "max_drawdown_gross": max_drawdown(pnl["pnl_gross"]),
-            "max_drawdown_net": max_drawdown(pnl["pnl_net"]),
-        },
+        **extra,
     }
     root.mkdir(parents=True, exist_ok=True)
-    pnl.to_parquet(root / f"{trial_id}.parquet", index=False)
+    if pnl is not None:
+        pnl.to_parquet(root / f"{trial_id}.parquet", index=False)
     (root / f"{trial_id}.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
-    log.info("Logged trial %s (%d days)", trial_id, len(pnl))
+    log.info("Logged trial %s (%s)", trial_id, f"{len(pnl)} days" if pnl is not None else status)
     return trial_id
 
 
