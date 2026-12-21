@@ -37,7 +37,7 @@ def test_matrix_check_counts_n_from_the_log(tmp_path: Path) -> None:
     r = pd.Series(0.001, dates)
     log_trial({"trial": 0}, pnl_daily(r), "a" * 64, root=tmp_path, kind="replay")  # not a new attempt
     log_trial({"trial": "p"}, pnl_daily(r), "a" * 64, root=tmp_path, kind="placebo")  # never a candidate
-    log_trial({"trial": "f"}, pnl_daily(r), "a" * 64, root=tmp_path, status="failed")  # counts, no PnL
+    log_trial({"trial": "f"}, None, "a" * 64, root=tmp_path, status="failed", error="boom")  # counts, no PnL
     log_trial({"trial": "b"}, pnl_daily(r), "b" * 64, root=tmp_path)  # other data
     c = check_matrix("a" * 64, root=tmp_path)
     assert (c.n_log, c.n_matrix, c.n_days) == (4, 3, 20)
