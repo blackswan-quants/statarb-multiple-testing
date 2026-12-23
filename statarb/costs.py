@@ -34,37 +34,16 @@ BASE: CostModel = {
     "etf_bps": 1,  # one-tick half spread of a sector SPDR, paid on every dollar of factor traded
     "borrow_bps": 25,  # a year, stocks held short and net short ETFs (D'Avolio, 2002; Bhojraj et al., 2024)
 }
-# The base before #17: Abdi-Ranaldo half spread and the linear impact of Almgren and Chriss (2000), one spread
-# for each 1% of the daily volume traded, no hedge or borrow cost.
-EARLIER: CostModel = {
-    "spread": "abdi_ranaldo",
-    "impact": "spread",
-    "impact_eta": 1,
-    "impact_exp": 1,
-    "capital": 100_000_000,
-    "volume": "median",
-    "volume_days": 20,
-    "etf_bps": 0,
-    "borrow_bps": 0,
-}
-HALF_SPREAD: CostModel = {**EARLIER, "impact_eta": 0}  # the week 2 cost: estimated half spread only
-FIXED: CostModel = {**HALF_SPREAD, "spread": 5}  # Avellaneda and Lee: 5 bps per trade, nothing else
-
-# Reporting only, outside N: the selection uses the net of BASE, the others are stress tests.
+# Cost scenarios, reporting only and outside N (#42): the selection uses the net of BASE. Impact eta x 0.5 and
+# x 2 (main presentation, slide 37); the trial log holds their net PnL, pnl_net_low and pnl_net_high.
 SCENARIOS: dict[str, CostModel] = {
-    "5 bps per trade (paper)": FIXED,
-    "10 bps per trade": {**FIXED, "spread": 10},
-    "20 bps per trade": {**FIXED, "spread": 20},
-    "half spread, no impact (week 2)": HALF_SPREAD,
-    "earlier base": EARLIER,
     "base": BASE,
-    "base, half spread 6 bps": {**BASE, "spread": 6},
-    "base, impact x 0.5": {**BASE, "impact_eta": BASE["impact_eta"] * 0.5},
-    "base, impact x 2": {**BASE, "impact_eta": BASE["impact_eta"] * 2},
-    "base, linear impact": {**BASE, "impact_exp": 1},
-    "base, hedge 5 bps": {**BASE, "etf_bps": 5},
-    "base, borrow 40 bps": {**BASE, "borrow_bps": 40},
+    "low": {**BASE, "impact_eta": BASE["impact_eta"] * 0.5},
+    "high": {**BASE, "impact_eta": BASE["impact_eta"] * 2},
 }
+# Avellaneda and Lee: 5 bps per trade and nothing else. Not a cost scenario: the paper's own cost, under which
+# statarb.baseline compares our net with their Table 5.
+PAPER: CostModel = {**BASE, "spread": 5, "impact_eta": 0, "etf_bps": 0, "borrow_bps": 0}
 CAPITALS = (10_000_000, 30_000_000, 100_000_000, 300_000_000, 1_000_000_000)  # capacity curve, reporting
 
 

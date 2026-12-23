@@ -12,7 +12,7 @@ from statarb.config import DATA, HOLDOUT_START, setup_logging
 from statarb.costs import (
     BASE,
     CAPITALS,
-    EARLIER,
+    PAPER,
     SCENARIOS,
     CostModel,
     daily_costs,
@@ -30,7 +30,7 @@ log = logging.getLogger(__name__)
 # Table 5, actual ETFs as factors, "Portfolio" column, 5 bps per trade, Sharpe ratio over the interest rate.
 PAPER_BY_YEAR = pd.Series({2002: 2.7, 2003: 0.8, 2004: 1.6, 2005: 0.1, 2006: 0.7, 2007: -0.2})
 PAPER_POOLED = {"2003-2007": (0.6, 5), "2002-2007": (0.9, 6)}  # (Sharpe, years)
-PAPER_SCENARIO = "5 bps per trade (paper)"
+PAPER_NET = "net, 5 bps per trade (paper)"
 
 
 @dataclass(frozen=True)
@@ -112,22 +112,20 @@ def report_costs(bt: Backtest, data: EngineData, lam: float, first: pd.Timestamp
     held = bt.held.to_numpy()
     traded = np.abs(np.diff(held, axis=0, prepend=0.0)) > 0
     volume = daily_volume(data.dollar_volume, BASE["volume_days"], BASE["volume"]).to_numpy()[traded]
-    spread = data.spread.to_numpy()[traded]
-    log.info(
-        "trades with an Abdi-Ranaldo spread of zero, free of spread and impact in the earlier base: %.1f%%",
-        100 * np.mean(spread == 0),
-    )
     curve = {}
     for capital in CAPITALS:
-        row = {"median trade, % of daily volume": 100 * float(np.nanmedian(lam * capital / volume))}
-        for name in ("base", "earlier base"):
-            pnl = net_of(bt, data, lam, {**SCENARIOS[name], "capital": capital})[0]
-            row[f"Sharpe, {name}"] = stats(pnl.loc[first:]).sharpe
-        curve[f"{capital / 1e6:,.0f} M$"] = row
+        pnl = net_of(bt, data, lam, {**BASE, "capital": capital})[0]
+        curve[f"{capital / 1e6:,.0f} M$"] = {
+            "median trade, % of daily volume": 100 * float(np.nanmedian(lam * capital / volume)),
+            "Sharpe, base": stats(pnl.loc[first:]).sharpe,
+        }
     log.info("capacity: net Sharpe by reference capital\n%s", pd.DataFrame(curve).T.round(2).to_string())
 
+    # theta needs a linear impact, which the base is not: Almgren and Chriss (2000), section 3.4, calibrate
+    # it as one spread for 1% of the daily volume, here the Abdi-Ranaldo spread (the base before #17)
+    spread = data.spread.to_numpy()[traded]
     vol = volatility(data.returns, 60).to_numpy()[traded]
-    theta = execution_time(volume, vol, EARLIER["impact_eta"] * spread)  # linear impact in spread units
+    theta = execution_time(volume, vol, spread)
     kappa = rolling_signals(data).kappa.to_numpy()
     opened = (held != 0) & (np.vstack([np.zeros((1, held.shape[1])), held[:-1]]) == 0)
     log.info(
@@ -146,8 +144,9 @@ def main() -> None:
     Notes
     -----
     Reporting only: it never writes to the trial log. The same config is the grid's `etf` trial, logged by
-    ``statarb.grid`` (one writer, ADR 0007). The other cost scenarios (``costs.SCENARIOS``) and the capacity
-    curve are outside N. The paper's 5 bps per trade is the one to compare with the paper.
+    ``statarb.grid`` (one writer, ADR 0007). The cost scenarios (``costs.SCENARIOS``) and the capacity curve
+    are outside N. The comparison with the paper uses its own cost, 5 bps per trade (``costs.PAPER``), which
+    is not a cost scenario.
     """
     setup_logging()
     data = load_engine_inputs(DATA / "engine")
@@ -159,16 +158,10 @@ def main() -> None:
     for name, model in SCENARIOS.items():
         rows[f"net, {name}"] = net_of(bt, data, config["lam"], model)[0]
     assert np.allclose(rows["net, base"], bt.pnl_net), "the net PnL is not the base scenario"
+    rows[PAPER_NET] = net_of(bt, data, config["lam"], PAPER)[0]
     rows = {name: pnl.loc[first:] for name, pnl in rows.items()}
     table = pd.DataFrame({name: vars(stats(pnl)) for name, pnl in rows.items()}).T
-    shown = [
-        "gross",
-        f"net, {PAPER_SCENARIO}",
-        "net, half spread, no impact (week 2)",
-        "net, earlier base",
-        "net, base",
-    ]
-    yearly = pd.DataFrame({name: sharpe_by_year(rows[name]) for name in shown})
+    yearly = pd.DataFrame({name: sharpe_by_year(rows[name]) for name in ("gross", PAPER_NET, "net, base")})
     yearly = yearly.join(PAPER_BY_YEAR.rename("paper"))
     log.info(
         "first day with positions %s; positions per day %.0f long, %.0f short",
@@ -178,11 +171,7 @@ def main() -> None:
     )
     log.info("\n%s", table.round(3).to_string())
     log.info("\n%s", yearly.round(2).to_string())
-    log.info(
-        "vs the paper, net of %s\n%s",
-        PAPER_SCENARIO,
-        compare_pooled(stats(rows[f"net, {PAPER_SCENARIO}"])).round(2).to_string(),
-    )
+    log.info("vs the paper, %s\n%s", PAPER_NET, compare_pooled(stats(rows[PAPER_NET])).round(2).to_string())
     report_costs(bt, data, config["lam"], first)
 
 

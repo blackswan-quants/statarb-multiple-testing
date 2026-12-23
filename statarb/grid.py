@@ -269,7 +269,7 @@ def grid_markdown(configs: list[Config]) -> str:
         f"| {', '.join(f'{k} {v}' for k, v in changes.items())} | {reason} |" for changes, reason in EXTRA
     )
     cost = ", ".join(f"`{k}` {v}" for k, v in BASE.items())
-    scenarios = "; ".join(name for name in SCENARIOS if name != "base")
+    scenarios = " and ".join(f"`{name}`" for name in SCENARIOS if name != "base")
     rows = "\n".join(
         f"| {config_hash(c)[:12]} | {c['factors']} | {c['signal']} | {c['window']} | {c['b_max']} "
         f"| {c['s_bo']} / {c['s_so']} / {c['s_bc']} / {c['s_sc']} | {c['center_m']} |"
@@ -315,8 +315,8 @@ Same thresholds as the OU; no kappa filter and no centring of m, which belong to
 - **Fixed in every trial:** leverage `lam` = {DEFAULTS["lam"]} (scale, does not change the gross Sharpe
   ratio), period {DEFAULTS["start"]} to {DEFAULTS["end"]}, execution at the close (`delay` = 0), and the
   cost model ({cost}). Formulas and sources in `docs/costs.md`. The selection uses the net of this cost model.
-- **Reporting only, outside N:** the other cost scenarios ({scenarios}), the capacity curve (reference capital
-  from 10 M$ to 1 B$) and execution at t+1 (`delay` = 1).
+- **Reporting only, outside N:** the cost scenarios {scenarios} (impact × 0.5 and × 2, `docs/costs.md`), the
+  capacity curve (reference capital from 10 M$ to 1 B$) and execution at t+1 (`delay` = 1).
 - **Left out on purpose:** the window, filter, threshold and centring axes of the earlier 78-trial proposal
   (an extension of the paper, for after this phase: their trials will add to the same count); the filter
   calibrated on noise (`b_noise`), since the paper's filter is kept for pure replication; the paper's 45, 65
