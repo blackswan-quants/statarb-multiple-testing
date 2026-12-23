@@ -42,8 +42,8 @@ Same thresholds as the OU; no kappa filter and no centring of m, which belong to
 - **Fixed in every trial:** leverage `lam` = 0.02 (scale, does not change the gross Sharpe
   ratio), period 2006-01-03 to 2022-12-30, execution at the close (`delay` = 0), and the
   cost model (`spread` 3, `impact` vol, `impact_eta` 0.036, `impact_exp` 0.6, `vol_days` 20, `capital` 100000000, `volume` median, `volume_days` 20, `etf_bps` 1, `borrow_bps` 25). Formulas and sources in `docs/costs.md`. The selection uses the net of this cost model.
-- **Reporting only, outside N:** the other cost scenarios (5 bps per trade (paper); 10 bps per trade; 20 bps per trade; half spread, no impact (week 2); earlier base; base, half spread 6 bps; base, impact x 0.5; base, impact x 2; base, linear impact; base, hedge 5 bps; base, borrow 40 bps), the capacity curve (reference capital
-  from 10 M$ to 1 B$) and execution at t+1 (`delay` = 1).
+- **Reporting only, outside N:** the cost scenarios `low` and `high` (impact × 0.5 and × 2, `docs/costs.md`), the
+  capacity curve (reference capital from 10 M$ to 1 B$) and execution at t+1 (`delay` = 1).
 - **Left out on purpose:** the window, filter, threshold and centring axes of the earlier 78-trial proposal
   (an extension of the paper, for after this phase: their trials will add to the same count); the filter
   calibrated on noise (`b_noise`), since the paper's filter is kept for pure replication; the paper's 45, 65

@@ -71,3 +71,11 @@ Scope:
   never trials.
 - Changing `costs.BASE` after the grid has run invalidates the selection: the whole grid must be rerun and both
   results reported.
+
+## Note 2026-12-23: three cost scenarios (#42)
+
+The addendum to #33 cut the cost scenarios to `base`, `low` (impact eta x 0.5) and `high` (impact eta x 2). Three
+scenarios named above no longer exist: the half spread of 6 bps for the crisis years (`spread` row), the borrow
+fee of 40 bps that stood in for sector SPDR fees (Considered options) and the Abdi-Ranaldo spread (Scope). No
+cost scenario covers those cases now; the base values do not change. The comparison with Avellaneda and Lee keeps
+the paper's own cost, 5 bps per trade (`costs.PAPER`), outside the cost scenarios.

@@ -3,9 +3,11 @@ from collections.abc import Callable
 import numpy as np
 import pandas as pd
 
-from statarb.costs import HALF_SPREAD
+from statarb.costs import PAPER
 from statarb.portfolio import backtest, positions, run
 from statarb.signals import EngineData
+
+HALF_SPREAD = {**PAPER, "spread": "abdi_ranaldo"}  # estimated half spread only: costs easy to check by hand
 
 
 def frame(*cols: list[float]) -> pd.DataFrame:

@@ -1,7 +1,7 @@
 # Cost model
 
 Every trial pays the same cost model, fixed before the grid is run (main presentation, slide 46): the
-selection uses the net PnL under `costs.BASE`. The other scenarios are stress tests for reporting, outside N.
+selection uses the net PnL under `costs.BASE`. The cost scenarios are for reporting only, outside N.
 Code: [`statarb/costs.py`](../statarb/costs.py), the Python reference for the C++ engine.
 
 ## The daily cost
@@ -71,30 +71,32 @@ volume costs one spread) on the Abdi-Ranaldo estimate. On S&P 500 stocks that es
   Ranaldo (2017, pp. 12-13) do after Corwin and Schultz (2012), makes it worse (median 97 bps on our data).
 
 A floor (Ardia, Guidotti and Kroencke, 2024, p. 6, suggest the tick) would fix the zeros and keep the random
-tail, where the 10% most expensive trades paid 60% of the impact. The estimate stays as a scenario.
+tail, where the 10% most expensive trades paid 60% of the impact. Since #42 the estimate is in no cost
+scenario either; `daily_costs` keeps it as an option (`spread` = `"abdi_ranaldo"`), as the C++ engine does.
 
-## Scenarios (reporting only)
+## Cost scenarios (reporting only)
 
-`costs.SCENARIOS`, never trials:
+`costs.SCENARIOS`, never trials, cut to three in #42:
 
-- **Fixed cost of Avellaneda and Lee**: 5 bps per trade on the stock trades and nothing else, plus 10 and 20
-  bps as stress. 5 bps is the comparison with the paper.
-- **Earlier base**: Abdi-Ranaldo spread, impact in spread units (Almgren and Chriss, 2000), and the same with
-  no impact (the week 2 net).
-- **Half spread 6 bps**: the crisis years, where spreads were wider than the 2003-2017 mean.
-- **Impact × 0.5, × 2, and linear** (`impact_exp` 1).
-- **Hedge at 5 bps**: a rough upper bound for trading PCA eigenportfolios.
-- **Borrow at 40 bps**: the upper end of the sourced fees (39 bps, Bhojraj et al., 2024).
+- **`base`**: the base cost model.
+- **`low`** and **`high`**: the base with the impact η × 0.5 and × 2 (main presentation, slide 37: η × {0.5,
+  1, 2} fixed in advance). The impact is linear in η, so the engine takes both from the impact of the same run
+  and every trial logs their net PnL, `pnl_net_low` and `pnl_net_high` (`docs/trials.md`).
 
-`costs.CAPITALS` gives the capacity curve, net Sharpe ratio from 10 M$ to 1 B$.
+`costs.CAPITALS` gives the capacity curve, net Sharpe ratio of the base from 10 M$ to 1 B$.
+
+The comparison with Table 5 of Avellaneda and Lee (`statarb.baseline`) uses their cost, 5 bps per trade and
+nothing else (`costs.PAPER`): the paper's own cost, not a cost scenario.
 
 ## Execution time against the signal
 
-Computed with the earlier base (impact in units of the Abdi-Ranaldo spread).
+The formula needs a linear impact, which the base is not: θ is computed with the calibration of Almgren and
+Chriss (2000, section 3.4), 1% of the daily volume costs one spread, on the Abdi-Ranaldo spread (the base
+before #17).
 
 Slide 38 asks to compare the Almgren-Chriss execution time θ with the time the signal takes to revert. In the
 linear model `theta = sqrt(impact_1pct / (0.01 × lambda × vol² × V))` days (`costs.execution_time`, checked
-on the example of the paper: κ about 0.6 a day). With their λ = 1e-6 per dollar and the impact of the base,
+on the example of the paper: κ about 0.6 a day). With their λ = 1e-6 per dollar and that impact,
 the median θ over the baseline trades with a nonzero spread is 4.3 days (p90 8.7), against a median reversion
 time of 6.3 days (252 / κ at entry) and an average holding period of 9.6 days. The two times are close: under
 this calibration a one-day execution at the close is not a harmless approximation, and the `delay` = 1 check

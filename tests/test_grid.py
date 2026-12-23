@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from conftest import write_engine_folder
 
-from statarb.costs import BASE, FIXED
+from statarb.costs import BASE, PAPER
 from statarb.errors import EngineError
 from statarb.grid import (
     B_NOISE,
@@ -98,7 +98,7 @@ def test_run_grid_logs_every_trial(folder: Path, tmp_path: Path) -> None:
                 "borrow_bps": 40,
             },
         },
-        {"cost": FIXED},
+        {"cost": PAPER},
         {  # the base cost model of ADR 0001, written out
             "cost": {
                 "spread": 3,
